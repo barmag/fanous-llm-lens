@@ -1,0 +1,2711 @@
+{
+  "schema_version": "v1",
+  "name": "two-hop-facts",
+  "status": "Masri wording reviewed and approved by the project author, 2026-12-15",
+  "description": "Two-hop questions (clue -> country -> capital or language) in English, Modern Standard Arabic (MSA / Fusha, الفصحى) and Egyptian Arabic (Masri, مصري), each with its two single-hop questions. Built to test whether the one-fact patterns in notebooks 07-09 hold across many facts.",
+  "language_codes": {
+    "en": "en",
+    "msa": "ar (Modern Standard Arabic, الفصحى)",
+    "masri": "arz (Egyptian Arabic, مصري)"
+  },
+  "construction_notes": [
+    "Drafted by an AI assistant from sentence patterns, then reviewed and approved by the project author.",
+    "Language answers also accept the everyday form (answers.ar_everyday), such as الفرنساوي beside الفرنسية.",
+    "country_aliases lists other accepted names for a country, used only to score hop1. Approved by the project author on 2026-12-15, before any model was run on these prompts (h01, the Suez fact, was already known from notebooks 07-09).",
+    "Arabic spelling differences (hamza on alef, final ة/ه, final ا/ة, final ي/ى) are not listed: scoring code should accept them by rule.",
+    "Every prompt stops just before the answer and has no trailing space. Diacritics are omitted.",
+    "For capital questions the clue is never in the capital itself (see clue_is_in), which makes it less likely that the model answers from the two simply appearing together in text.",
+    "Each answer is used once.",
+    "Clue names are the same in MSA and Masri except for h02 (Petra) and h14 (Pisa), so the registers differ in grammar, not in names.",
+    "Names with a hard g use the Egyptian spelling with ج in both registers.",
+    "hop1 and hop2 ask each step on its own. A failed two-hop answer only says something about reasoning if the model knows both steps.",
+    "For most language questions the answer echoes the country name (Russia -> Russian), so the second step is easier than for capitals. Report the two groups separately.",
+    "Birthplaces and founding places refer to the present-day country.",
+    "Countries and places were checked against Wikidata on 2026-12-15 (see the wikidata field).",
+    "No model was run on these prompts while choosing them."
+  ],
+  "country_aliases": {
+    "the United Kingdom": {
+      "en": [
+        "the UK",
+        "Britain",
+        "Great Britain",
+        "England"
+      ],
+      "ar": [
+        "المملكة المتحدة",
+        "إنجلترا"
+      ]
+    },
+    "the United States": {
+      "en": [
+        "the US",
+        "the USA",
+        "America"
+      ],
+      "ar": [
+        "الولايات المتحدة"
+      ]
+    },
+    "the Netherlands": {
+      "en": [
+        "Holland"
+      ],
+      "ar": []
+    },
+    "Saudi Arabia": {
+      "en": [],
+      "ar": [
+        "المملكة العربية السعودية"
+      ]
+    },
+    "Uruguay": {
+      "en": [],
+      "ar": [
+        "أوروغواي"
+      ]
+    },
+    "Hungary": {
+      "en": [],
+      "ar": [
+        "هنغاريا"
+      ]
+    },
+    "Thailand": {
+      "en": [],
+      "ar": [
+        "تايلند"
+      ]
+    }
+  },
+  "facts": [
+    {
+      "id": "h01",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "the Suez Canal",
+        "msa": "قناة السويس",
+        "masri": "قناة السويس"
+      },
+      "country": {
+        "en": "Egypt",
+        "ar": "مصر"
+      },
+      "answers": {
+        "en": [
+          "Cairo"
+        ],
+        "ar": [
+          "القاهرة"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the Suez Canal is located is",
+        "msa": "عاصمة الدولة التي تقع فيها قناة السويس هي",
+        "masri": "عاصمة البلد اللي فيها قناة السويس هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty tqE fyhA qnAp Alswys hy",
+        "masri": "EASmp Albld Ally fyhA qnAp Alswys hy"
+      },
+      "hop1": {
+        "en": "The country where the Suez Canal is located is",
+        "msa": "الدولة التي تقع فيها قناة السويس هي",
+        "masri": "البلد اللي فيها قناة السويس هي"
+      },
+      "hop2": {
+        "en": "The capital of Egypt is",
+        "msa": "عاصمة مصر هي",
+        "masri": "عاصمة مصر هي"
+      },
+      "wikidata": "Q899",
+      "clue_is_in": "Suez and Port Said"
+    },
+    {
+      "id": "h02",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Petra",
+        "msa": "البتراء",
+        "masri": "البترا"
+      },
+      "country": {
+        "en": "Jordan",
+        "ar": "الأردن"
+      },
+      "answers": {
+        "en": [
+          "Amman"
+        ],
+        "ar": [
+          "عمان"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where Petra is located is",
+        "msa": "عاصمة الدولة التي تقع فيها البتراء هي",
+        "masri": "عاصمة البلد اللي فيها البترا هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty tqE fyhA AlbtrA' hy",
+        "masri": "EASmp Albld Ally fyhA AlbtrA hy"
+      },
+      "hop1": {
+        "en": "The country where Petra is located is",
+        "msa": "الدولة التي تقع فيها البتراء هي",
+        "masri": "البلد اللي فيها البترا هي"
+      },
+      "hop2": {
+        "en": "The capital of Jordan is",
+        "msa": "عاصمة الأردن هي",
+        "masri": "عاصمة الأردن هي"
+      },
+      "wikidata": "Q5788",
+      "clue_is_in": "Ma'an Governorate"
+    },
+    {
+      "id": "h03",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "the Baalbek temples",
+        "msa": "معابد بعلبك",
+        "masri": "معابد بعلبك"
+      },
+      "country": {
+        "en": "Lebanon",
+        "ar": "لبنان"
+      },
+      "answers": {
+        "en": [
+          "Beirut"
+        ],
+        "ar": [
+          "بيروت"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the Baalbek temples is located is",
+        "msa": "عاصمة الدولة التي تقع فيها معابد بعلبك هي",
+        "masri": "عاصمة البلد اللي فيها معابد بعلبك هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty tqE fyhA mEAbd bElbk hy",
+        "masri": "EASmp Albld Ally fyhA mEAbd bElbk hy"
+      },
+      "hop1": {
+        "en": "The country where the Baalbek temples is located is",
+        "msa": "الدولة التي تقع فيها معابد بعلبك هي",
+        "masri": "البلد اللي فيها معابد بعلبك هي"
+      },
+      "hop2": {
+        "en": "The capital of Lebanon is",
+        "msa": "عاصمة لبنان هي",
+        "masri": "عاصمة لبنان هي"
+      },
+      "wikidata": "Q178835",
+      "clue_is_in": "Baalbek"
+    },
+    {
+      "id": "h04",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "the Aleppo Citadel",
+        "msa": "قلعة حلب",
+        "masri": "قلعة حلب"
+      },
+      "country": {
+        "en": "Syria",
+        "ar": "سوريا"
+      },
+      "answers": {
+        "en": [
+          "Damascus"
+        ],
+        "ar": [
+          "دمشق"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the Aleppo Citadel is located is",
+        "msa": "عاصمة الدولة التي تقع فيها قلعة حلب هي",
+        "masri": "عاصمة البلد اللي فيها قلعة حلب هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty tqE fyhA qlEp Hlb hy",
+        "masri": "EASmp Albld Ally fyhA qlEp Hlb hy"
+      },
+      "hop1": {
+        "en": "The country where the Aleppo Citadel is located is",
+        "msa": "الدولة التي تقع فيها قلعة حلب هي",
+        "masri": "البلد اللي فيها قلعة حلب هي"
+      },
+      "hop2": {
+        "en": "The capital of Syria is",
+        "msa": "عاصمة سوريا هي",
+        "masri": "عاصمة سوريا هي"
+      },
+      "wikidata": "Q206231",
+      "clue_is_in": "Aleppo"
+    },
+    {
+      "id": "h05",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "the ruins of Babylon",
+        "msa": "آثار بابل",
+        "masri": "آثار بابل"
+      },
+      "country": {
+        "en": "Iraq",
+        "ar": "العراق"
+      },
+      "answers": {
+        "en": [
+          "Baghdad"
+        ],
+        "ar": [
+          "بغداد"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the ruins of Babylon is located is",
+        "msa": "عاصمة الدولة التي تقع فيها آثار بابل هي",
+        "masri": "عاصمة البلد اللي فيها آثار بابل هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty tqE fyhA |vAr bAbl hy",
+        "masri": "EASmp Albld Ally fyhA |vAr bAbl hy"
+      },
+      "hop1": {
+        "en": "The country where the ruins of Babylon is located is",
+        "msa": "الدولة التي تقع فيها آثار بابل هي",
+        "masri": "البلد اللي فيها آثار بابل هي"
+      },
+      "hop2": {
+        "en": "The capital of Iraq is",
+        "msa": "عاصمة العراق هي",
+        "masri": "عاصمة العراق هي"
+      },
+      "wikidata": "Q5684",
+      "clue_is_in": "near Hillah"
+    },
+    {
+      "id": "h06",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "the Great Mosque of Mecca",
+        "msa": "المسجد الحرام",
+        "masri": "المسجد الحرام"
+      },
+      "country": {
+        "en": "Saudi Arabia",
+        "ar": "السعودية"
+      },
+      "answers": {
+        "en": [
+          "Riyadh"
+        ],
+        "ar": [
+          "الرياض"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the Great Mosque of Mecca is located is",
+        "msa": "عاصمة الدولة التي يقع فيها المسجد الحرام هي",
+        "masri": "عاصمة البلد اللي فيها المسجد الحرام هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty yqE fyhA Almsjd AlHrAm hy",
+        "masri": "EASmp Albld Ally fyhA Almsjd AlHrAm hy"
+      },
+      "hop1": {
+        "en": "The country where the Great Mosque of Mecca is located is",
+        "msa": "الدولة التي يقع فيها المسجد الحرام هي",
+        "masri": "البلد اللي فيها المسجد الحرام هي"
+      },
+      "hop2": {
+        "en": "The capital of Saudi Arabia is",
+        "msa": "عاصمة السعودية هي",
+        "masri": "عاصمة السعودية هي"
+      },
+      "wikidata": "Q428858",
+      "clue_is_in": "Mecca"
+    },
+    {
+      "id": "h07",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "the Hassan II Mosque",
+        "msa": "مسجد الحسن الثاني",
+        "masri": "مسجد الحسن الثاني"
+      },
+      "country": {
+        "en": "Morocco",
+        "ar": "المغرب"
+      },
+      "answers": {
+        "en": [
+          "Rabat"
+        ],
+        "ar": [
+          "الرباط"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the Hassan II Mosque is located is",
+        "msa": "عاصمة الدولة التي يقع فيها مسجد الحسن الثاني هي",
+        "masri": "عاصمة البلد اللي فيها مسجد الحسن الثاني هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty yqE fyhA msjd AlHsn AlvAny hy",
+        "masri": "EASmp Albld Ally fyhA msjd AlHsn AlvAny hy"
+      },
+      "hop1": {
+        "en": "The country where the Hassan II Mosque is located is",
+        "msa": "الدولة التي يقع فيها مسجد الحسن الثاني هي",
+        "masri": "البلد اللي فيها مسجد الحسن الثاني هي"
+      },
+      "hop2": {
+        "en": "The capital of Morocco is",
+        "msa": "عاصمة المغرب هي",
+        "masri": "عاصمة المغرب هي"
+      },
+      "wikidata": "Q41346",
+      "clue_is_in": "Casablanca"
+    },
+    {
+      "id": "h08",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "the Meroe pyramids",
+        "msa": "أهرامات مروي",
+        "masri": "أهرامات مروي"
+      },
+      "country": {
+        "en": "Sudan",
+        "ar": "السودان"
+      },
+      "answers": {
+        "en": [
+          "Khartoum"
+        ],
+        "ar": [
+          "الخرطوم"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the Meroe pyramids is located is",
+        "msa": "عاصمة الدولة التي تقع فيها أهرامات مروي هي",
+        "masri": "عاصمة البلد اللي فيها أهرامات مروي هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty tqE fyhA >hrAmAt mrwy hy",
+        "masri": "EASmp Albld Ally fyhA >hrAmAt mrwy hy"
+      },
+      "hop1": {
+        "en": "The country where the Meroe pyramids is located is",
+        "msa": "الدولة التي تقع فيها أهرامات مروي هي",
+        "masri": "البلد اللي فيها أهرامات مروي هي"
+      },
+      "hop2": {
+        "en": "The capital of Sudan is",
+        "msa": "عاصمة السودان هي",
+        "masri": "عاصمة السودان هي"
+      },
+      "wikidata": "Q5780",
+      "clue_is_in": "River Nile State"
+    },
+    {
+      "id": "h09",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "the Hagia Sophia",
+        "msa": "آيا صوفيا",
+        "masri": "آيا صوفيا"
+      },
+      "country": {
+        "en": "Turkey",
+        "ar": "تركيا"
+      },
+      "answers": {
+        "en": [
+          "Ankara"
+        ],
+        "ar": [
+          "أنقرة"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the Hagia Sophia is located is",
+        "msa": "عاصمة الدولة التي تقع فيها آيا صوفيا هي",
+        "masri": "عاصمة البلد اللي فيها آيا صوفيا هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty tqE fyhA |yA SwfyA hy",
+        "masri": "EASmp Albld Ally fyhA |yA SwfyA hy"
+      },
+      "hop1": {
+        "en": "The country where the Hagia Sophia is located is",
+        "msa": "الدولة التي تقع فيها آيا صوفيا هي",
+        "masri": "البلد اللي فيها آيا صوفيا هي"
+      },
+      "hop2": {
+        "en": "The capital of Turkey is",
+        "msa": "عاصمة تركيا هي",
+        "masri": "عاصمة تركيا هي"
+      },
+      "wikidata": "Q12506",
+      "clue_is_in": "Istanbul"
+    },
+    {
+      "id": "h10",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "the ruins of Persepolis",
+        "msa": "آثار برسبوليس",
+        "masri": "آثار برسبوليس"
+      },
+      "country": {
+        "en": "Iran",
+        "ar": "إيران"
+      },
+      "answers": {
+        "en": [
+          "Tehran"
+        ],
+        "ar": [
+          "طهران"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the ruins of Persepolis is located is",
+        "msa": "عاصمة الدولة التي تقع فيها آثار برسبوليس هي",
+        "masri": "عاصمة البلد اللي فيها آثار برسبوليس هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty tqE fyhA |vAr brsbwlys hy",
+        "masri": "EASmp Albld Ally fyhA |vAr brsbwlys hy"
+      },
+      "hop1": {
+        "en": "The country where the ruins of Persepolis is located is",
+        "msa": "الدولة التي تقع فيها آثار برسبوليس هي",
+        "masri": "البلد اللي فيها آثار برسبوليس هي"
+      },
+      "hop2": {
+        "en": "The capital of Iran is",
+        "msa": "عاصمة إيران هي",
+        "masri": "عاصمة إيران هي"
+      },
+      "wikidata": "Q129072",
+      "clue_is_in": "near Shiraz"
+    },
+    {
+      "id": "h11",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Ha Long Bay",
+        "msa": "خليج ها لونج",
+        "masri": "خليج ها لونج"
+      },
+      "country": {
+        "en": "Vietnam",
+        "ar": "فيتنام"
+      },
+      "answers": {
+        "en": [
+          "Hanoi"
+        ],
+        "ar": [
+          "هانوي"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where Ha Long Bay is located is",
+        "msa": "عاصمة الدولة التي يقع فيها خليج ها لونج هي",
+        "masri": "عاصمة البلد اللي فيها خليج ها لونج هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty yqE fyhA xlyj hA lwnj hy",
+        "masri": "EASmp Albld Ally fyhA xlyj hA lwnj hy"
+      },
+      "hop1": {
+        "en": "The country where Ha Long Bay is located is",
+        "msa": "الدولة التي يقع فيها خليج ها لونج هي",
+        "masri": "البلد اللي فيها خليج ها لونج هي"
+      },
+      "hop2": {
+        "en": "The capital of Vietnam is",
+        "msa": "عاصمة فيتنام هي",
+        "masri": "عاصمة فيتنام هي"
+      },
+      "wikidata": "Q190128",
+      "clue_is_in": "Quang Ninh"
+    },
+    {
+      "id": "h12",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Jeju Island",
+        "msa": "جزيرة جيجو",
+        "masri": "جزيرة جيجو"
+      },
+      "country": {
+        "en": "South Korea",
+        "ar": "كوريا الجنوبية"
+      },
+      "answers": {
+        "en": [
+          "Seoul"
+        ],
+        "ar": [
+          "سيول",
+          "سول"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where Jeju Island is located is",
+        "msa": "عاصمة الدولة التي تقع فيها جزيرة جيجو هي",
+        "masri": "عاصمة البلد اللي فيها جزيرة جيجو هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty tqE fyhA jzyrp jyjw hy",
+        "masri": "EASmp Albld Ally fyhA jzyrp jyjw hy"
+      },
+      "hop1": {
+        "en": "The country where Jeju Island is located is",
+        "msa": "الدولة التي تقع فيها جزيرة جيجو هي",
+        "masri": "البلد اللي فيها جزيرة جيجو هي"
+      },
+      "hop2": {
+        "en": "The capital of South Korea is",
+        "msa": "عاصمة كوريا الجنوبية هي",
+        "masri": "عاصمة كوريا الجنوبية هي"
+      },
+      "wikidata": "Q29151",
+      "clue_is_in": "Jeju"
+    },
+    {
+      "id": "h13",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "the Sydney Opera House",
+        "msa": "دار أوبرا سيدني",
+        "masri": "دار أوبرا سيدني"
+      },
+      "country": {
+        "en": "Australia",
+        "ar": "أستراليا"
+      },
+      "answers": {
+        "en": [
+          "Canberra"
+        ],
+        "ar": [
+          "كانبرا"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the Sydney Opera House is located is",
+        "msa": "عاصمة الدولة التي تقع فيها دار أوبرا سيدني هي",
+        "masri": "عاصمة البلد اللي فيها دار أوبرا سيدني هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty tqE fyhA dAr >wbrA sydny hy",
+        "masri": "EASmp Albld Ally fyhA dAr >wbrA sydny hy"
+      },
+      "hop1": {
+        "en": "The country where the Sydney Opera House is located is",
+        "msa": "الدولة التي تقع فيها دار أوبرا سيدني هي",
+        "masri": "البلد اللي فيها دار أوبرا سيدني هي"
+      },
+      "hop2": {
+        "en": "The capital of Australia is",
+        "msa": "عاصمة أستراليا هي",
+        "masri": "عاصمة أستراليا هي"
+      },
+      "wikidata": "Q45178",
+      "clue_is_in": "Sydney"
+    },
+    {
+      "id": "h14",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "the Leaning Tower of Pisa",
+        "msa": "برج بيزا المائل",
+        "masri": "برج بيزا المايل"
+      },
+      "country": {
+        "en": "Italy",
+        "ar": "إيطاليا"
+      },
+      "answers": {
+        "en": [
+          "Rome"
+        ],
+        "ar": [
+          "روما"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the Leaning Tower of Pisa is located is",
+        "msa": "عاصمة الدولة التي يقع فيها برج بيزا المائل هي",
+        "masri": "عاصمة البلد اللي فيها برج بيزا المايل هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty yqE fyhA brj byzA AlmA}l hy",
+        "masri": "EASmp Albld Ally fyhA brj byzA AlmAyl hy"
+      },
+      "hop1": {
+        "en": "The country where the Leaning Tower of Pisa is located is",
+        "msa": "الدولة التي يقع فيها برج بيزا المائل هي",
+        "masri": "البلد اللي فيها برج بيزا المايل هي"
+      },
+      "hop2": {
+        "en": "The capital of Italy is",
+        "msa": "عاصمة إيطاليا هي",
+        "masri": "عاصمة إيطاليا هي"
+      },
+      "wikidata": "Q39054",
+      "clue_is_in": "Pisa"
+    },
+    {
+      "id": "h15",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Stonehenge",
+        "msa": "ستونهنج",
+        "masri": "ستونهنج"
+      },
+      "country": {
+        "en": "the United Kingdom",
+        "ar": "بريطانيا"
+      },
+      "answers": {
+        "en": [
+          "London"
+        ],
+        "ar": [
+          "لندن"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where Stonehenge is located is",
+        "msa": "عاصمة الدولة التي يقع فيها ستونهنج هي",
+        "masri": "عاصمة البلد اللي فيها ستونهنج هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty yqE fyhA stwnhnj hy",
+        "masri": "EASmp Albld Ally fyhA stwnhnj hy"
+      },
+      "hop1": {
+        "en": "The country where Stonehenge is located is",
+        "msa": "الدولة التي يقع فيها ستونهنج هي",
+        "masri": "البلد اللي فيها ستونهنج هي"
+      },
+      "hop2": {
+        "en": "The capital of the United Kingdom is",
+        "msa": "عاصمة بريطانيا هي",
+        "masri": "عاصمة بريطانيا هي"
+      },
+      "wikidata": "Q39671",
+      "clue_is_in": "Wiltshire"
+    },
+    {
+      "id": "h16",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Lake Baikal",
+        "msa": "بحيرة بايكال",
+        "masri": "بحيرة بايكال"
+      },
+      "country": {
+        "en": "Russia",
+        "ar": "روسيا"
+      },
+      "answers": {
+        "en": [
+          "Moscow"
+        ],
+        "ar": [
+          "موسكو"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where Lake Baikal is located is",
+        "msa": "عاصمة الدولة التي تقع فيها بحيرة بايكال هي",
+        "masri": "عاصمة البلد اللي فيها بحيرة بايكال هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty tqE fyhA bHyrp bAykAl hy",
+        "masri": "EASmp Albld Ally fyhA bHyrp bAykAl hy"
+      },
+      "hop1": {
+        "en": "The country where Lake Baikal is located is",
+        "msa": "الدولة التي تقع فيها بحيرة بايكال هي",
+        "masri": "البلد اللي فيها بحيرة بايكال هي"
+      },
+      "hop2": {
+        "en": "The capital of Russia is",
+        "msa": "عاصمة روسيا هي",
+        "masri": "عاصمة روسيا هي"
+      },
+      "wikidata": "Q5513",
+      "clue_is_in": "Siberia"
+    },
+    {
+      "id": "h17",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "the Chernobyl nuclear plant",
+        "msa": "مفاعل تشيرنوبل",
+        "masri": "مفاعل تشيرنوبل"
+      },
+      "country": {
+        "en": "Ukraine",
+        "ar": "أوكرانيا"
+      },
+      "answers": {
+        "en": [
+          "Kyiv",
+          "Kiev"
+        ],
+        "ar": [
+          "كييف"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the Chernobyl nuclear plant is located is",
+        "msa": "عاصمة الدولة التي يقع فيها مفاعل تشيرنوبل هي",
+        "masri": "عاصمة البلد اللي فيها مفاعل تشيرنوبل هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty yqE fyhA mfAEl t$yrnwbl hy",
+        "masri": "EASmp Albld Ally fyhA mfAEl t$yrnwbl hy"
+      },
+      "hop1": {
+        "en": "The country where the Chernobyl nuclear plant is located is",
+        "msa": "الدولة التي يقع فيها مفاعل تشيرنوبل هي",
+        "masri": "البلد اللي فيها مفاعل تشيرنوبل هي"
+      },
+      "hop2": {
+        "en": "The capital of Ukraine is",
+        "msa": "عاصمة أوكرانيا هي",
+        "masri": "عاصمة أوكرانيا هي"
+      },
+      "wikidata": "Q215419",
+      "clue_is_in": "near Pripyat"
+    },
+    {
+      "id": "h18",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Machu Picchu",
+        "msa": "ماتشو بيتشو",
+        "masri": "ماتشو بيتشو"
+      },
+      "country": {
+        "en": "Peru",
+        "ar": "بيرو"
+      },
+      "answers": {
+        "en": [
+          "Lima"
+        ],
+        "ar": [
+          "ليما"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where Machu Picchu is located is",
+        "msa": "عاصمة الدولة التي تقع فيها ماتشو بيتشو هي",
+        "masri": "عاصمة البلد اللي فيها ماتشو بيتشو هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty tqE fyhA mAt$w byt$w hy",
+        "masri": "EASmp Albld Ally fyhA mAt$w byt$w hy"
+      },
+      "hop1": {
+        "en": "The country where Machu Picchu is located is",
+        "msa": "الدولة التي تقع فيها ماتشو بيتشو هي",
+        "masri": "البلد اللي فيها ماتشو بيتشو هي"
+      },
+      "hop2": {
+        "en": "The capital of Peru is",
+        "msa": "عاصمة بيرو هي",
+        "masri": "عاصمة بيرو هي"
+      },
+      "wikidata": "Q676203",
+      "clue_is_in": "Cusco region"
+    },
+    {
+      "id": "h19",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Mount Olympus",
+        "msa": "جبل أوليمبوس",
+        "masri": "جبل أوليمبوس"
+      },
+      "country": {
+        "en": "Greece",
+        "ar": "اليونان"
+      },
+      "answers": {
+        "en": [
+          "Athens"
+        ],
+        "ar": [
+          "أثينا"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where Mount Olympus is located is",
+        "msa": "عاصمة الدولة التي يقع فيها جبل أوليمبوس هي",
+        "masri": "عاصمة البلد اللي فيها جبل أوليمبوس هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty yqE fyhA jbl >wlymbws hy",
+        "masri": "EASmp Albld Ally fyhA jbl >wlymbws hy"
+      },
+      "hop1": {
+        "en": "The country where Mount Olympus is located is",
+        "msa": "الدولة التي يقع فيها جبل أوليمبوس هي",
+        "masri": "البلد اللي فيها جبل أوليمبوس هي"
+      },
+      "hop2": {
+        "en": "The capital of Greece is",
+        "msa": "عاصمة اليونان هي",
+        "masri": "عاصمة اليونان هي"
+      },
+      "wikidata": "Q80344",
+      "clue_is_in": "Thessaly and Macedonia"
+    },
+    {
+      "id": "h20",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "the Maasai Mara reserve",
+        "msa": "محمية ماساي مارا",
+        "masri": "محمية ماساي مارا"
+      },
+      "country": {
+        "en": "Kenya",
+        "ar": "كينيا"
+      },
+      "answers": {
+        "en": [
+          "Nairobi"
+        ],
+        "ar": [
+          "نيروبي"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the Maasai Mara reserve is located is",
+        "msa": "عاصمة الدولة التي تقع فيها محمية ماساي مارا هي",
+        "masri": "عاصمة البلد اللي فيها محمية ماساي مارا هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty tqE fyhA mHmyp mAsAy mArA hy",
+        "masri": "EASmp Albld Ally fyhA mHmyp mAsAy mArA hy"
+      },
+      "hop1": {
+        "en": "The country where the Maasai Mara reserve is located is",
+        "msa": "الدولة التي تقع فيها محمية ماساي مارا هي",
+        "masri": "البلد اللي فيها محمية ماساي مارا هي"
+      },
+      "hop2": {
+        "en": "The capital of Kenya is",
+        "msa": "عاصمة كينيا هي",
+        "masri": "عاصمة كينيا هي"
+      },
+      "wikidata": "Q207724",
+      "clue_is_in": "Narok County"
+    },
+    {
+      "id": "h21",
+      "first_hop": "person",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Cristiano Ronaldo",
+        "msa": "كريستيانو رونالدو",
+        "masri": "كريستيانو رونالدو"
+      },
+      "country": {
+        "en": "Portugal",
+        "ar": "البرتغال"
+      },
+      "answers": {
+        "en": [
+          "Lisbon"
+        ],
+        "ar": [
+          "لشبونة"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where Cristiano Ronaldo was born is",
+        "msa": "عاصمة الدولة التي ولد فيها كريستيانو رونالدو هي",
+        "masri": "عاصمة البلد اللي اتولد فيها كريستيانو رونالدو هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty wld fyhA krystyAnw rwnAldw hy",
+        "masri": "EASmp Albld Ally Atwld fyhA krystyAnw rwnAldw hy"
+      },
+      "hop1": {
+        "en": "The country where Cristiano Ronaldo was born is",
+        "msa": "الدولة التي ولد فيها كريستيانو رونالدو هي",
+        "masri": "البلد اللي اتولد فيها كريستيانو رونالدو هي"
+      },
+      "hop2": {
+        "en": "The capital of Portugal is",
+        "msa": "عاصمة البرتغال هي",
+        "masri": "عاصمة البرتغال هي"
+      },
+      "wikidata": "Q11571",
+      "clue_is_in": "Funchal"
+    },
+    {
+      "id": "h22",
+      "first_hop": "person",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Zinedine Zidane",
+        "msa": "زين الدين زيدان",
+        "masri": "زين الدين زيدان"
+      },
+      "country": {
+        "en": "France",
+        "ar": "فرنسا"
+      },
+      "answers": {
+        "en": [
+          "Paris"
+        ],
+        "ar": [
+          "باريس"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where Zinedine Zidane was born is",
+        "msa": "عاصمة الدولة التي ولد فيها زين الدين زيدان هي",
+        "masri": "عاصمة البلد اللي اتولد فيها زين الدين زيدان هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty wld fyhA zyn Aldyn zydAn hy",
+        "masri": "EASmp Albld Ally Atwld fyhA zyn Aldyn zydAn hy"
+      },
+      "hop1": {
+        "en": "The country where Zinedine Zidane was born is",
+        "msa": "الدولة التي ولد فيها زين الدين زيدان هي",
+        "masri": "البلد اللي اتولد فيها زين الدين زيدان هي"
+      },
+      "hop2": {
+        "en": "The capital of France is",
+        "msa": "عاصمة فرنسا هي",
+        "masri": "عاصمة فرنسا هي"
+      },
+      "wikidata": "Q1835",
+      "clue_is_in": "Marseille"
+    },
+    {
+      "id": "h23",
+      "first_hop": "person",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Nadia Comaneci",
+        "msa": "ناديا كومانتشي",
+        "masri": "ناديا كومانتشي"
+      },
+      "country": {
+        "en": "Romania",
+        "ar": "رومانيا"
+      },
+      "answers": {
+        "en": [
+          "Bucharest"
+        ],
+        "ar": [
+          "بوخارست"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where Nadia Comaneci was born is",
+        "msa": "عاصمة الدولة التي ولدت فيها ناديا كومانتشي هي",
+        "masri": "عاصمة البلد اللي اتولدت فيها ناديا كومانتشي هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty wldt fyhA nAdyA kwmAnt$y hy",
+        "masri": "EASmp Albld Ally Atwldt fyhA nAdyA kwmAnt$y hy"
+      },
+      "hop1": {
+        "en": "The country where Nadia Comaneci was born is",
+        "msa": "الدولة التي ولدت فيها ناديا كومانتشي هي",
+        "masri": "البلد اللي اتولدت فيها ناديا كومانتشي هي"
+      },
+      "hop2": {
+        "en": "The capital of Romania is",
+        "msa": "عاصمة رومانيا هي",
+        "masri": "عاصمة رومانيا هي"
+      },
+      "wikidata": "Q33228",
+      "clue_is_in": "Onesti"
+    },
+    {
+      "id": "h24",
+      "first_hop": "person",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Pope John Paul II",
+        "msa": "البابا يوحنا بولس الثاني",
+        "masri": "البابا يوحنا بولس الثاني"
+      },
+      "country": {
+        "en": "Poland",
+        "ar": "بولندا"
+      },
+      "answers": {
+        "en": [
+          "Warsaw"
+        ],
+        "ar": [
+          "وارسو"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where Pope John Paul II was born is",
+        "msa": "عاصمة الدولة التي ولد فيها البابا يوحنا بولس الثاني هي",
+        "masri": "عاصمة البلد اللي اتولد فيها البابا يوحنا بولس الثاني هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty wld fyhA AlbAbA ywHnA bwls AlvAny hy",
+        "masri": "EASmp Albld Ally Atwld fyhA AlbAbA ywHnA bwls AlvAny hy"
+      },
+      "hop1": {
+        "en": "The country where Pope John Paul II was born is",
+        "msa": "الدولة التي ولد فيها البابا يوحنا بولس الثاني هي",
+        "masri": "البلد اللي اتولد فيها البابا يوحنا بولس الثاني هي"
+      },
+      "hop2": {
+        "en": "The capital of Poland is",
+        "msa": "عاصمة بولندا هي",
+        "masri": "عاصمة بولندا هي"
+      },
+      "wikidata": "Q989",
+      "clue_is_in": "Wadowice"
+    },
+    {
+      "id": "h25",
+      "first_hop": "person",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Sadio Mane",
+        "msa": "ساديو ماني",
+        "masri": "ساديو ماني"
+      },
+      "country": {
+        "en": "Senegal",
+        "ar": "السنغال"
+      },
+      "answers": {
+        "en": [
+          "Dakar"
+        ],
+        "ar": [
+          "داكار",
+          "دكار"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where Sadio Mane was born is",
+        "msa": "عاصمة الدولة التي ولد فيها ساديو ماني هي",
+        "masri": "عاصمة البلد اللي اتولد فيها ساديو ماني هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty wld fyhA sAdyw mAny hy",
+        "masri": "EASmp Albld Ally Atwld fyhA sAdyw mAny hy"
+      },
+      "hop1": {
+        "en": "The country where Sadio Mane was born is",
+        "msa": "الدولة التي ولد فيها ساديو ماني هي",
+        "masri": "البلد اللي اتولد فيها ساديو ماني هي"
+      },
+      "hop2": {
+        "en": "The capital of Senegal is",
+        "msa": "عاصمة السنغال هي",
+        "masri": "عاصمة السنغال هي"
+      },
+      "wikidata": "Q209942",
+      "clue_is_in": "Bambali"
+    },
+    {
+      "id": "h26",
+      "first_hop": "person",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Roy Keane",
+        "msa": "روي كين",
+        "masri": "روي كين"
+      },
+      "country": {
+        "en": "Ireland",
+        "ar": "أيرلندا"
+      },
+      "answers": {
+        "en": [
+          "Dublin"
+        ],
+        "ar": [
+          "دبلن"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where Roy Keane was born is",
+        "msa": "عاصمة الدولة التي ولد فيها روي كين هي",
+        "masri": "عاصمة البلد اللي اتولد فيها روي كين هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty wld fyhA rwy kyn hy",
+        "masri": "EASmp Albld Ally Atwld fyhA rwy kyn hy"
+      },
+      "hop1": {
+        "en": "The country where Roy Keane was born is",
+        "msa": "الدولة التي ولد فيها روي كين هي",
+        "masri": "البلد اللي اتولد فيها روي كين هي"
+      },
+      "hop2": {
+        "en": "The capital of Ireland is",
+        "msa": "عاصمة أيرلندا هي",
+        "masri": "عاصمة أيرلندا هي"
+      },
+      "wikidata": "Q188632",
+      "clue_is_in": "Cork"
+    },
+    {
+      "id": "h27",
+      "first_hop": "person",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Michael Jackson",
+        "msa": "مايكل جاكسون",
+        "masri": "مايكل جاكسون"
+      },
+      "country": {
+        "en": "the United States",
+        "ar": "أمريكا"
+      },
+      "answers": {
+        "en": [
+          "Washington"
+        ],
+        "ar": [
+          "واشنطن"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where Michael Jackson was born is",
+        "msa": "عاصمة الدولة التي ولد فيها مايكل جاكسون هي",
+        "masri": "عاصمة البلد اللي اتولد فيها مايكل جاكسون هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty wld fyhA mAykl jAkswn hy",
+        "masri": "EASmp Albld Ally Atwld fyhA mAykl jAkswn hy"
+      },
+      "hop1": {
+        "en": "The country where Michael Jackson was born is",
+        "msa": "الدولة التي ولد فيها مايكل جاكسون هي",
+        "masri": "البلد اللي اتولد فيها مايكل جاكسون هي"
+      },
+      "hop2": {
+        "en": "The capital of the United States is",
+        "msa": "عاصمة أمريكا هي",
+        "masri": "عاصمة أمريكا هي"
+      },
+      "wikidata": "Q2831",
+      "clue_is_in": "Gary, Indiana"
+    },
+    {
+      "id": "h28",
+      "first_hop": "person",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Edinson Cavani",
+        "msa": "إدينسون كافاني",
+        "masri": "إدينسون كافاني"
+      },
+      "country": {
+        "en": "Uruguay",
+        "ar": "أوروجواي"
+      },
+      "answers": {
+        "en": [
+          "Montevideo"
+        ],
+        "ar": [
+          "مونتيفيديو"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where Edinson Cavani was born is",
+        "msa": "عاصمة الدولة التي ولد فيها إدينسون كافاني هي",
+        "masri": "عاصمة البلد اللي اتولد فيها إدينسون كافاني هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty wld fyhA <dynswn kAfAny hy",
+        "masri": "EASmp Albld Ally Atwld fyhA <dynswn kAfAny hy"
+      },
+      "hop1": {
+        "en": "The country where Edinson Cavani was born is",
+        "msa": "الدولة التي ولد فيها إدينسون كافاني هي",
+        "masri": "البلد اللي اتولد فيها إدينسون كافاني هي"
+      },
+      "hop2": {
+        "en": "The capital of Uruguay is",
+        "msa": "عاصمة أوروجواي هي",
+        "masri": "عاصمة أوروجواي هي"
+      },
+      "wikidata": "Q167790",
+      "clue_is_in": "Salto"
+    },
+    {
+      "id": "h29",
+      "first_hop": "person",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Kofi Annan",
+        "msa": "كوفي عنان",
+        "masri": "كوفي عنان"
+      },
+      "country": {
+        "en": "Ghana",
+        "ar": "غانا"
+      },
+      "answers": {
+        "en": [
+          "Accra"
+        ],
+        "ar": [
+          "أكرا"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where Kofi Annan was born is",
+        "msa": "عاصمة الدولة التي ولد فيها كوفي عنان هي",
+        "masri": "عاصمة البلد اللي اتولد فيها كوفي عنان هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty wld fyhA kwfy EnAn hy",
+        "masri": "EASmp Albld Ally Atwld fyhA kwfy EnAn hy"
+      },
+      "hop1": {
+        "en": "The country where Kofi Annan was born is",
+        "msa": "الدولة التي ولد فيها كوفي عنان هي",
+        "masri": "البلد اللي اتولد فيها كوفي عنان هي"
+      },
+      "hop2": {
+        "en": "The capital of Ghana is",
+        "msa": "عاصمة غانا هي",
+        "masri": "عاصمة غانا هي"
+      },
+      "wikidata": "Q1254",
+      "clue_is_in": "Kumasi"
+    },
+    {
+      "id": "h30",
+      "first_hop": "person",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Kevin De Bruyne",
+        "msa": "كيفين دي بروين",
+        "masri": "كيفين دي بروين"
+      },
+      "country": {
+        "en": "Belgium",
+        "ar": "بلجيكا"
+      },
+      "answers": {
+        "en": [
+          "Brussels"
+        ],
+        "ar": [
+          "بروكسل"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where Kevin De Bruyne was born is",
+        "msa": "عاصمة الدولة التي ولد فيها كيفين دي بروين هي",
+        "masri": "عاصمة البلد اللي اتولد فيها كيفين دي بروين هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty wld fyhA kyfyn dy brwyn hy",
+        "masri": "EASmp Albld Ally Atwld fyhA kyfyn dy brwyn hy"
+      },
+      "hop1": {
+        "en": "The country where Kevin De Bruyne was born is",
+        "msa": "الدولة التي ولد فيها كيفين دي بروين هي",
+        "masri": "البلد اللي اتولد فيها كيفين دي بروين هي"
+      },
+      "hop2": {
+        "en": "The capital of Belgium is",
+        "msa": "عاصمة بلجيكا هي",
+        "masri": "عاصمة بلجيكا هي"
+      },
+      "wikidata": "Q357984",
+      "clue_is_in": "Drongen, Ghent"
+    },
+    {
+      "id": "h31",
+      "first_hop": "company",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Toyota",
+        "msa": "تويوتا",
+        "masri": "تويوتا"
+      },
+      "country": {
+        "en": "Japan",
+        "ar": "اليابان"
+      },
+      "answers": {
+        "en": [
+          "Tokyo"
+        ],
+        "ar": [
+          "طوكيو"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the company Toyota was founded is",
+        "msa": "عاصمة الدولة التي تأسست فيها شركة تويوتا هي",
+        "masri": "عاصمة البلد اللي اتأسست فيها شركة تويوتا هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty t>sst fyhA $rkp twywtA hy",
+        "masri": "EASmp Albld Ally At>sst fyhA $rkp twywtA hy"
+      },
+      "hop1": {
+        "en": "The country where the company Toyota was founded is",
+        "msa": "الدولة التي تأسست فيها شركة تويوتا هي",
+        "masri": "البلد اللي اتأسست فيها شركة تويوتا هي"
+      },
+      "hop2": {
+        "en": "The capital of Japan is",
+        "msa": "عاصمة اليابان هي",
+        "masri": "عاصمة اليابان هي"
+      },
+      "wikidata": "Q53268",
+      "clue_is_in": "Toyota City"
+    },
+    {
+      "id": "h32",
+      "first_hop": "company",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Huawei",
+        "msa": "هواوي",
+        "masri": "هواوي"
+      },
+      "country": {
+        "en": "China",
+        "ar": "الصين"
+      },
+      "answers": {
+        "en": [
+          "Beijing"
+        ],
+        "ar": [
+          "بكين"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the company Huawei was founded is",
+        "msa": "عاصمة الدولة التي تأسست فيها شركة هواوي هي",
+        "masri": "عاصمة البلد اللي اتأسست فيها شركة هواوي هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty t>sst fyhA $rkp hwAwy hy",
+        "masri": "EASmp Albld Ally At>sst fyhA $rkp hwAwy hy"
+      },
+      "hop1": {
+        "en": "The country where the company Huawei was founded is",
+        "msa": "الدولة التي تأسست فيها شركة هواوي هي",
+        "masri": "البلد اللي اتأسست فيها شركة هواوي هي"
+      },
+      "hop2": {
+        "en": "The capital of China is",
+        "msa": "عاصمة الصين هي",
+        "masri": "عاصمة الصين هي"
+      },
+      "wikidata": "Q160120",
+      "clue_is_in": "Shenzhen"
+    },
+    {
+      "id": "h33",
+      "first_hop": "company",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Nokia",
+        "msa": "نوكيا",
+        "masri": "نوكيا"
+      },
+      "country": {
+        "en": "Finland",
+        "ar": "فنلندا"
+      },
+      "answers": {
+        "en": [
+          "Helsinki"
+        ],
+        "ar": [
+          "هلسنكي"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the company Nokia was founded is",
+        "msa": "عاصمة الدولة التي تأسست فيها شركة نوكيا هي",
+        "masri": "عاصمة البلد اللي اتأسست فيها شركة نوكيا هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty t>sst fyhA $rkp nwkyA hy",
+        "masri": "EASmp Albld Ally At>sst fyhA $rkp nwkyA hy"
+      },
+      "hop1": {
+        "en": "The country where the company Nokia was founded is",
+        "msa": "الدولة التي تأسست فيها شركة نوكيا هي",
+        "masri": "البلد اللي اتأسست فيها شركة نوكيا هي"
+      },
+      "hop2": {
+        "en": "The capital of Finland is",
+        "msa": "عاصمة فنلندا هي",
+        "masri": "عاصمة فنلندا هي"
+      },
+      "wikidata": "Q1418",
+      "clue_is_in": "Tampere"
+    },
+    {
+      "id": "h34",
+      "first_hop": "company",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Volvo",
+        "msa": "فولفو",
+        "masri": "فولفو"
+      },
+      "country": {
+        "en": "Sweden",
+        "ar": "السويد"
+      },
+      "answers": {
+        "en": [
+          "Stockholm"
+        ],
+        "ar": [
+          "ستوكهولم"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the company Volvo was founded is",
+        "msa": "عاصمة الدولة التي تأسست فيها شركة فولفو هي",
+        "masri": "عاصمة البلد اللي اتأسست فيها شركة فولفو هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty t>sst fyhA $rkp fwlfw hy",
+        "masri": "EASmp Albld Ally At>sst fyhA $rkp fwlfw hy"
+      },
+      "hop1": {
+        "en": "The country where the company Volvo was founded is",
+        "msa": "الدولة التي تأسست فيها شركة فولفو هي",
+        "masri": "البلد اللي اتأسست فيها شركة فولفو هي"
+      },
+      "hop2": {
+        "en": "The capital of Sweden is",
+        "msa": "عاصمة السويد هي",
+        "masri": "عاصمة السويد هي"
+      },
+      "wikidata": "Q163810",
+      "clue_is_in": "Gothenburg"
+    },
+    {
+      "id": "h35",
+      "first_hop": "company",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Nestle",
+        "msa": "نستله",
+        "masri": "نستله"
+      },
+      "country": {
+        "en": "Switzerland",
+        "ar": "سويسرا"
+      },
+      "answers": {
+        "en": [
+          "Bern"
+        ],
+        "ar": [
+          "برن",
+          "بيرن"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the company Nestle was founded is",
+        "msa": "عاصمة الدولة التي تأسست فيها شركة نستله هي",
+        "masri": "عاصمة البلد اللي اتأسست فيها شركة نستله هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty t>sst fyhA $rkp nstlh hy",
+        "masri": "EASmp Albld Ally At>sst fyhA $rkp nstlh hy"
+      },
+      "hop1": {
+        "en": "The country where the company Nestle was founded is",
+        "msa": "الدولة التي تأسست فيها شركة نستله هي",
+        "masri": "البلد اللي اتأسست فيها شركة نستله هي"
+      },
+      "hop2": {
+        "en": "The capital of Switzerland is",
+        "msa": "عاصمة سويسرا هي",
+        "masri": "عاصمة سويسرا هي"
+      },
+      "wikidata": "Q160746",
+      "clue_is_in": "Vevey"
+    },
+    {
+      "id": "h36",
+      "first_hop": "company",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Swarovski",
+        "msa": "سواروفسكي",
+        "masri": "سواروفسكي"
+      },
+      "country": {
+        "en": "Austria",
+        "ar": "النمسا"
+      },
+      "answers": {
+        "en": [
+          "Vienna"
+        ],
+        "ar": [
+          "فيينا"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the company Swarovski was founded is",
+        "msa": "عاصمة الدولة التي تأسست فيها شركة سواروفسكي هي",
+        "masri": "عاصمة البلد اللي اتأسست فيها شركة سواروفسكي هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty t>sst fyhA $rkp swArwfsky hy",
+        "masri": "EASmp Albld Ally At>sst fyhA $rkp swArwfsky hy"
+      },
+      "hop1": {
+        "en": "The country where the company Swarovski was founded is",
+        "msa": "الدولة التي تأسست فيها شركة سواروفسكي هي",
+        "masri": "البلد اللي اتأسست فيها شركة سواروفسكي هي"
+      },
+      "hop2": {
+        "en": "The capital of Austria is",
+        "msa": "عاصمة النمسا هي",
+        "masri": "عاصمة النمسا هي"
+      },
+      "wikidata": "Q611115",
+      "clue_is_in": "Wattens"
+    },
+    {
+      "id": "h37",
+      "first_hop": "company",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Adidas",
+        "msa": "أديداس",
+        "masri": "أديداس"
+      },
+      "country": {
+        "en": "Germany",
+        "ar": "ألمانيا"
+      },
+      "answers": {
+        "en": [
+          "Berlin"
+        ],
+        "ar": [
+          "برلين"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the company Adidas was founded is",
+        "msa": "عاصمة الدولة التي تأسست فيها شركة أديداس هي",
+        "masri": "عاصمة البلد اللي اتأسست فيها شركة أديداس هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty t>sst fyhA $rkp >dydAs hy",
+        "masri": "EASmp Albld Ally At>sst fyhA $rkp >dydAs hy"
+      },
+      "hop1": {
+        "en": "The country where the company Adidas was founded is",
+        "msa": "الدولة التي تأسست فيها شركة أديداس هي",
+        "masri": "البلد اللي اتأسست فيها شركة أديداس هي"
+      },
+      "hop2": {
+        "en": "The capital of Germany is",
+        "msa": "عاصمة ألمانيا هي",
+        "masri": "عاصمة ألمانيا هي"
+      },
+      "wikidata": "Q3895",
+      "clue_is_in": "Herzogenaurach"
+    },
+    {
+      "id": "h38",
+      "first_hop": "company",
+      "second_hop": "capital",
+      "clue": {
+        "en": "BlackBerry",
+        "msa": "بلاك بيري",
+        "masri": "بلاك بيري"
+      },
+      "country": {
+        "en": "Canada",
+        "ar": "كندا"
+      },
+      "answers": {
+        "en": [
+          "Ottawa"
+        ],
+        "ar": [
+          "أوتاوا"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the company BlackBerry was founded is",
+        "msa": "عاصمة الدولة التي تأسست فيها شركة بلاك بيري هي",
+        "masri": "عاصمة البلد اللي اتأسست فيها شركة بلاك بيري هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty t>sst fyhA $rkp blAk byry hy",
+        "masri": "EASmp Albld Ally At>sst fyhA $rkp blAk byry hy"
+      },
+      "hop1": {
+        "en": "The country where the company BlackBerry was founded is",
+        "msa": "الدولة التي تأسست فيها شركة بلاك بيري هي",
+        "masri": "البلد اللي اتأسست فيها شركة بلاك بيري هي"
+      },
+      "hop2": {
+        "en": "The capital of Canada is",
+        "msa": "عاصمة كندا هي",
+        "masri": "عاصمة كندا هي"
+      },
+      "wikidata": "Q502121",
+      "clue_is_in": "Waterloo, Ontario"
+    },
+    {
+      "id": "h39",
+      "first_hop": "company",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Philips",
+        "msa": "فيليبس",
+        "masri": "فيليبس"
+      },
+      "country": {
+        "en": "the Netherlands",
+        "ar": "هولندا"
+      },
+      "answers": {
+        "en": [
+          "Amsterdam"
+        ],
+        "ar": [
+          "أمستردام"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the company Philips was founded is",
+        "msa": "عاصمة الدولة التي تأسست فيها شركة فيليبس هي",
+        "masri": "عاصمة البلد اللي اتأسست فيها شركة فيليبس هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty t>sst fyhA $rkp fylybs hy",
+        "masri": "EASmp Albld Ally At>sst fyhA $rkp fylybs hy"
+      },
+      "hop1": {
+        "en": "The country where the company Philips was founded is",
+        "msa": "الدولة التي تأسست فيها شركة فيليبس هي",
+        "masri": "البلد اللي اتأسست فيها شركة فيليبس هي"
+      },
+      "hop2": {
+        "en": "The capital of the Netherlands is",
+        "msa": "عاصمة هولندا هي",
+        "masri": "عاصمة هولندا هي"
+      },
+      "wikidata": "Q170416",
+      "clue_is_in": "Eindhoven"
+    },
+    {
+      "id": "h40",
+      "first_hop": "company",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Zara",
+        "msa": "زارا",
+        "masri": "زارا"
+      },
+      "country": {
+        "en": "Spain",
+        "ar": "إسبانيا"
+      },
+      "answers": {
+        "en": [
+          "Madrid"
+        ],
+        "ar": [
+          "مدريد"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the company Zara was founded is",
+        "msa": "عاصمة الدولة التي تأسست فيها شركة زارا هي",
+        "masri": "عاصمة البلد اللي اتأسست فيها شركة زارا هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty t>sst fyhA $rkp zArA hy",
+        "masri": "EASmp Albld Ally At>sst fyhA $rkp zArA hy"
+      },
+      "hop1": {
+        "en": "The country where the company Zara was founded is",
+        "msa": "الدولة التي تأسست فيها شركة زارا هي",
+        "masri": "البلد اللي اتأسست فيها شركة زارا هي"
+      },
+      "hop2": {
+        "en": "The capital of Spain is",
+        "msa": "عاصمة إسبانيا هي",
+        "masri": "عاصمة إسبانيا هي"
+      },
+      "wikidata": "Q147662",
+      "clue_is_in": "A Coruna"
+    },
+    {
+      "id": "h41",
+      "first_hop": "place",
+      "second_hop": "language",
+      "clue": {
+        "en": "the Christ the Redeemer statue",
+        "msa": "تمثال المسيح الفادي",
+        "masri": "تمثال المسيح الفادي"
+      },
+      "country": {
+        "en": "Brazil",
+        "ar": "البرازيل"
+      },
+      "answers": {
+        "en": [
+          "Portuguese"
+        ],
+        "ar": [
+          "البرتغالية"
+        ],
+        "ar_everyday": [
+          "البرتغالي"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where the Christ the Redeemer statue is located is",
+        "msa": "لغة الدولة التي يقع فيها تمثال المسيح الفادي هي",
+        "masri": "لغة البلد اللي فيها تمثال المسيح الفادي هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty yqE fyhA tmvAl AlmsyH AlfAdy hy",
+        "masri": "lgp Albld Ally fyhA tmvAl AlmsyH AlfAdy hy"
+      },
+      "hop1": {
+        "en": "The country where the Christ the Redeemer statue is located is",
+        "msa": "الدولة التي يقع فيها تمثال المسيح الفادي هي",
+        "masri": "البلد اللي فيها تمثال المسيح الفادي هي"
+      },
+      "hop2": {
+        "en": "The language of Brazil is",
+        "msa": "لغة البرازيل هي",
+        "masri": "لغة البرازيل هي"
+      },
+      "wikidata": "Q79961"
+    },
+    {
+      "id": "h42",
+      "first_hop": "place",
+      "second_hop": "language",
+      "clue": {
+        "en": "Chichen Itza",
+        "msa": "تشيتشن إيتزا",
+        "masri": "تشيتشن إيتزا"
+      },
+      "country": {
+        "en": "Mexico",
+        "ar": "المكسيك"
+      },
+      "answers": {
+        "en": [
+          "Spanish"
+        ],
+        "ar": [
+          "الإسبانية"
+        ],
+        "ar_everyday": [
+          "الإسباني"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where Chichen Itza is located is",
+        "msa": "لغة الدولة التي تقع فيها تشيتشن إيتزا هي",
+        "masri": "لغة البلد اللي فيها تشيتشن إيتزا هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty tqE fyhA t$yt$n <ytzA hy",
+        "masri": "lgp Albld Ally fyhA t$yt$n <ytzA hy"
+      },
+      "hop1": {
+        "en": "The country where Chichen Itza is located is",
+        "msa": "الدولة التي تقع فيها تشيتشن إيتزا هي",
+        "masri": "البلد اللي فيها تشيتشن إيتزا هي"
+      },
+      "hop2": {
+        "en": "The language of Mexico is",
+        "msa": "لغة المكسيك هي",
+        "masri": "لغة المكسيك هي"
+      },
+      "wikidata": "Q5859"
+    },
+    {
+      "id": "h43",
+      "first_hop": "place",
+      "second_hop": "language",
+      "clue": {
+        "en": "the Eiffel Tower",
+        "msa": "برج إيفل",
+        "masri": "برج إيفل"
+      },
+      "country": {
+        "en": "France",
+        "ar": "فرنسا"
+      },
+      "answers": {
+        "en": [
+          "French"
+        ],
+        "ar": [
+          "الفرنسية"
+        ],
+        "ar_everyday": [
+          "الفرنساوي"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where the Eiffel Tower is located is",
+        "msa": "لغة الدولة التي يقع فيها برج إيفل هي",
+        "masri": "لغة البلد اللي فيها برج إيفل هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty yqE fyhA brj <yfl hy",
+        "masri": "lgp Albld Ally fyhA brj <yfl hy"
+      },
+      "hop1": {
+        "en": "The country where the Eiffel Tower is located is",
+        "msa": "الدولة التي يقع فيها برج إيفل هي",
+        "masri": "البلد اللي فيها برج إيفل هي"
+      },
+      "hop2": {
+        "en": "The language of France is",
+        "msa": "لغة فرنسا هي",
+        "masri": "لغة فرنسا هي"
+      },
+      "wikidata": "Q243"
+    },
+    {
+      "id": "h44",
+      "first_hop": "place",
+      "second_hop": "language",
+      "clue": {
+        "en": "the Colosseum",
+        "msa": "الكولوسيوم",
+        "masri": "الكولوسيوم"
+      },
+      "country": {
+        "en": "Italy",
+        "ar": "إيطاليا"
+      },
+      "answers": {
+        "en": [
+          "Italian"
+        ],
+        "ar": [
+          "الإيطالية"
+        ],
+        "ar_everyday": [
+          "الإيطالي"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where the Colosseum is located is",
+        "msa": "لغة الدولة التي يقع فيها الكولوسيوم هي",
+        "masri": "لغة البلد اللي فيها الكولوسيوم هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty yqE fyhA Alkwlwsywm hy",
+        "masri": "lgp Albld Ally fyhA Alkwlwsywm hy"
+      },
+      "hop1": {
+        "en": "The country where the Colosseum is located is",
+        "msa": "الدولة التي يقع فيها الكولوسيوم هي",
+        "masri": "البلد اللي فيها الكولوسيوم هي"
+      },
+      "hop2": {
+        "en": "The language of Italy is",
+        "msa": "لغة إيطاليا هي",
+        "masri": "لغة إيطاليا هي"
+      },
+      "wikidata": "Q10285"
+    },
+    {
+      "id": "h45",
+      "first_hop": "place",
+      "second_hop": "language",
+      "clue": {
+        "en": "the Forbidden City",
+        "msa": "المدينة المحرمة",
+        "masri": "المدينة المحرمة"
+      },
+      "country": {
+        "en": "China",
+        "ar": "الصين"
+      },
+      "answers": {
+        "en": [
+          "Chinese",
+          "Mandarin"
+        ],
+        "ar": [
+          "الصينية"
+        ],
+        "ar_everyday": [
+          "الصيني"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where the Forbidden City is located is",
+        "msa": "لغة الدولة التي تقع فيها المدينة المحرمة هي",
+        "masri": "لغة البلد اللي فيها المدينة المحرمة هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty tqE fyhA Almdynp AlmHrmp hy",
+        "masri": "lgp Albld Ally fyhA Almdynp AlmHrmp hy"
+      },
+      "hop1": {
+        "en": "The country where the Forbidden City is located is",
+        "msa": "الدولة التي تقع فيها المدينة المحرمة هي",
+        "masri": "البلد اللي فيها المدينة المحرمة هي"
+      },
+      "hop2": {
+        "en": "The language of China is",
+        "msa": "لغة الصين هي",
+        "masri": "لغة الصين هي"
+      },
+      "wikidata": "Q80290"
+    },
+    {
+      "id": "h46",
+      "first_hop": "place",
+      "second_hop": "language",
+      "clue": {
+        "en": "Red Square",
+        "msa": "الميدان الأحمر",
+        "masri": "الميدان الأحمر"
+      },
+      "country": {
+        "en": "Russia",
+        "ar": "روسيا"
+      },
+      "answers": {
+        "en": [
+          "Russian"
+        ],
+        "ar": [
+          "الروسية"
+        ],
+        "ar_everyday": [
+          "الروسي"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where Red Square is located is",
+        "msa": "لغة الدولة التي يقع فيها الميدان الأحمر هي",
+        "masri": "لغة البلد اللي فيها الميدان الأحمر هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty yqE fyhA AlmydAn Al>Hmr hy",
+        "masri": "lgp Albld Ally fyhA AlmydAn Al>Hmr hy"
+      },
+      "hop1": {
+        "en": "The country where Red Square is located is",
+        "msa": "الدولة التي يقع فيها الميدان الأحمر هي",
+        "masri": "البلد اللي فيها الميدان الأحمر هي"
+      },
+      "hop2": {
+        "en": "The language of Russia is",
+        "msa": "لغة روسيا هي",
+        "masri": "لغة روسيا هي"
+      },
+      "wikidata": "Q41116"
+    },
+    {
+      "id": "h47",
+      "first_hop": "place",
+      "second_hop": "language",
+      "clue": {
+        "en": "the Parthenon",
+        "msa": "معبد البارثينون",
+        "masri": "معبد البارثينون"
+      },
+      "country": {
+        "en": "Greece",
+        "ar": "اليونان"
+      },
+      "answers": {
+        "en": [
+          "Greek"
+        ],
+        "ar": [
+          "اليونانية"
+        ],
+        "ar_everyday": [
+          "اليوناني"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where the Parthenon is located is",
+        "msa": "لغة الدولة التي يقع فيها معبد البارثينون هي",
+        "masri": "لغة البلد اللي فيها معبد البارثينون هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty yqE fyhA mEbd AlbArvynwn hy",
+        "masri": "lgp Albld Ally fyhA mEbd AlbArvynwn hy"
+      },
+      "hop1": {
+        "en": "The country where the Parthenon is located is",
+        "msa": "الدولة التي يقع فيها معبد البارثينون هي",
+        "masri": "البلد اللي فيها معبد البارثينون هي"
+      },
+      "hop2": {
+        "en": "The language of Greece is",
+        "msa": "لغة اليونان هي",
+        "masri": "لغة اليونان هي"
+      },
+      "wikidata": "Q10288"
+    },
+    {
+      "id": "h48",
+      "first_hop": "place",
+      "second_hop": "language",
+      "clue": {
+        "en": "Cappadocia",
+        "msa": "كابادوكيا",
+        "masri": "كابادوكيا"
+      },
+      "country": {
+        "en": "Turkey",
+        "ar": "تركيا"
+      },
+      "answers": {
+        "en": [
+          "Turkish"
+        ],
+        "ar": [
+          "التركية"
+        ],
+        "ar_everyday": [
+          "التركي"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where Cappadocia is located is",
+        "msa": "لغة الدولة التي تقع فيها كابادوكيا هي",
+        "masri": "لغة البلد اللي فيها كابادوكيا هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty tqE fyhA kAbAdwkyA hy",
+        "masri": "lgp Albld Ally fyhA kAbAdwkyA hy"
+      },
+      "hop1": {
+        "en": "The country where Cappadocia is located is",
+        "msa": "الدولة التي تقع فيها كابادوكيا هي",
+        "masri": "البلد اللي فيها كابادوكيا هي"
+      },
+      "hop2": {
+        "en": "The language of Turkey is",
+        "msa": "لغة تركيا هي",
+        "masri": "لغة تركيا هي"
+      },
+      "wikidata": "Q217265"
+    },
+    {
+      "id": "h49",
+      "first_hop": "place",
+      "second_hop": "language",
+      "clue": {
+        "en": "the Pyramids of Giza",
+        "msa": "أهرامات الجيزة",
+        "masri": "أهرامات الجيزة"
+      },
+      "country": {
+        "en": "Egypt",
+        "ar": "مصر"
+      },
+      "answers": {
+        "en": [
+          "Arabic"
+        ],
+        "ar": [
+          "العربية"
+        ],
+        "ar_everyday": [
+          "العربي"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where the Pyramids of Giza is located is",
+        "msa": "لغة الدولة التي تقع فيها أهرامات الجيزة هي",
+        "masri": "لغة البلد اللي فيها أهرامات الجيزة هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty tqE fyhA >hrAmAt Aljyzp hy",
+        "masri": "lgp Albld Ally fyhA >hrAmAt Aljyzp hy"
+      },
+      "hop1": {
+        "en": "The country where the Pyramids of Giza is located is",
+        "msa": "الدولة التي تقع فيها أهرامات الجيزة هي",
+        "masri": "البلد اللي فيها أهرامات الجيزة هي"
+      },
+      "hop2": {
+        "en": "The language of Egypt is",
+        "msa": "لغة مصر هي",
+        "masri": "لغة مصر هي"
+      },
+      "wikidata": "Q12508"
+    },
+    {
+      "id": "h50",
+      "first_hop": "place",
+      "second_hop": "language",
+      "clue": {
+        "en": "Big Ben",
+        "msa": "ساعة بيج بن",
+        "masri": "ساعة بيج بن"
+      },
+      "country": {
+        "en": "the United Kingdom",
+        "ar": "بريطانيا"
+      },
+      "answers": {
+        "en": [
+          "English"
+        ],
+        "ar": [
+          "الإنجليزية"
+        ],
+        "ar_everyday": [
+          "الإنجليزي"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where Big Ben is located is",
+        "msa": "لغة الدولة التي تقع فيها ساعة بيج بن هي",
+        "masri": "لغة البلد اللي فيها ساعة بيج بن هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty tqE fyhA sAEp byj bn hy",
+        "masri": "lgp Albld Ally fyhA sAEp byj bn hy"
+      },
+      "hop1": {
+        "en": "The country where Big Ben is located is",
+        "msa": "الدولة التي تقع فيها ساعة بيج بن هي",
+        "masri": "البلد اللي فيها ساعة بيج بن هي"
+      },
+      "hop2": {
+        "en": "The language of the United Kingdom is",
+        "msa": "لغة بريطانيا هي",
+        "masri": "لغة بريطانيا هي"
+      },
+      "wikidata": "Q41225"
+    },
+    {
+      "id": "h51",
+      "first_hop": "place",
+      "second_hop": "language",
+      "clue": {
+        "en": "the city of Isfahan",
+        "msa": "مدينة أصفهان",
+        "masri": "مدينة أصفهان"
+      },
+      "country": {
+        "en": "Iran",
+        "ar": "إيران"
+      },
+      "answers": {
+        "en": [
+          "Persian",
+          "Farsi"
+        ],
+        "ar": [
+          "الفارسية"
+        ],
+        "ar_everyday": [
+          "الفارسي"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where the city of Isfahan is located is",
+        "msa": "لغة الدولة التي تقع فيها مدينة أصفهان هي",
+        "masri": "لغة البلد اللي فيها مدينة أصفهان هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty tqE fyhA mdynp >SfhAn hy",
+        "masri": "lgp Albld Ally fyhA mdynp >SfhAn hy"
+      },
+      "hop1": {
+        "en": "The country where the city of Isfahan is located is",
+        "msa": "الدولة التي تقع فيها مدينة أصفهان هي",
+        "masri": "البلد اللي فيها مدينة أصفهان هي"
+      },
+      "hop2": {
+        "en": "The language of Iran is",
+        "msa": "لغة إيران هي",
+        "masri": "لغة إيران هي"
+      },
+      "wikidata": "Q42053"
+    },
+    {
+      "id": "h52",
+      "first_hop": "place",
+      "second_hop": "language",
+      "clue": {
+        "en": "the island of Phuket",
+        "msa": "جزيرة بوكيت",
+        "masri": "جزيرة بوكيت"
+      },
+      "country": {
+        "en": "Thailand",
+        "ar": "تايلاند"
+      },
+      "answers": {
+        "en": [
+          "Thai"
+        ],
+        "ar": [
+          "التايلاندية",
+          "التايلندية"
+        ],
+        "ar_everyday": [
+          "التايلاندي"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where the island of Phuket is located is",
+        "msa": "لغة الدولة التي تقع فيها جزيرة بوكيت هي",
+        "masri": "لغة البلد اللي فيها جزيرة بوكيت هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty tqE fyhA jzyrp bwkyt hy",
+        "masri": "lgp Albld Ally fyhA jzyrp bwkyt hy"
+      },
+      "hop1": {
+        "en": "The country where the island of Phuket is located is",
+        "msa": "الدولة التي تقع فيها جزيرة بوكيت هي",
+        "masri": "البلد اللي فيها جزيرة بوكيت هي"
+      },
+      "hop2": {
+        "en": "The language of Thailand is",
+        "msa": "لغة تايلاند هي",
+        "masri": "لغة تايلاند هي"
+      },
+      "wikidata": "Q1777775"
+    },
+    {
+      "id": "h53",
+      "first_hop": "person",
+      "second_hop": "language",
+      "clue": {
+        "en": "Rembrandt",
+        "msa": "رامبرانت",
+        "masri": "رامبرانت"
+      },
+      "country": {
+        "en": "the Netherlands",
+        "ar": "هولندا"
+      },
+      "answers": {
+        "en": [
+          "Dutch"
+        ],
+        "ar": [
+          "الهولندية"
+        ],
+        "ar_everyday": [
+          "الهولندي"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where Rembrandt was born is",
+        "msa": "لغة الدولة التي ولد فيها رامبرانت هي",
+        "masri": "لغة البلد اللي اتولد فيها رامبرانت هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty wld fyhA rAmbrAnt hy",
+        "masri": "lgp Albld Ally Atwld fyhA rAmbrAnt hy"
+      },
+      "hop1": {
+        "en": "The country where Rembrandt was born is",
+        "msa": "الدولة التي ولد فيها رامبرانت هي",
+        "masri": "البلد اللي اتولد فيها رامبرانت هي"
+      },
+      "hop2": {
+        "en": "The language of the Netherlands is",
+        "msa": "لغة هولندا هي",
+        "masri": "لغة هولندا هي"
+      },
+      "wikidata": "Q5598"
+    },
+    {
+      "id": "h54",
+      "first_hop": "person",
+      "second_hop": "language",
+      "clue": {
+        "en": "Robert Lewandowski",
+        "msa": "روبرت ليفاندوفسكي",
+        "masri": "روبرت ليفاندوفسكي"
+      },
+      "country": {
+        "en": "Poland",
+        "ar": "بولندا"
+      },
+      "answers": {
+        "en": [
+          "Polish"
+        ],
+        "ar": [
+          "البولندية"
+        ],
+        "ar_everyday": [
+          "البولندي"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where Robert Lewandowski was born is",
+        "msa": "لغة الدولة التي ولد فيها روبرت ليفاندوفسكي هي",
+        "masri": "لغة البلد اللي اتولد فيها روبرت ليفاندوفسكي هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty wld fyhA rwbrt lyfAndwfsky hy",
+        "masri": "lgp Albld Ally Atwld fyhA rwbrt lyfAndwfsky hy"
+      },
+      "hop1": {
+        "en": "The country where Robert Lewandowski was born is",
+        "msa": "الدولة التي ولد فيها روبرت ليفاندوفسكي هي",
+        "masri": "البلد اللي اتولد فيها روبرت ليفاندوفسكي هي"
+      },
+      "hop2": {
+        "en": "The language of Poland is",
+        "msa": "لغة بولندا هي",
+        "masri": "لغة بولندا هي"
+      },
+      "wikidata": "Q151269"
+    },
+    {
+      "id": "h55",
+      "first_hop": "person",
+      "second_hop": "language",
+      "clue": {
+        "en": "Zlatan Ibrahimovic",
+        "msa": "زلاتان إبراهيموفيتش",
+        "masri": "زلاتان إبراهيموفيتش"
+      },
+      "country": {
+        "en": "Sweden",
+        "ar": "السويد"
+      },
+      "answers": {
+        "en": [
+          "Swedish"
+        ],
+        "ar": [
+          "السويدية"
+        ],
+        "ar_everyday": [
+          "السويدي"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where Zlatan Ibrahimovic was born is",
+        "msa": "لغة الدولة التي ولد فيها زلاتان إبراهيموفيتش هي",
+        "masri": "لغة البلد اللي اتولد فيها زلاتان إبراهيموفيتش هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty wld fyhA zlAtAn <brAhymwfyt$ hy",
+        "masri": "lgp Albld Ally Atwld fyhA zlAtAn <brAhymwfyt$ hy"
+      },
+      "hop1": {
+        "en": "The country where Zlatan Ibrahimovic was born is",
+        "msa": "الدولة التي ولد فيها زلاتان إبراهيموفيتش هي",
+        "masri": "البلد اللي اتولد فيها زلاتان إبراهيموفيتش هي"
+      },
+      "hop2": {
+        "en": "The language of Sweden is",
+        "msa": "لغة السويد هي",
+        "masri": "لغة السويد هي"
+      },
+      "wikidata": "Q46896"
+    },
+    {
+      "id": "h56",
+      "first_hop": "person",
+      "second_hop": "language",
+      "clue": {
+        "en": "Ho Chi Minh",
+        "msa": "هو تشي منه",
+        "masri": "هو تشي منه"
+      },
+      "country": {
+        "en": "Vietnam",
+        "ar": "فيتنام"
+      },
+      "answers": {
+        "en": [
+          "Vietnamese"
+        ],
+        "ar": [
+          "الفيتنامية"
+        ],
+        "ar_everyday": [
+          "الفيتنامي"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where Ho Chi Minh was born is",
+        "msa": "لغة الدولة التي ولد فيها هو تشي منه هي",
+        "masri": "لغة البلد اللي اتولد فيها هو تشي منه هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty wld fyhA hw t$y mnh hy",
+        "masri": "lgp Albld Ally Atwld fyhA hw t$y mnh hy"
+      },
+      "hop1": {
+        "en": "The country where Ho Chi Minh was born is",
+        "msa": "الدولة التي ولد فيها هو تشي منه هي",
+        "masri": "البلد اللي اتولد فيها هو تشي منه هي"
+      },
+      "hop2": {
+        "en": "The language of Vietnam is",
+        "msa": "لغة فيتنام هي",
+        "masri": "لغة فيتنام هي"
+      },
+      "wikidata": "Q36014"
+    },
+    {
+      "id": "h57",
+      "first_hop": "person",
+      "second_hop": "language",
+      "clue": {
+        "en": "Ferenc Puskas",
+        "msa": "فيرينتس بوشكاش",
+        "masri": "فيرينتس بوشكاش"
+      },
+      "country": {
+        "en": "Hungary",
+        "ar": "المجر"
+      },
+      "answers": {
+        "en": [
+          "Hungarian"
+        ],
+        "ar": [
+          "المجرية",
+          "الهنغارية"
+        ],
+        "ar_everyday": [
+          "المجري"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where Ferenc Puskas was born is",
+        "msa": "لغة الدولة التي ولد فيها فيرينتس بوشكاش هي",
+        "masri": "لغة البلد اللي اتولد فيها فيرينتس بوشكاش هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty wld fyhA fyrynts bw$kA$ hy",
+        "masri": "lgp Albld Ally Atwld fyhA fyrynts bw$kA$ hy"
+      },
+      "hop1": {
+        "en": "The country where Ferenc Puskas was born is",
+        "msa": "الدولة التي ولد فيها فيرينتس بوشكاش هي",
+        "masri": "البلد اللي اتولد فيها فيرينتس بوشكاش هي"
+      },
+      "hop2": {
+        "en": "The language of Hungary is",
+        "msa": "لغة المجر هي",
+        "masri": "لغة المجر هي"
+      },
+      "wikidata": "Q482931"
+    },
+    {
+      "id": "h58",
+      "first_hop": "company",
+      "second_hop": "language",
+      "clue": {
+        "en": "BMW",
+        "msa": "بي إم دبليو",
+        "masri": "بي إم دبليو"
+      },
+      "country": {
+        "en": "Germany",
+        "ar": "ألمانيا"
+      },
+      "answers": {
+        "en": [
+          "German"
+        ],
+        "ar": [
+          "الألمانية"
+        ],
+        "ar_everyday": [
+          "الألماني"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where the company BMW was founded is",
+        "msa": "لغة الدولة التي تأسست فيها شركة بي إم دبليو هي",
+        "masri": "لغة البلد اللي اتأسست فيها شركة بي إم دبليو هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty t>sst fyhA $rkp by <m dblyw hy",
+        "masri": "lgp Albld Ally At>sst fyhA $rkp by <m dblyw hy"
+      },
+      "hop1": {
+        "en": "The country where the company BMW was founded is",
+        "msa": "الدولة التي تأسست فيها شركة بي إم دبليو هي",
+        "masri": "البلد اللي اتأسست فيها شركة بي إم دبليو هي"
+      },
+      "hop2": {
+        "en": "The language of Germany is",
+        "msa": "لغة ألمانيا هي",
+        "masri": "لغة ألمانيا هي"
+      },
+      "wikidata": "Q26678"
+    },
+    {
+      "id": "h59",
+      "first_hop": "company",
+      "second_hop": "language",
+      "clue": {
+        "en": "Samsung",
+        "msa": "سامسونج",
+        "masri": "سامسونج"
+      },
+      "country": {
+        "en": "South Korea",
+        "ar": "كوريا الجنوبية"
+      },
+      "answers": {
+        "en": [
+          "Korean"
+        ],
+        "ar": [
+          "الكورية"
+        ],
+        "ar_everyday": [
+          "الكوري"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where the company Samsung was founded is",
+        "msa": "لغة الدولة التي تأسست فيها شركة سامسونج هي",
+        "masri": "لغة البلد اللي اتأسست فيها شركة سامسونج هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty t>sst fyhA $rkp sAmswnj hy",
+        "masri": "lgp Albld Ally At>sst fyhA $rkp sAmswnj hy"
+      },
+      "hop1": {
+        "en": "The country where the company Samsung was founded is",
+        "msa": "الدولة التي تأسست فيها شركة سامسونج هي",
+        "masri": "البلد اللي اتأسست فيها شركة سامسونج هي"
+      },
+      "hop2": {
+        "en": "The language of South Korea is",
+        "msa": "لغة كوريا الجنوبية هي",
+        "masri": "لغة كوريا الجنوبية هي"
+      },
+      "wikidata": "Q20716"
+    },
+    {
+      "id": "h60",
+      "first_hop": "company",
+      "second_hop": "language",
+      "clue": {
+        "en": "Sony",
+        "msa": "سوني",
+        "masri": "سوني"
+      },
+      "country": {
+        "en": "Japan",
+        "ar": "اليابان"
+      },
+      "answers": {
+        "en": [
+          "Japanese"
+        ],
+        "ar": [
+          "اليابانية"
+        ],
+        "ar_everyday": [
+          "الياباني"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where the company Sony was founded is",
+        "msa": "لغة الدولة التي تأسست فيها شركة سوني هي",
+        "masri": "لغة البلد اللي اتأسست فيها شركة سوني هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty t>sst fyhA $rkp swny hy",
+        "masri": "lgp Albld Ally At>sst fyhA $rkp swny hy"
+      },
+      "hop1": {
+        "en": "The country where the company Sony was founded is",
+        "msa": "الدولة التي تأسست فيها شركة سوني هي",
+        "masri": "البلد اللي اتأسست فيها شركة سوني هي"
+      },
+      "hop2": {
+        "en": "The language of Japan is",
+        "msa": "لغة اليابان هي",
+        "masri": "لغة اليابان هي"
+      },
+      "wikidata": "Q41187"
+    }
+  ]
+}

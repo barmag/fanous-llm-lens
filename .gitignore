@@ -90,3 +90,6 @@ experiments/embedding-probes/checkpoints/
 
 # Superposition book two caches sweep/dynamics runs here
 notebooks/superposition/cache/
+
+# Notebook 10 caches per-model scores here; the small result tables next to it are committed
+notebooks/results/nb10/cache/

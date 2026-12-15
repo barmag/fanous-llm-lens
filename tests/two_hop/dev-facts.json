@@ -1,0 +1,391 @@
+{
+  "schema_version": "v1",
+  "name": "two-hop-dev-facts",
+  "description": "Suez plus eight facts that are not in two-hop-facts-v1.json. Used to build and test notebook 10 without showing a model the real list.",
+  "country_aliases": {},
+  "facts": [
+    {
+      "id": "h01",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "the Suez Canal",
+        "msa": "قناة السويس",
+        "masri": "قناة السويس"
+      },
+      "country": {
+        "en": "Egypt",
+        "ar": "مصر"
+      },
+      "answers": {
+        "en": [
+          "Cairo"
+        ],
+        "ar": [
+          "القاهرة"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the Suez Canal is located is",
+        "msa": "عاصمة الدولة التي تقع فيها قناة السويس هي",
+        "masri": "عاصمة البلد اللي فيها قناة السويس هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty tqE fyhA qnAp Alswys hy",
+        "masri": "EASmp Albld Ally fyhA qnAp Alswys hy"
+      },
+      "hop1": {
+        "en": "The country where the Suez Canal is located is",
+        "msa": "الدولة التي تقع فيها قناة السويس هي",
+        "masri": "البلد اللي فيها قناة السويس هي"
+      },
+      "hop2": {
+        "en": "The capital of Egypt is",
+        "msa": "عاصمة مصر هي",
+        "masri": "عاصمة مصر هي"
+      },
+      "wikidata": "Q899",
+      "clue_is_in": "Suez and Port Said"
+    },
+    {
+      "id": "d02",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "the Taj Mahal",
+        "msa": "تاج محل",
+        "masri": "تاج محل"
+      },
+      "country": {
+        "en": "India",
+        "ar": "الهند"
+      },
+      "answers": {
+        "en": [
+          "New Delhi"
+        ],
+        "ar": [
+          "نيودلهي"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the Taj Mahal is located is",
+        "msa": "عاصمة الدولة التي يقع فيها تاج محل هي",
+        "masri": "عاصمة البلد اللي فيها تاج محل هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty yqE fyhA tAj mHl hy",
+        "masri": "EASmp Albld Ally fyhA tAj mHl hy"
+      },
+      "hop1": {
+        "en": "The country where the Taj Mahal is located is",
+        "msa": "الدولة التي يقع فيها تاج محل هي",
+        "masri": "البلد اللي فيها تاج محل هي"
+      },
+      "hop2": {
+        "en": "The capital of India is",
+        "msa": "عاصمة الهند هي",
+        "masri": "عاصمة الهند هي"
+      },
+      "clue_is_in": "Agra"
+    },
+    {
+      "id": "d03",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "the island of Bali",
+        "msa": "جزيرة بالي",
+        "masri": "جزيرة بالي"
+      },
+      "country": {
+        "en": "Indonesia",
+        "ar": "إندونيسيا"
+      },
+      "answers": {
+        "en": [
+          "Jakarta"
+        ],
+        "ar": [
+          "جاكرتا"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the island of Bali is located is",
+        "msa": "عاصمة الدولة التي تقع فيها جزيرة بالي هي",
+        "masri": "عاصمة البلد اللي فيها جزيرة بالي هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty tqE fyhA jzyrp bAly hy",
+        "masri": "EASmp Albld Ally fyhA jzyrp bAly hy"
+      },
+      "hop1": {
+        "en": "The country where the island of Bali is located is",
+        "msa": "الدولة التي تقع فيها جزيرة بالي هي",
+        "masri": "البلد اللي فيها جزيرة بالي هي"
+      },
+      "hop2": {
+        "en": "The capital of Indonesia is",
+        "msa": "عاصمة إندونيسيا هي",
+        "masri": "عاصمة إندونيسيا هي"
+      },
+      "clue_is_in": "Bali"
+    },
+    {
+      "id": "d04",
+      "first_hop": "place",
+      "second_hop": "capital",
+      "clue": {
+        "en": "the temple of Angkor Wat",
+        "msa": "معبد أنكور وات",
+        "masri": "معبد أنكور وات"
+      },
+      "country": {
+        "en": "Cambodia",
+        "ar": "كمبوديا"
+      },
+      "answers": {
+        "en": [
+          "Phnom Penh"
+        ],
+        "ar": [
+          "بنوم بنه"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the temple of Angkor Wat is located is",
+        "msa": "عاصمة الدولة التي يقع فيها معبد أنكور وات هي",
+        "masri": "عاصمة البلد اللي فيها معبد أنكور وات هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty yqE fyhA mEbd >nkwr wAt hy",
+        "masri": "EASmp Albld Ally fyhA mEbd >nkwr wAt hy"
+      },
+      "hop1": {
+        "en": "The country where the temple of Angkor Wat is located is",
+        "msa": "الدولة التي يقع فيها معبد أنكور وات هي",
+        "masri": "البلد اللي فيها معبد أنكور وات هي"
+      },
+      "hop2": {
+        "en": "The capital of Cambodia is",
+        "msa": "عاصمة كمبوديا هي",
+        "masri": "عاصمة كمبوديا هي"
+      },
+      "clue_is_in": "Siem Reap"
+    },
+    {
+      "id": "d05",
+      "first_hop": "person",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Lionel Messi",
+        "msa": "ليونيل ميسي",
+        "masri": "ليونيل ميسي"
+      },
+      "country": {
+        "en": "Argentina",
+        "ar": "الأرجنتين"
+      },
+      "answers": {
+        "en": [
+          "Buenos Aires"
+        ],
+        "ar": [
+          "بوينس آيرس"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where Lionel Messi was born is",
+        "msa": "عاصمة الدولة التي ولد فيها ليونيل ميسي هي",
+        "masri": "عاصمة البلد اللي اتولد فيها ليونيل ميسي هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty wld fyhA lywnyl mysy hy",
+        "masri": "EASmp Albld Ally Atwld fyhA lywnyl mysy hy"
+      },
+      "hop1": {
+        "en": "The country where Lionel Messi was born is",
+        "msa": "الدولة التي ولد فيها ليونيل ميسي هي",
+        "masri": "البلد اللي اتولد فيها ليونيل ميسي هي"
+      },
+      "hop2": {
+        "en": "The capital of Argentina is",
+        "msa": "عاصمة الأرجنتين هي",
+        "masri": "عاصمة الأرجنتين هي"
+      },
+      "clue_is_in": "Rosario"
+    },
+    {
+      "id": "d06",
+      "first_hop": "person",
+      "second_hop": "capital",
+      "clue": {
+        "en": "Henrik Ibsen",
+        "msa": "هنريك إبسن",
+        "masri": "هنريك إبسن"
+      },
+      "country": {
+        "en": "Norway",
+        "ar": "النرويج"
+      },
+      "answers": {
+        "en": [
+          "Oslo"
+        ],
+        "ar": [
+          "أوسلو"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where Henrik Ibsen was born is",
+        "msa": "عاصمة الدولة التي ولد فيها هنريك إبسن هي",
+        "masri": "عاصمة البلد اللي اتولد فيها هنريك إبسن هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty wld fyhA hnryk <bsn hy",
+        "masri": "EASmp Albld Ally Atwld fyhA hnryk <bsn hy"
+      },
+      "hop1": {
+        "en": "The country where Henrik Ibsen was born is",
+        "msa": "الدولة التي ولد فيها هنريك إبسن هي",
+        "masri": "البلد اللي اتولد فيها هنريك إبسن هي"
+      },
+      "hop2": {
+        "en": "The capital of Norway is",
+        "msa": "عاصمة النرويج هي",
+        "masri": "عاصمة النرويج هي"
+      },
+      "clue_is_in": "Skien"
+    },
+    {
+      "id": "d07",
+      "first_hop": "company",
+      "second_hop": "capital",
+      "clue": {
+        "en": "LEGO",
+        "msa": "ليجو",
+        "masri": "ليجو"
+      },
+      "country": {
+        "en": "Denmark",
+        "ar": "الدنمارك"
+      },
+      "answers": {
+        "en": [
+          "Copenhagen"
+        ],
+        "ar": [
+          "كوبنهاجن"
+        ]
+      },
+      "two_hop": {
+        "en": "The capital of the country where the company LEGO was founded is",
+        "msa": "عاصمة الدولة التي تأسست فيها شركة ليجو هي",
+        "masri": "عاصمة البلد اللي اتأسست فيها شركة ليجو هي"
+      },
+      "buckwalter": {
+        "msa": "EASmp Aldwlp Alty t>sst fyhA $rkp lyjw hy",
+        "masri": "EASmp Albld Ally At>sst fyhA $rkp lyjw hy"
+      },
+      "hop1": {
+        "en": "The country where the company LEGO was founded is",
+        "msa": "الدولة التي تأسست فيها شركة ليجو هي",
+        "masri": "البلد اللي اتأسست فيها شركة ليجو هي"
+      },
+      "hop2": {
+        "en": "The capital of Denmark is",
+        "msa": "عاصمة الدنمارك هي",
+        "masri": "عاصمة الدنمارك هي"
+      },
+      "clue_is_in": "Billund"
+    },
+    {
+      "id": "d08",
+      "first_hop": "place",
+      "second_hop": "language",
+      "clue": {
+        "en": "the island of Bali",
+        "msa": "جزيرة بالي",
+        "masri": "جزيرة بالي"
+      },
+      "country": {
+        "en": "Indonesia",
+        "ar": "إندونيسيا"
+      },
+      "answers": {
+        "en": [
+          "Indonesian"
+        ],
+        "ar": [
+          "الإندونيسية"
+        ],
+        "ar_everyday": [
+          "الإندونيسي"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where the island of Bali is located is",
+        "msa": "لغة الدولة التي تقع فيها جزيرة بالي هي",
+        "masri": "لغة البلد اللي فيها جزيرة بالي هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty tqE fyhA jzyrp bAly hy",
+        "masri": "lgp Albld Ally fyhA jzyrp bAly hy"
+      },
+      "hop1": {
+        "en": "The country where the island of Bali is located is",
+        "msa": "الدولة التي تقع فيها جزيرة بالي هي",
+        "masri": "البلد اللي فيها جزيرة بالي هي"
+      },
+      "hop2": {
+        "en": "The language of Indonesia is",
+        "msa": "لغة إندونيسيا هي",
+        "masri": "لغة إندونيسيا هي"
+      }
+    },
+    {
+      "id": "d09",
+      "first_hop": "company",
+      "second_hop": "language",
+      "clue": {
+        "en": "LEGO",
+        "msa": "ليجو",
+        "masri": "ليجو"
+      },
+      "country": {
+        "en": "Denmark",
+        "ar": "الدنمارك"
+      },
+      "answers": {
+        "en": [
+          "Danish"
+        ],
+        "ar": [
+          "الدنماركية"
+        ],
+        "ar_everyday": [
+          "الدنماركي"
+        ]
+      },
+      "two_hop": {
+        "en": "The language of the country where the company LEGO was founded is",
+        "msa": "لغة الدولة التي تأسست فيها شركة ليجو هي",
+        "masri": "لغة البلد اللي اتأسست فيها شركة ليجو هي"
+      },
+      "buckwalter": {
+        "msa": "lgp Aldwlp Alty t>sst fyhA $rkp lyjw hy",
+        "masri": "lgp Albld Ally At>sst fyhA $rkp lyjw hy"
+      },
+      "hop1": {
+        "en": "The country where the company LEGO was founded is",
+        "msa": "الدولة التي تأسست فيها شركة ليجو هي",
+        "masri": "البلد اللي اتأسست فيها شركة ليجو هي"
+      },
+      "hop2": {
+        "en": "The language of Denmark is",
+        "msa": "لغة الدنمارك هي",
+        "masri": "لغة الدنمارك هي"
+      }
+    }
+  ]
+}
