@@ -34,6 +34,7 @@ def test_results_belong_to_the_current_facts_and_code(lib):
         ("layer_tops", 17640),
         ("rounded", 3240),
         ("capital_scores", 14760),
+        ("volvo_search", 40),
     ],
 )
 def test_nothing_is_missing(name, rows):

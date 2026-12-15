@@ -4,7 +4,7 @@
   "scoring_version": 1,
   "seed": 0,
   "resamples": 10000,
-  "commit": "692e5f1",
+  "commit": "fe8e9a8",
   "torch": "2.5.1+rocm6.2",
   "transformers": "4.57.6",
   "models": {
