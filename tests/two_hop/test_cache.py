@@ -1,4 +1,5 @@
 """Scores are saved piece by piece, so an interrupted run resumes and a changed input starts fresh."""
+
 import pandas as pd
 
 
@@ -30,8 +31,12 @@ def test_changed_facts_are_rescored(lib, tmp_path):
 
 def test_models_and_pieces_do_not_mix(lib):
     path = lib["cache_path"]
-    names = {path(s, m, p, out_dir="x", checksum="aaa").name
-             for s in ("answers", "rounded") for m in ("base", "earth") for p in ("a", "b")}
+    names = {
+        path(s, m, p, out_dir="x", checksum="aaa").name
+        for s in ("answers", "rounded")
+        for m in ("base", "earth")
+        for p in ("a", "b")
+    }
     assert len(names) == 8
 
 

@@ -1,4 +1,5 @@
 """Reading English and Arabic names at every layer."""
+
 import numpy as np
 import pytest
 
@@ -33,8 +34,10 @@ def test_english_lead_uses_second_half_without_output(lib):
 
 def test_usable_capitals_need_unshared_pieces(lib, stub_tok):
     names = [("Alpha", "سيول"), ("Beta", "سيدني"), ("Gamma", "روما")]  # the first two share س
-    data = {"facts": [
-        {"id": f"t{i}", "second_hop": "capital", "answers": {"en": [en], "ar": [ar]}}
-        for i, (en, ar) in enumerate(names)
-    ]}
+    data = {
+        "facts": [
+            {"id": f"t{i}", "second_hop": "capital", "answers": {"en": [en], "ar": [ar]}}
+            for i, (en, ar) in enumerate(names)
+        ]
+    }
     assert list(lib["usable_capitals"](stub_tok, data)) == ["Gamma"]

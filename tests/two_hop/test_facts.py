@@ -1,4 +1,5 @@
 """The two facts files: the real list, and the small one used while building notebook 10."""
+
 import json
 from pathlib import Path
 

@@ -1,5 +1,7 @@
 """Scoring a whole answer as multiple choice."""
+
 import numpy as np
+import pandas as pd
 import pytest
 
 
@@ -26,7 +28,9 @@ def test_log_odds_stay_finite_when_certain(lib):
 
 
 def test_shorter_spelling_absorbs_longer_one_of_the_same_answer(lib, stub_tok):
-    assert lib["candidate_pieces"](stub_tok, {"A": ["ab", "abc"]})["A"] == [lib["pieces"](stub_tok, "ab")]
+    assert lib["candidate_pieces"](stub_tok, {"A": ["ab", "abc"]})["A"] == [
+        lib["pieces"](stub_tok, "ab")
+    ]
 
 
 def test_one_answer_cannot_start_another(lib, stub_tok):
@@ -44,3 +48,26 @@ def test_spellings_of_one_answer_are_added(lib):
 def test_two_answers_cannot_have_the_same_tokens(lib, stub_tok):
     with pytest.raises(ValueError, match=r"A.*B|B.*A"):
         lib["candidate_pieces"](stub_tok, {"A": ["ab"], "B": ["ab"]})
+
+
+def test_winner_once_the_liking_is_removed(lib):
+    """Lima is so unlikely without a clue that subtracting the liking makes it win."""
+    table = pd.DataFrame(
+        [
+            ("base", "masri", i, capital, logp)
+            for i, capital, logp in (
+                ("no clue", "Cairo", -2.0),
+                ("no clue", "Rome", -3.0),
+                ("no clue", "Lima", -19.0),
+                ("h01", "Cairo", -0.5),
+                ("h01", "Rome", -4.0),
+                ("h01", "Lima", -15.0),
+            )
+        ],
+        columns=["model", "lang", "id", "capital", "logp"],
+    )
+    assert lib["corrected_winners"](table).loc[("base", "masri", "h01")] == "Lima"
+    assert (
+        lib["corrected_winners"](table, skip_least_liked=True).loc[("base", "masri", "h01")]
+        == "Cairo"
+    )

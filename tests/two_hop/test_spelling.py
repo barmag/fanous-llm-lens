@@ -1,4 +1,5 @@
 """Arabic spelling rules and the lists of possible answers."""
+
 import pytest
 
 
@@ -28,11 +29,17 @@ def test_norm_name_joins_variants(lib):
     assert n("سوريا") != n("السودان")
 
 
-@pytest.mark.parametrize("kind,script,answers,total", [
-    ("capital", "en", 40, 41), ("capital", "ar", 40, 104),
-    ("language", "en", 20, 22), ("language", "ar", 20, 132),
-    ("country", "en", 44, 52), ("country", "ar", 44, 208),
-])
+@pytest.mark.parametrize(
+    "kind,script,answers,total",
+    [
+        ("capital", "en", 40, 41),
+        ("capital", "ar", 40, 104),
+        ("language", "en", 20, 22),
+        ("language", "ar", 20, 132),
+        ("country", "en", 44, 52),
+        ("country", "ar", 44, 208),
+    ],
+)
 def test_candidate_counts(lib, facts, kind, script, answers, total):
     c = lib["candidate_names"](facts, kind, script)
     lib["check_no_shared"](c)
@@ -51,10 +58,17 @@ def test_shared_spelling_names_both(lib):
         lib["check_no_shared"]({"Cairo": ["x"], "Giza": ["x"]})
 
 
-@pytest.mark.parametrize("text,state", [
-    (" القاهرة", "whole"), (" القاهره", "whole"), (" الق", "part"), (" ", "part"),
-    (" القدس", "no"), (" القاهرة ال", "no"),
-])
+@pytest.mark.parametrize(
+    "text,state",
+    [
+        (" القاهرة", "whole"),
+        (" القاهره", "whole"),
+        (" الق", "part"),
+        (" ", "part"),
+        (" القدس", "no"),
+        (" القاهرة ال", "no"),
+    ],
+)
 def test_spelling_state(lib, text, state):
     assert lib["spelling_state"](text, "القاهرة") == state
 

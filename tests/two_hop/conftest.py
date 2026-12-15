@@ -3,6 +3,7 @@
 Same convention as tests/superposition: code cells whose first line starts with
 `# lib:` are executed, in order, into one namespace.
 """
+
 import json
 from pathlib import Path
 
