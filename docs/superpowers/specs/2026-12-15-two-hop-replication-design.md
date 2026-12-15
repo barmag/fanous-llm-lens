@@ -1,7 +1,8 @@
 # Two-hop replication: do the notebook 07–09 patterns hold across many facts?
 
 **Date:** 2026-12-15
-**Status:** approved by the project author, 2026-12-15, including the later changes listed under
+**Status:** approved by the project author, 2026-12-15, including the two changes made before the
+results. The checks added after the results are not approved yet: see
 [Changes after approval](#changes-after-approval).
 **Artefact:** `notebooks/10-two-hop-replication.ipynb` (new notebook)
 **Input:** `eval/prompts/two-hop-facts-v1.json` (60 facts, Masri wording reviewed 2026-12-15)
@@ -107,7 +108,7 @@ Three further rules:
 
 **What 39 facts can show.** If a quarter of the facts are answered differently in two
 languages, the accuracy interval is about ±15 points. Smaller gaps will usually come out as
-"can't tell". C1 can only hold if about three facts or fewer differ. The notebook says this
+"can't tell". C1 can only hold if no more than two facts differ. The notebook says this
 before showing any accuracy result.
 
 ## How an answer is scored
@@ -402,10 +403,10 @@ reuses old scores.
 | :--- | :--- | :--- | :--- |
 | 2026-12-15 | Int4 and NF4 run with four group positions, and the C7–C10 intervals resample them | A trial on Suez showed that moving the groups alone changes Gemma's Masri result from −57% to +14% | 2026-12-15 |
 | 2026-12-15 | Quantized runs use the 40 capital questions only | Keeps the longer run near an hour | 2026-12-15 |
+| 2026-12-15 | **After the results were in:** four extra checks in the notebook, each labelled there as added later. They show which capitals each model likes when there is no clue, how Tiny Aya Earth writes Stockholm, whether English names are easier to read everywhere, and every verdict again with one question left out or with other random draws | Two numbers looked wrong (32 → 8 right after subtracting the liking, and 3% of Stockholm counted). C5 and C7 end very close to the line. The review asked for a second look at the English lead | Not yet |
+| 2026-12-15 | **After the results were in:** a missing layer score now stops the notebook instead of being read as "first" | Found in review. No score is missing in the saved tables, and no verdict changed | Not yet |
 
-| 2026-12-15 | **After the results were in:** three extra checks in the notebook, each labelled there as added later. They show which capitals each model likes when there is no clue, three ways that Tiny Aya Earth writes Stockholm, and every verdict again with one question left out | Two numbers looked wrong (32 → 8 right after subtracting the liking, and 3% of Stockholm counted), and C5 and C7 end very close to the line | Not yet |
-
-The first two were made before any model saw the other 59 facts. None of the three changed a
+The first two were made before any model saw the other 59 facts. None of the four changed a
 claim, a "too small to matter" size, a score or a verdict.
 
 ## Left to the builder

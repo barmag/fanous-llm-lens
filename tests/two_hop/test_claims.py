@@ -163,3 +163,38 @@ def test_leave_one_out_names_the_questions_a_verdict_rests_on(lib):
     assert sorted(c2.index) == CAPITALS[1:]
     assert sorted(c2[c2 != "holds"].index) == ["h02", "h03", "h04", "h05"]
     assert set(c2[c2 != "holds"]) == {"can't tell"}
+
+
+@pytest.mark.parametrize("claim,model,table", [("C6", "base", "leads"), ("C5", "gemma", "tops")])
+@pytest.mark.parametrize("damage", ["a layer is gone", "one score is gone", "one question is gone"])
+def test_missing_layer_scores_are_refused(lib, claim, model, table, damage):
+    t = fake_tables(lib)
+    scores = getattr(t, table)
+    gone = (scores.model == model) & (scores.lang == "msa")
+    if damage != "one question is gone":
+        gone &= scores.layer == 21
+    if damage != "a layer is gone":
+        gone &= scores.id == "h05"
+    setattr(t, table, scores[~gone])
+    with pytest.raises(ValueError, match="missing"):
+        lib["claim_terms"](claim, model, t)
+
+
+def test_empty_layer_scores_are_refused(lib):
+    """An empty cell must not be read as True."""
+    t = fake_tables(lib)
+    t.leads["first_en"] = t.leads.first_en.astype(object)
+    t.leads.loc[
+        (t.leads.model == "base") & (t.leads.lang == "msa") & (t.leads.layer == 20), "first_en"
+    ] = np.nan
+    with pytest.raises(ValueError, match="missing"):
+        lib["claim_terms"]("C6", "base", t)
+
+
+def test_other_random_draws_move_the_interval_but_not_the_average(lib):
+    t = fake_tables(lib)
+    t.rounded["log_odds"] += np.random.default_rng(1).normal(size=len(t.rounded))
+    table = {seed: lib["all_verdicts"](t, seed=seed) for seed in (0, 1, 2, 3)}
+    assert table[0].equals(lib["all_verdicts"](t))
+    assert all(table[0]["mean"].equals(other["mean"]) for other in table.values())
+    assert any(not table[0]["lo_strict"].equals(table[s]["lo_strict"]) for s in (1, 2, 3))
