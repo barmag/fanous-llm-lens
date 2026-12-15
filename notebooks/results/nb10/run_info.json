@@ -1,0 +1,15 @@
+{
+  "facts_file": "two-hop-facts-v1.json",
+  "facts_checksum": "a03466618a82",
+  "scoring_version": 1,
+  "seed": 0,
+  "resamples": 10000,
+  "commit": "4103461",
+  "torch": "2.5.1+rocm6.2",
+  "transformers": "4.57.6",
+  "models": {
+    "google/gemma-2-2b": "c5ebcd40d208330abc697524c919956e692655cf",
+    "CohereLabs/tiny-aya-base": "d62ac17e241c871fc52e9a95d7b0e2615189d7d5",
+    "CohereLabs/tiny-aya-earth": "0624fafbe200f930b89566fc4ec4da314ba48d89"
+  }
+}
