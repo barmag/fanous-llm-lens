@@ -47,5 +47,5 @@ def test_every_question_has_its_right_answer_among_the_candidates(lib, facts):
 
 
 def test_shared_spelling_names_both(lib):
-    with pytest.raises(ValueError, match="Cairo.*Giza|Giza.*Cairo"):
+    with pytest.raises(ValueError, match=r"Cairo.*Giza|Giza.*Cairo"):
         lib["check_no_shared"]({"Cairo": ["x"], "Giza": ["x"]})
