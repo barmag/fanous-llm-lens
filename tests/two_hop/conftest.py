@@ -27,3 +27,15 @@ def lib():
 @pytest.fixture
 def facts():
     return json.loads(FACTS.read_text(encoding="utf-8"))
+
+
+class StubTokenizer:
+    """One number per letter, with the leading space joined to the first letter, as in real tokenizers."""
+
+    def encode(self, text, add_special_tokens=False):
+        return [hash(p) for p in (text[:2], *text[2:])]
+
+
+@pytest.fixture
+def stub_tok():
+    return StubTokenizer()
