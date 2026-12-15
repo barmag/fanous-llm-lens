@@ -32,7 +32,7 @@ def facts():
 class StubTokenizer:
     """One number per letter, with the leading space joined to the first letter, as in real tokenizers."""
 
-    def encode(self, text, add_special_tokens=False):
+    def encode(self, text, add_special_tokens=False):  # noqa: ARG002
         return [hash(p) for p in (text[:2], *text[2:])]
 
 

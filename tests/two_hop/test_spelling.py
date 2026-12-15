@@ -49,3 +49,17 @@ def test_every_question_has_its_right_answer_among_the_candidates(lib, facts):
 def test_shared_spelling_names_both(lib):
     with pytest.raises(ValueError, match=r"Cairo.*Giza|Giza.*Cairo"):
         lib["check_no_shared"]({"Cairo": ["x"], "Giza": ["x"]})
+
+
+@pytest.mark.parametrize("text,state", [
+    (" القاهرة", "whole"), (" القاهره", "whole"), (" الق", "part"), (" ", "part"),
+    (" القدس", "no"), (" القاهرة ال", "no"),
+])
+def test_spelling_state(lib, text, state):
+    assert lib["spelling_state"](text, "القاهرة") == state
+
+
+def test_spelling_state_accepts_a_changed_ending_midway(lib):
+    assert lib["spelling_state"](" اسلام", "إسلام آباد") == "part"
+    assert lib["spelling_state"](" سوريه", "سوريا") == "whole"
+    assert lib["spelling_state"](" أوسلا", "أوسلو") == "no"
