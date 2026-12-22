@@ -640,6 +640,33 @@ def synthetic_dialect_corpus(n_per_reg: int = 200, seed: int = DEFAULT_SEED) -> 
     return {"sentences": sentences, "register": np.array(register, dtype=int)}
 
 
+def synthetic_control_corpus(
+    n_per_source: int = 400, n_words: int = 400, seed: int = DEFAULT_SEED
+) -> dict:
+    """Made-up words with the traits probe_b's controls need (no network).
+
+    A few words are very common and most are rare; about a third start with ال; and
+    each source prefers some words over others. Same shape as load_dialect_corpus.
+    """
+    rng = np.random.default_rng(seed)
+    letters = np.array(list("بتثجحخدذرزسشصضطظعغفقكلمنهوي"))
+    words: list[str] = []
+    while len(words) < n_words:
+        word = "".join(rng.choice(letters, size=rng.integers(3, 7)))
+        word = f"ال{word}" if rng.random() < 0.35 else word
+        if word not in words:
+            words.append(word)
+    base = 1 / np.arange(1, n_words + 1)
+    sentences, register = [], []
+    for source in (0, 1):
+        share = base * np.exp(rng.normal(0, 0.8, n_words))
+        share /= share.sum()
+        for _ in range(n_per_source):
+            sentences.append(" ".join(rng.choice(words, size=rng.integers(6, 14), p=share)))
+            register.append(source)
+    return {"sentences": sentences, "register": np.array(register, dtype=int)}
+
+
 def whitespace_encoder(texts: list[str]):
     """Build a whitespace tokenizer over `texts` -> (encode, vocab_size). id 0 = [UNK].
 
