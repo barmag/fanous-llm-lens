@@ -3,7 +3,7 @@
 **Date:** 2026-12-22
 **Status:** approved by the project author, 2026-12-22, with the Lebanese example shown
 **Artefact:** `notebooks/11-dialect-pairs.ipynb` (new), reusing `notebooks/dialect_probe.py`
-**Builds on:** [nb05](2026-12-22-nb05-dialect-probe-design.md), still unmerged. This branch starts from it
+**Builds on:** [nb05](2026-12-22-nb05-dialect-probe-design.md), merged to `main` on 2026-12-22. This branch starts from it
 
 Items marked **(my call)** were settled while writing this document and need a look.
 
@@ -144,3 +144,26 @@ is close to a repeat, and verdict 2 is the new test.
 ## Not included
 
 German, Portuguese, other models, longer contexts, and causal tests.
+
+## Results (2026-12-22)
+
+The rules above were applied as written. All three verdicts are the same in every split, and the checks
+came out at 0.50.
+
+| # | Verdict | mGPT | Words alone | Gain (95%) | Result |
+|---|---|---|---|---|---|
+| 1 | MSA vs Masri, beyond the words | 0.727 | 0.735 | −0.008 (−0.013 to −0.002) | No |
+| 2 | Egyptian vs Lebanese, beyond the words | 0.660 | 0.830 | −0.171 (−0.177 to −0.165) | Can't tell |
+| 3 | The second gain minus the first | | | −0.163 (−0.172 to −0.155) | They differ |
+
+Verdict 2's label is misleading. The rules give "no" only when the whole interval sits inside ±0.05, and they
+have no row for a gain far below zero. The words did much better than mGPT. Random weights reached 0.623 and
+0.677, and the word vectors 0.706 and 0.760. Adding mGPT's score to the words gained about 0.02 on MSA vs Masri
+and lost about 0.04 on Egyptian vs Lebanese.
+
+**Added after the results, with no verdict: one word earlier.** mGPT was read at the last context word, against
+random weights read at the same place. On Egyptian vs Lebanese it scores 0.730 there and 0.660 at the shared
+word, a drop of 0.071 (0.065 to 0.076). Random weights drop from 0.710 to 0.677. So mGPT is above them one word
+earlier, by 0.021 (0.016 to 0.025), and below them at the shared word, by 0.017 (0.011 to 0.023). But even
+one word earlier it stays well below the words alone (0.830). On MSA vs Masri the drop is 0.005 (0.001 to
+0.009). Results are in `notebooks/results/nb11/`.
