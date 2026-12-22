@@ -1,7 +1,7 @@
 # probe_b: can you trust a probe? Design
 
 **Date:** 2026-12-22
-**Status:** draft, waiting for the project author's approval. Nothing is built yet.
+**Status:** approved by the project author, 2026-12-22, including the 0.05 limit
 **Artefact:** `notebooks/education/probe_b_controls_reference.ipynb` (new), plus additions to
 `notebooks/education/probes.py`
 **Parent design:** [probing-methods ladder](2026-07-13-probing-methods-ladder-design.md)
@@ -154,11 +154,15 @@ equalises every group; every verdict row is reachable, including failed checks; 
 synthetic corpus.
 
 **Running time:** the models are trained once and cached, about 9 MB each plus the starting weights.
-A re-run from cache should take well under 10 minutes. On the CPU, one model takes about 5 minutes,
-so ten take about 50. GPU time has not been measured, because the current environment has no working
-GPU build; time 30 steps before the ten-model run.
+A re-run from cache should take well under 10 minutes. Measured on 2026-12-22 on the iGPU (torch 2.5.1+rocm6.2): 35 s per model, so about 6 minutes for
+ten, with a peak of 598 MiB in use and 880 MiB reserved. On the CPU, ten take about 50 minutes.
 
-## Before building
+**Memory limits (requested by the author):** train one model at a time, keep only its two tables, in
+ordinary memory, and release the GPU before the next. Cap GPU use at 2 GiB. Before each model, stop
+with a clear message if less than 8 GiB of system memory or 2 GiB of GPU memory is free, asking the
+reader to close something and run again. Finished models stay cached, so nothing is lost.
+
+## Before building (both done 2026-12-22)
 
 1. **Bring over two `probe_a` commits that never reached `main`.** PR #2 was merged on 2026-07-13
    before they were pushed. `442211c` adds the caching this design relies on, and `d5a9cf5` records
