@@ -410,3 +410,12 @@ def test_scores_without_a_second_dataset(tiny, tmp_path):
     words = dp.cached_words("w", w.context, *args, None, tmp_path)
     again = dp.cached_words("w", w.context, *args, None, tmp_path)
     np.testing.assert_array_equal(words.scores, again.scores)
+
+
+def test_saved_nb11_verdicts_follow_from_the_saved_numbers():
+    rows = pd.read_csv(RESULTS.parent / "nb11" / "verdicts.csv")
+    assert rows.question.nunique() == 3 and len(rows) == 9
+    for r in rows.itertuples():
+        g = dp.Gain(r.model, r.baseline, r.gain, r.low, r.high)
+        differs = r.question.startswith("3.")
+        assert (dp.difference_verdict(g, True) if differs else dp.verdict(g, {})) == r.verdict
