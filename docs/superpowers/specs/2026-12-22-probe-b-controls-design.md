@@ -162,6 +162,33 @@ ordinary memory, and release the GPU before the next. Cap GPU use at 2 GiB. Befo
 with a clear message if less than 8 GiB of system memory or 2 GiB of GPU memory is free, asking the
 reader to close something and run again. Finished models stay cached, so nothing is lost.
 
+## Results and changes after them
+
+Run on 2026-12-22 from commit `d123b6e`, which held the complete notebook before any real run.
+
+| Task | Trained | Untrained | Gain (95% interval) | Verdict |
+|---|---|---|---|---|
+| ال, held-out words | 0.962 | 0.964 | −0.002 (−0.004 to −0.001) | Not learned |
+| Tweet-leaning, frequency balanced | 0.511 | 0.494 | +0.017 (+0.013 to +0.021) | Learned, but too small to matter |
+
+Both verdicts are the same with 10 other redraw seeds. With labels shuffled 40 times per task (within
+frequency groups for the pieces), none came out as "learned". The intervals are much narrower than
+the ±0.025 measured beforehand, because that test compared unrelated tables, while each trained table
+still correlates about 0.98 with its own start.
+
+**Two limits of this design, found after the run**
+
+- The untrained ال score left room for a gain of at most 0.036, so that test could never reach 0.05.
+- The model was lightly trained: its tables moved by 21%, and its final loss (7.19) is about what
+  piece frequencies alone give (7.22).
+
+**Added after the results** (labelled in the notebook; no verdict or rule changed)
+
+| Change | Why | Approved by the author |
+|---|---|---|
+| Step 7c: a sample as small as the balanced one, without balancing | Balancing also halves the pieces. That explains about half of the drop from +0.040 to +0.017 | Not yet |
+| Step 7e: how far training moved the tables, and loss against plain frequency | A small gain could simply mean little training | Not yet |
+
 ## Before building (both done 2026-12-22)
 
 1. **Bring over two `probe_a` commits that never reached `main`.** PR #2 was merged on 2026-07-13
