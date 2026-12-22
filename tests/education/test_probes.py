@@ -285,3 +285,9 @@ def test_small_synthetic_corpus_is_unchanged():
 
     text = "\n".join(probes.synthetic_dialect_corpus()["sentences"])
     assert hashlib.sha256(text.encode()).hexdigest()[:12] == "413b9b7ab789"
+
+
+def test_buckwalter():
+    assert probes.buckwalter("الكتاب") == "AlktAb"
+    assert probes.buckwalter("شغّال أوي") == "$g~Al >wy"
+    assert probes.buckwalter("ok ٣") == "ok ٣"
