@@ -685,6 +685,17 @@ def whitespace_encoder(texts: list[str]):
     return encode, len(vocab) + 1
 
 
+_BUCKWALTER = str.maketrans(
+    "ءآأؤإئابةتثجحخدذرزسشصضطظعغـفقكلمنهوىيًٌٍَُِّْ",
+    "'|>&<}AbptvjHxd*rzs$SDTZEg_fqklmnhwYyFNKaui~o",
+)
+
+
+def buckwalter(text: str) -> str:
+    """Buckwalter transliteration, so readers without Arabic script can follow along."""
+    return text.translate(_BUCKWALTER)
+
+
 def definite_labels(words: list[str]) -> np.ndarray:
     """Cheap, gold-free definiteness proxy: does the word start with the article ``ال``?
 
