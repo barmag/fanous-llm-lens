@@ -1,7 +1,8 @@
 # probe_b: can you trust a probe? Design
 
 **Date:** 2026-12-22
-**Status:** approved by the project author, 2026-12-22, including the 0.05 limit
+**Status:** approved by the project author, 2026-12-22, including the 0.05 limit and the three checks
+added after the results
 **Artefact:** `notebooks/education/probe_b_controls_reference.ipynb` (new), plus additions to
 `notebooks/education/probes.py`
 **Parent design:** [probing-methods ladder](2026-07-13-probing-methods-ladder-design.md)
@@ -188,9 +189,9 @@ still correlates about 0.98 with its own start.
 
 | Change | Why | Approved by the author |
 |---|---|---|
-| Step 7c: matched partners kept in one fold | With ordinary folds, balanced frequency scores 0.472 instead of 0.50, which could hide a small leak. Matched folds give 0.499 and a gain of +0.019 (+0.014 to +0.023). **nb05 should use matched folds** | Not yet |
-| Step 7d: a sample as small as the balanced one, without balancing | Balancing also halves the pieces. That explains about half of the drop from +0.040 to +0.017 | Not yet |
-| Step 7f: how far training moved the tables, loss against plain frequency, and a common-or-rare probe | A small gain could simply mean little training | Not yet |
+| Step 7c: matched partners kept in one fold | With ordinary folds, balanced frequency scores 0.472 instead of 0.50, which could hide a small leak. Matched folds give 0.499 and a gain of +0.019 (+0.014 to +0.023). **nb05 should use matched folds** | 2026-12-22 |
+| Step 7d: a sample as small as the balanced one, without balancing | Balancing also halves the pieces. That explains about half of the drop from +0.040 to +0.017 | 2026-12-22 |
+| Step 7f: how far training moved the tables, loss against plain frequency, and a common-or-rare probe | A small gain could simply mean little training | 2026-12-22 |
 
 ## Before building (both done 2026-12-22)
 
