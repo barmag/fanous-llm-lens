@@ -400,6 +400,25 @@ def probe_words(contexts, y, fold, other=None, cs=WORD_CS) -> Probed:
     return _nested(fit, score, y, fold, list(cs), other)
 
 
+def cached_words(name: str, contexts, y, fold, other, cache_dir: Path) -> Probed:
+    """probe_words, kept on disk and reused only if the inputs and settings are the same."""
+    contexts, other = list(contexts), list(other)
+    key = _fingerprint(name, WORD_CS, contexts, other, y, fold)
+    path = Path(cache_dir) / f"{name}.npz"
+    if path.exists():
+        with np.load(path) as saved:
+            if str(saved["key"]) == key:
+                return Probed(saved["scores"], saved["valid"], saved["transfer"])
+    found = probe_words(contexts, y, fold, other)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    partial = path.with_name(f"{name}.partial.npz")
+    np.savez_compressed(
+        partial, key=key, scores=found.scores, valid=found.valid, transfer=found.transfer
+    )
+    partial.replace(path)
+    return found
+
+
 def choose_layer(scores: np.ndarray, valid: np.ndarray, fold: np.ndarray):
     """For each fold, the layer that did best on that fold's *validation* rows."""
     layers = valid.argmax(0)
@@ -530,10 +549,8 @@ def score_layers(
         return probe_layer(x[:n], labels, fold, x[n:] if transfer else None)
 
     layers = []
-    for k, x in enumerate(states):
+    for x in states:
         layers.append(probe(x))
-        print(f"\r[{name}] probed layer {k} of {len(states) - 1}", end="", flush=True)
-    print()
     valid = np.array([p.valid for p in layers])
     words = probe(vectors)
     shuffled = []

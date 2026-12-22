@@ -123,6 +123,25 @@ most 0.90, so there is room for a gain. The layer-0 check applies to each test s
 In 8.5% of Dial2MSA pairs both contexts are identical, so no method can tell those apart. This lowers the
 model and the baselines alike.
 
+## Results
+
+Run on 2026-12-22 from commit `8e580cd`, which held the complete notebook before any score on the true labels.
+
+| Verdict | mGPT | Baseline | Gain (95% interval) | Result |
+|---|---|---|---|---|
+| 1. Beyond the words | 0.776 | 0.777 (words) | −0.001 (−0.007 to +0.004) | No |
+| 2. Beyond its word vectors | 0.776 | 0.739 | +0.037 (+0.031 to +0.042) | Yes, but too small to matter |
+| 3. Same meaning | 0.806 | 0.840 (words) | −0.034 (−0.040 to −0.028) | No; the words did better |
+
+Checks: layer 0 at 0.500, shuffled labels at 0.500. Random weights score 0.642 (0.687 on Dial2MSA).
+
+**Added after the results** (labelled in the notebook; no verdict or rule changed)
+
+| Change | Finding | Approved by the author |
+|---|---|---|
+| Everything repeated with two more random splits | All three verdicts are the same | 2026-12-22 |
+| mGPT's score added to the words score | +0.022 over the words alone in all three splits: a lead for new data, not a finding | 2026-12-22 |
+
 ## The notebook
 
 Bilingual and right-to-left, with outputs saved, like the other numbered notebooks.

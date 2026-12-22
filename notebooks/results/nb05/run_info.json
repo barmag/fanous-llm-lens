@@ -1,0 +1,41 @@
+{
+  "commit": "8e580cd",
+  "seed": 0,
+  "model": {
+    "ai-forever/mGPT": "ce7f26d7690b06c36ef85393ccbcdc87d4bab0e0"
+  },
+  "data": {
+    "aldi/AOC-ALDi.tar.gz": "c57efb5d6449002b35b9cab102c126de6151500cb1e7617609a7242937e5518e",
+    "dial2msa/egy_train.csv": "7e0a9e230a28d1616ee6ebdc8356827cfd3bbe4699718e14e115ac1791d424ea"
+  },
+  "windows": {
+    "youm7": 37904,
+    "tweets": 13820
+  },
+  "words_only_auc": {
+    "wikipedia_vs_tweets": 0.9985,
+    "youm7_whole_comments": 0.9841
+  },
+  "layers_chosen": {
+    "youm7": [
+      15,
+      17,
+      16,
+      21,
+      18
+    ],
+    "tweets": 19
+  },
+  "checks": {
+    "youm7": {
+      "layer 0": 0.5,
+      "shuffled labels": 0.4998
+    },
+    "tweets": {
+      "layer 0": 0.5,
+      "shuffled labels": 0.4998
+    }
+  },
+  "torch": "2.5.1+rocm6.2",
+  "transformers": "4.57.6"
+}

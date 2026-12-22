@@ -286,3 +286,30 @@ def test_score_layers_end_to_end_and_reuses_only_matching_caches(tiny, tmp_path)
     assert len(loads) == 1
     run(1 - y)
     assert len(loads) == 2
+
+
+def test_cached_words_notices_changed_inputs(tmp_path, monkeypatch):
+    df = toy_corpus(600)
+    w = dp.matched_windows(df, dp.article_folds(df.group.values, 0), len, cap=60)
+    y, fold, other = w.y.values, w.fold.values, w.context[:5]
+    first = dp.cached_words("w", w.context, y, fold, other, tmp_path)
+    np.testing.assert_array_equal(first.scores, dp.probe_words(w.context, y, fold, other).scores)
+    calls, real = [], dp.probe_words
+    monkeypatch.setattr(dp, "probe_words", lambda *a: calls.append(1) or real(*a))
+    again = dp.cached_words("w", w.context, y, fold, other, tmp_path)
+    np.testing.assert_array_equal(again.transfer, first.transfer)
+    assert not calls
+    dp.cached_words("w", w.context, 1 - y, fold, other, tmp_path)
+    assert calls
+
+
+# ---- the saved results --------------------------------------------------------------------
+RESULTS = Path(__file__).resolve().parents[2] / "notebooks" / "results" / "nb05"
+
+
+@pytest.mark.parametrize("name", ["verdicts.csv", "repeats.csv"])
+def test_saved_verdicts_follow_from_the_saved_numbers(name):
+    rows = pd.read_csv(RESULTS / name)
+    assert len(rows)
+    for r in rows.itertuples():
+        assert dp.verdict(dp.Gain(r.model, r.baseline, r.gain, r.low, r.high), {}) == r.verdict

@@ -1,0 +1,7 @@
+data,row,compared with,used for the verdict,model,baseline,gain,low,high,verdict
+youm7,0,the words alone,True,0.7758,0.7772,-0.0013,-0.0069,0.0038,no
+youm7,1,random weights,False,0.7758,0.642,0.1338,0.1275,0.1403,yes
+youm7,2,mGPT's word vectors,True,0.7758,0.7394,0.0365,0.0308,0.042,"yes, but too small to matter"
+tweets,0,the words alone,True,0.8058,0.8397,-0.0339,-0.0402,-0.0275,no
+tweets,1,random weights,False,0.8058,0.6866,0.1192,0.1114,0.1271,yes
+tweets,2,mGPT's word vectors,True,0.8058,0.8024,0.0034,-0.0036,0.0101,no
