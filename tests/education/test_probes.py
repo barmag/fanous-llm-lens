@@ -259,3 +259,29 @@ def test_gain_point_estimate_matches_heldout_auc():
 def test_verdict_rules(low, high, checks, expected):
     gain = probes.Gain(0.6, 0.6, (low + high) / 2, low, high, [])
     assert probes.verdict(gain, checks) == expected
+
+
+# ---- synthetic corpus ------------------------------------------------------ #
+def test_synthetic_corpus_supports_every_step():
+    corpus = probes.synthetic_control_corpus()
+    sentences, register = corpus["sentences"], corpus["register"]
+    assert len(sentences) == len(register) == 800 and register.sum() == 400
+    encode, vocab_size = probes.whitespace_encoder(sentences)
+    counts = probes.source_counts([encode(s) for s in sentences], register, vocab_size)
+    words = sorted({w for s in sentences for w in s.split()})
+    assert len(words) >= 300
+    assert probes.arabic_only(dict(enumerate(words)), len(words)).all()
+    assert 0.15 < probes.definite_labels(words).mean() < 0.60
+    totals = counts.sum(axis=0)[1:]
+    assert totals.max() >= 20 * np.median(totals)
+    usable = np.where(totals >= 3)[0]
+    y = probes.tweet_leaning(counts)[1:][usable]
+    assert len(probes.balance_by_frequency(y, totals[usable], seed=0, n_groups=5)) >= 40
+    assert probes.synthetic_control_corpus()["sentences"] == sentences
+
+
+def test_small_synthetic_corpus_is_unchanged():
+    import hashlib
+
+    text = "\n".join(probes.synthetic_dialect_corpus()["sentences"])
+    assert hashlib.sha256(text.encode()).hexdigest()[:12] == "413b9b7ab789"
