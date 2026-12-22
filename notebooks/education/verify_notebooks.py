@@ -155,6 +155,16 @@ def mock_probe_a(ctx):
     go.Figure.show = lambda self: print("  [Mock] plotly.Figure.show() called.")
 
 
+def mock_probe_b(ctx):
+    # probe_b: controls. Made-up words with uneven frequencies stand in for the corpus,
+    # so held-out words and frequency groups still work without any download.
+    import plotly.graph_objects as go
+
+    ctx.update(FORCE_SYNTHETIC=True, MAX_STEPS=30, D_MODEL=32, N_MODELS=2)
+    ctx.update(N_WORDS=2000, MIN_COUNT=3, N_GROUPS=5, N_BOOT=100)
+    go.Figure.show = lambda self: print("  [Mock] plotly.Figure.show() called.")
+
+
 # Run checks
 # Resolve notebook paths relative to this file, not the caller's cwd, so the
 # existence checks below never silently skip (a vacuous "SUCCESS") when the
@@ -234,6 +244,11 @@ if stage_arg in ("probe_a", "all"):
         success = run_notebook("probe_a_linear_reference.ipynb", mock_probe_a)
         if not success:
             all_passed = False
+
+# probe_b
+if stage_arg in ("probe_b", "all"):
+    if not run_notebook("probe_b_controls_reference.ipynb", mock_probe_b):
+        all_passed = False
 
 if all_passed:
     print(f"\n🎉 REFERENCE NOTEBOOKS ({stage_arg}) VERIFIED SUCCESSFULLY!")
