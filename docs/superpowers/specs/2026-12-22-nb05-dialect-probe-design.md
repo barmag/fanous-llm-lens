@@ -1,7 +1,7 @@
 # nb05: does the model encode that it's reading Masri? Design
 
 **Date:** 2026-12-22
-**Status:** draft, waiting for the author's approval. No model has been run on this data
+**Status:** approved by the project author, 2026-12-22
 **Artefact:** `notebooks/05-dialect-probe-masri.ipynb` (new), with its measuring code in a tested module
 **Builds on:** [probe_b's controls](2026-12-22-probe-b-controls-design.md)
 
@@ -109,6 +109,19 @@ most 0.90, so there is room for a gain. The layer-0 check applies to each test s
   spelling habits come with it.
 - Only comments with unanimous labels are used, so mixed MSA and Masri writing isn't tested.
 - The Dial2MSA MSA side is translated, and translations can read differently from natural MSA.
+
+## Changed while building, before any score on the true labels
+
+| Change | Why |
+|---|---|
+| Both contexts in a pair must split into the same number of pieces | mGPT cuts Masri into more pieces, so the shared word's position would reveal the label, even at layer 0. Lining positions up instead was tried and dropped: it raised the model's loss on 2,000 windows from 4.8 to 9.7 |
+| 37,904 windows instead of 64,002 (13,820 on Dial2MSA) | A result of that matching. The words baseline becomes 0.777, and 0.840 on Dial2MSA |
+| mGPT is loaded from revision `ce7f26d` | Hugging Face's safetensors conversion of `40897bd`. The original is a pickle file, which transformers refuses to open on torch 2.5.1 for security reasons |
+| The three context words start with a space | So they split as they do mid-sentence |
+| The layer and regularisation are chosen on one held-out training fold, then the probe is refitted | The spec said "inside the training folds" without saying how |
+
+In 8.5% of Dial2MSA pairs both contexts are identical, so no method can tell those apart. This lowers the
+model and the baselines alike.
 
 ## The notebook
 
