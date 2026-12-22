@@ -115,3 +115,147 @@ def test_low_memory_stops_and_keeps_finished_models(tmp_path, monkeypatch):
 def test_unknown_memory_is_allowed(monkeypatch):
     monkeypatch.setattr(probes, "available_ram_gb", lambda: None)
     probes.check_memory(min_gpu_gb=0.0)
+
+
+# ---- word controls --------------------------------------------------------- #
+def repeated_words(n_words=60, repeats=10):
+    """One-hot words that each occur several times: easy to remember, nothing to learn."""
+    labels = np.random.default_rng(1).permutation(np.arange(n_words) % 2)
+    return np.eye(n_words), labels, np.repeat(np.arange(n_words), repeats)
+
+
+def test_sample_words_maps_occurrences_to_words():
+    sentences = ["كتاب جديد و كتاب", "بيت جديد"] * 10
+    words, occ = probes.sample_words(sentences, n=30, seed=0)
+    assert sorted(words) == sorted({"كتاب", "جديد", "بيت"})  # one-letter words are dropped
+    assert len(occ) == 30 and set(occ) == set(range(len(words)))
+    again = probes.sample_words(sentences, n=30, seed=0)
+    assert words == again[0] and np.array_equal(occ, again[1])
+    assert len(probes.sample_words(sentences, n=10_000)[1]) == 50  # no more than there are
+
+
+def test_coin_flip_labels_are_fair_and_seeded():
+    a = probes.coin_flip_labels(5_000, seed=0)
+    assert set(a) == {0, 1} and 0.47 < a.mean() < 0.53
+    assert np.array_equal(a, probes.coin_flip_labels(5_000, seed=0))
+    assert not np.array_equal(a, probes.coin_flip_labels(5_000, seed=1))
+
+
+def test_heldout_folds_share_no_word():
+    x, y, occ = repeated_words()
+    assert probes.split_auc(x, y, occ, seed=0, by="occurrence") > 0.8
+    scores = [probes.heldout_auc(x, y, seed=s) for s in range(5)]
+    assert abs(np.mean(scores) - 0.5) < 0.1
+
+
+def test_word_split_holds_words_out():
+    x, y, occ = repeated_words()
+    scores = [probes.split_auc(x, y, occ, seed=s, by="word") for s in range(10)]
+    assert abs(np.mean(scores) - 0.5) < 0.1
+
+
+def test_too_few_examples_raises():
+    y = np.zeros(50, dtype=int)
+    y[:3] = 1
+    with pytest.raises(ValueError, match="only 3"):
+        probes.heldout_auc(np.random.default_rng(0).normal(size=(50, 4)), y, seed=0)
+
+
+# ---- source and frequency -------------------------------------------------- #
+def test_source_counts():
+    counts = probes.source_counts([[1, 1, 2], [2, 3]], np.array([0, 1]), vocab_size=5)
+    assert counts.tolist() == [[0, 2, 1, 0, 0], [0, 0, 1, 1, 0]]
+
+
+def test_tweet_leaning_uses_rates_not_counts():
+    # Piece 0: 20 of 1,000 in Wikipedia, 10 of 100 in tweets. Rarer in count, commoner in rate.
+    counts = np.array([[20, 980], [10, 90]])
+    assert probes.tweet_leaning(counts).tolist() == [1, 0]
+    assert probes.tweet_leaning(np.array([[5, 5], [5, 5]])).tolist() == [0, 0]
+
+
+def test_arabic_only():
+    id_to_str = {0: "[UNK]", 1: "كتاب", 2: "abc", 3: "١٢", 4: "كتاب!", 5: "ال"}
+    assert probes.arabic_only(id_to_str, 6).tolist() == [False, True, False, False, False, True]
+
+
+@pytest.mark.parametrize("share_with_one_count", [0.0, 0.8])
+def test_balance_equalises_every_group(share_with_one_count):
+    rng = np.random.default_rng(0)
+    totals = rng.integers(20, 5_000, 1_000)
+    totals[: int(1_000 * share_with_one_count)] = 20
+    y = (rng.random(1_000) < 0.3).astype(int)
+    keep = probes.balance_by_frequency(y, totals, seed=0)
+    assert len(keep) == len(set(keep)) and len(keep) >= 300
+    groups = probes.frequency_groups(totals)
+    for g in np.unique(groups[keep]):
+        inside = y[keep][groups[keep] == g]
+        assert inside.sum() * 2 == len(inside)
+
+
+def test_balance_removes_frequency():
+    rng = np.random.default_rng(0)
+    totals = np.exp(rng.uniform(3, 9, 3_000)).astype(int)
+    log_count = np.log(totals)[:, None]
+    y = (rng.random(3_000) < 1 / (1 + np.exp(-(log_count[:, 0] - 6) * 1.2))).astype(int)
+    assert probes.heldout_auc(log_count, y, seed=0) > 0.8
+    keep = probes.balance_by_frequency(y, totals, seed=0)
+    assert 0.40 < probes.heldout_auc(log_count[keep], y[keep], seed=0) < 0.60
+
+
+# ---- gains and verdicts ---------------------------------------------------- #
+def test_planted_signal_is_learned():
+    rng = np.random.default_rng(0)
+    y = np.arange(600) % 2
+    pairs = []
+    for _ in range(5):
+        start = rng.normal(size=(600, 8))
+        trained = start.copy()
+        trained[:, 0] += y
+        pairs.append((trained, start))
+    gain = probes.paired_gain(pairs, y, n_boot=500)
+    assert gain.low <= gain.gain <= gain.high and len(gain.per_seed) == 5
+    assert gain.gain == pytest.approx(gain.trained - gain.untrained)
+    assert probes.verdict(gain, {}) == "learned"
+
+
+def test_two_untrained_tables_are_not_learned():
+    rng = np.random.default_rng(0)
+    y = probes.coin_flip_labels(1_500, seed=0)
+    pairs = [(rng.normal(size=(1_500, 16)), rng.normal(size=(1_500, 16))) for _ in range(10)]
+    chosen = [np.sort(rng.choice(1_500, 1_200, replace=False)) for _ in range(10)]
+    gain = probes.paired_gain(pairs, y, chosen=chosen, n_boot=500)
+    assert not probes.verdict(gain, {}).startswith("learned")
+    assert 0.45 < gain.untrained < 0.55
+
+
+def test_gain_point_estimate_matches_heldout_auc():
+    rng = np.random.default_rng(0)
+    y = np.arange(200) % 2
+    trained, start = rng.normal(size=(200, 4)) + y[:, None], rng.normal(size=(200, 4))
+    gain = probes.paired_gain([(trained, start)], y, n_boot=50)
+    # The pair's own position sets its folds, so the first pair uses seed 0.
+    assert gain.trained == pytest.approx(probes.heldout_auc(trained, y, seed=0))
+    assert gain.untrained == pytest.approx(probes.heldout_auc(start, y, seed=0))
+
+
+@pytest.mark.parametrize(
+    ("low", "high", "checks", "expected"),
+    [
+        (0.01, 0.06, {}, "learned"),
+        (0.01, 0.05, {}, "learned"),
+        (0.01, 0.04, {}, "learned, but too small to matter"),
+        (0.0, 0.04, {}, "not learned"),
+        (-0.04, 0.04, {}, "not learned"),
+        (-0.05, 0.04, {}, "can't tell"),
+        (-0.01, 0.05, {}, "can't tell"),
+        (-0.20, -0.10, {}, "can't tell"),
+        (0.01, 0.06, {"coin flip": 0.56}, "can't tell"),
+        (0.01, 0.06, {"coin flip": 0.44}, "can't tell"),
+        (0.01, 0.06, {"coin flip": float("nan")}, "can't tell"),
+        (0.01, 0.06, {"a": 0.45, "b": 0.55}, "learned"),
+    ],
+)
+def test_verdict_rules(low, high, checks, expected):
+    gain = probes.Gain(0.6, 0.6, (low + high) / 2, low, high, [])
+    assert probes.verdict(gain, checks) == expected

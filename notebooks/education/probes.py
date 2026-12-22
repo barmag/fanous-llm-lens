@@ -18,7 +18,9 @@ available — which is exactly rung probe_a's lesson.
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field, replace
+from typing import Literal
 
 import numpy as np
 import torch
@@ -375,7 +377,235 @@ def make_controls(texts: list[str], seed: int = DEFAULT_SEED) -> dict[str, np.nd
 
 
 # --------------------------------------------------------------------------- #
-# 5. Network-free fixtures — used by verify_notebooks.py so the reference runs
+# 5. Controls that catch a probe out (rung probe_b).
+#    Words: does the probe remember items it has seen?  Frequency: does the label
+#    just track how common an item is?  Training: what does the model itself add?
+# --------------------------------------------------------------------------- #
+def sample_words(
+    sentences: list[str], n: int = 20_000, seed: int = DEFAULT_SEED
+) -> tuple[list[str], np.ndarray]:
+    """Draw word occurrences; return the distinct words and each occurrence's word index."""
+    found = [w for s in sentences for w in s.split() if len(w) >= 2]
+    rng = np.random.default_rng(seed)
+    drawn = [found[i] for i in rng.choice(len(found), min(n, len(found)), replace=False)]
+    words = sorted(set(drawn))
+    index = {w: i for i, w in enumerate(words)}
+    return words, np.array([index[w] for w in drawn])
+
+
+def coin_flip_labels(n: int, seed: int) -> np.ndarray:
+    """A control task (Hewitt & Liang 2019): one meaningless label per distinct item.
+
+    Nothing links the label to the item, so scoring above 0.5 takes memory.
+    """
+    return np.random.default_rng(seed).integers(0, 2, size=n)
+
+
+def _fit_and_score(x_train, y_train, x_test) -> np.ndarray:
+    """The same probe as probe_auc: StandardScaler, then logistic regression."""
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.preprocessing import StandardScaler
+
+    scaler = StandardScaler().fit(x_train)
+    clf = LogisticRegression(max_iter=1000, C=1.0).fit(scaler.transform(x_train), y_train)
+    return clf.decision_function(scaler.transform(x_test))
+
+
+def split_auc(
+    x: np.ndarray,
+    y: np.ndarray,
+    occ: np.ndarray,
+    seed: int,
+    by: Literal["occurrence", "word"],
+) -> float:
+    """Test AUC over word *occurrences*, with 30% held out.
+
+    ``x`` and ``y`` have one row per distinct word; ``occ`` says which word each
+    occurrence is. ``by="occurrence"`` lets a word sit in both training and test.
+    ``by="word"`` keeps every word on one side.
+    """
+    from sklearn.metrics import roc_auc_score
+
+    rng = np.random.default_rng(seed)
+    if by == "occurrence":
+        test = rng.random(len(occ)) < 0.3
+    elif by == "word":
+        test = (rng.random(len(y)) < 0.3)[occ]
+    else:
+        raise ValueError(f"by must be 'occurrence' or 'word', not {by!r}")
+    train_items, test_items = occ[~test], occ[test]
+    scores = _fit_and_score(x[train_items], y[train_items], x[test_items])
+    return float(roc_auc_score(y[test_items], scores))
+
+
+def _heldout_scores(x: np.ndarray, y: np.ndarray, seed: int, n_folds: int = 5) -> np.ndarray:
+    """Score each item with a probe that never saw it, as a rank within its fold.
+
+    Each fold has its own probe with its own scale, so ranks make folds comparable.
+    """
+    from scipy.stats import rankdata
+    from sklearn.model_selection import StratifiedKFold
+
+    smallest = int(np.bincount(y, minlength=2).min())
+    if smallest < n_folds:
+        raise ValueError(f"only {smallest} examples of one label, but {n_folds} folds need more")
+    scores = np.zeros(len(y))
+    folds = StratifiedKFold(n_folds, shuffle=True, random_state=seed)
+    for train, test in folds.split(x, y):
+        scores[test] = rankdata(_fit_and_score(x[train], y[train], x[test])) / len(test)
+    return scores
+
+
+def heldout_auc(x: np.ndarray, y: np.ndarray, seed: int, n_folds: int = 5) -> float:
+    """Cross-validated AUC with one row per distinct item, each counted once."""
+    from sklearn.metrics import roc_auc_score
+
+    return float(roc_auc_score(y, _heldout_scores(x, y, seed, n_folds)))
+
+
+def source_counts(id_lists, register: np.ndarray, vocab_size: int) -> np.ndarray:
+    """How often each piece occurs per source: row 0 = Wikipedia, row 1 = tweets."""
+    counts = np.zeros((2, vocab_size), dtype=int)
+    for ids, source in zip(id_lists, register, strict=True):
+        np.add.at(counts[source], ids, 1)
+    return counts
+
+
+def tweet_leaning(counts: np.ndarray) -> np.ndarray:
+    """1 where a piece takes a larger share of the tweets than of Wikipedia.
+
+    This is about the *source*. Topic and genre differ between the two as well as
+    dialect, so the label must not be read as "Masri".
+    """
+    rates = (counts + 0.5) / counts.sum(axis=1, keepdims=True)
+    return (rates[1] > rates[0]).astype(int)
+
+
+def arabic_only(id_to_str: dict[int, str], vocab_size: int) -> np.ndarray:
+    """True for pieces made entirely of Arabic letters (no digits, Latin, emoji or marks)."""
+    letters = re.compile(r"[\u0621-\u064A]+")
+    return np.array([bool(letters.fullmatch(id_to_str.get(i, ""))) for i in range(vocab_size)])
+
+
+def frequency_groups(totals: np.ndarray, n_groups: int = 20) -> np.ndarray:
+    """Group number per piece, from rare to common, in roughly equal-sized groups."""
+    log_count = np.log(totals)
+    edges = np.quantile(log_count, np.linspace(0, 1, n_groups + 1)[1:-1])
+    return np.digitize(log_count, edges)
+
+
+def balance_by_frequency(
+    y: np.ndarray, totals: np.ndarray, seed: int, n_groups: int = 20
+) -> np.ndarray:
+    """Pick pieces so both labels are equally common at every frequency level.
+
+    Within each frequency group, keep as many of each label as the rarer one has.
+    """
+    rng = np.random.default_rng(seed)
+    groups = frequency_groups(totals, n_groups)
+    keep = []
+    for g in np.unique(groups):
+        ones, zeros = (rng.permutation(np.where((groups == g) & (y == c))[0]) for c in (1, 0))
+        n = min(len(ones), len(zeros))
+        keep += [ones[:n], zeros[:n]]
+    return np.sort(np.concatenate(keep))
+
+
+def _weighted_aucs(scores: np.ndarray, y: np.ndarray, weights: np.ndarray) -> np.ndarray:
+    """One AUC per row of ``weights`` [redraws, items]; tied scores count half."""
+    order = np.argsort(scores, kind="stable")
+    starts = np.flatnonzero(np.r_[True, np.diff(scores[order]) > 0])
+    ones = np.add.reduceat(weights[:, order] * (y[order] == 1), starts, axis=1)
+    zeros = np.add.reduceat(weights[:, order] * (y[order] == 0), starts, axis=1)
+    below = np.cumsum(zeros, axis=1) - zeros
+    return (ones * (below + zeros / 2)).sum(axis=1) / (ones.sum(axis=1) * zeros.sum(axis=1))
+
+
+@dataclass
+class Gain:
+    """What training added: average trained AUC minus untrained AUC, with its interval."""
+
+    trained: float
+    untrained: float
+    gain: float
+    low: float
+    high: float
+    per_seed: list[float]
+
+
+def paired_gain(
+    pairs: list[tuple[np.ndarray, np.ndarray]],
+    y: np.ndarray,
+    chosen: list[np.ndarray] | None = None,
+    n_boot: int = 2_000,
+    seed: int = DEFAULT_SEED,
+) -> Gain:
+    """Compare trained and untrained tables pair by pair, with a 95% interval.
+
+    ``pairs`` holds (trained, untrained) features with one row per item. ``chosen``
+    optionally gives the items to use for each pair. Both members of a pair share
+    items and folds. The interval redraws the items (the same redraw for every pair)
+    and which pairs are averaged. Probes are fitted once, not once per redraw.
+    """
+    n_items, n_pairs = len(y), len(pairs)
+    chosen = chosen if chosen is not None else [np.arange(n_items)] * n_pairs
+    scored = []
+    for k, ((x_trained, x_untrained), items) in enumerate(zip(pairs, chosen, strict=True)):
+        labels = y[items]
+        scored.append(
+            (
+                items,
+                labels,
+                _heldout_scores(x_trained[items], labels, seed=k),
+                _heldout_scores(x_untrained[items], labels, seed=k),
+            )
+        )
+
+    def aucs(weights):  # -> [2, pairs, redraws]; row 0 = trained
+        per_pair = [
+            [_weighted_aucs(s, labels, weights[:, items]) for s in (trained, untrained)]
+            for items, labels, trained, untrained in scored
+        ]
+        return np.array(per_pair).transpose(1, 0, 2)
+
+    point = aucs(np.ones((1, n_items)))[:, :, 0]
+    rng = np.random.default_rng(seed)
+    redrawn = []
+    for start in range(0, n_boot, 100):  # small batches keep memory flat
+        n = min(100, n_boot - start)
+        weights = rng.multinomial(n_items, np.full(n_items, 1 / n_items), size=n).astype(float)
+        trained, untrained = aucs(weights)
+        which = rng.integers(0, n_pairs, size=(n_pairs, n))
+        redrawn.append(np.take_along_axis(trained - untrained, which, axis=0).mean(axis=0))
+    low, high = np.quantile(np.concatenate(redrawn), [0.025, 0.975])
+    per_seed = point[0] - point[1]
+    return Gain(
+        trained=float(point[0].mean()),
+        untrained=float(point[1].mean()),
+        gain=float(per_seed.mean()),
+        low=float(low),
+        high=float(high),
+        per_seed=per_seed.tolist(),
+    )
+
+
+def verdict(gain: Gain, checks: dict[str, float], limit: float = 0.05) -> str:
+    """Turn a gain into words, by rules fixed before the run. The first match applies.
+
+    ``checks`` are scores that should sit at chance; any outside 0.45-0.55 means the
+    test itself can't be trusted, so the answer is "can't tell".
+    """
+    if not all(0.45 <= score <= 0.55 for score in checks.values()):
+        return "can't tell"
+    if gain.low > 0:
+        return "learned" if gain.high >= limit else "learned, but too small to matter"
+    if -limit < gain.low and gain.high < limit:
+        return "not learned"
+    return "can't tell"
+
+
+# --------------------------------------------------------------------------- #
+# 6. Network-free fixtures — used by verify_notebooks.py so the reference runs
 #    in seconds in CI without streaming HuggingFace datasets or loading mGPT.
 # --------------------------------------------------------------------------- #
 _SYNTH_MSA = [
