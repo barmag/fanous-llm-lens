@@ -176,9 +176,11 @@ frequency groups for the pieces), none came out as "learned". The intervals are 
 the ±0.025 measured beforehand, because that test compared unrelated tables, while each trained table
 still correlates about 0.98 with its own start.
 
-**Two limits of this design, found after the run**
+**Three limits of this design, found after the run**
 
 - The untrained ال score left room for a gain of at most 0.036, so that test could never reach 0.05.
+- Each probe is fitted once, so the intervals leave out variation from refitting. The final review
+  estimated about +0.010 to +0.024 for the balanced gain with refitting: the same verdict.
 - The model was lightly trained: its tables moved by 21%, and its final loss (7.19) is about what
   piece frequencies alone give (7.22).
 
@@ -186,8 +188,9 @@ still correlates about 0.98 with its own start.
 
 | Change | Why | Approved by the author |
 |---|---|---|
-| Step 7c: a sample as small as the balanced one, without balancing | Balancing also halves the pieces. That explains about half of the drop from +0.040 to +0.017 | Not yet |
-| Step 7e: how far training moved the tables, and loss against plain frequency | A small gain could simply mean little training | Not yet |
+| Step 7c: matched partners kept in one fold | With ordinary folds, balanced frequency scores 0.472 instead of 0.50, which could hide a small leak. Matched folds give 0.499 and a gain of +0.019 (+0.014 to +0.023). **nb05 should use matched folds** | Not yet |
+| Step 7d: a sample as small as the balanced one, without balancing | Balancing also halves the pieces. That explains about half of the drop from +0.040 to +0.017 | Not yet |
+| Step 7f: how far training moved the tables, loss against plain frequency, and a common-or-rare probe | A small gain could simply mean little training | Not yet |
 
 ## Before building (both done 2026-12-22)
 

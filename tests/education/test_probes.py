@@ -291,3 +291,135 @@ def test_buckwalter():
     assert probes.buckwalter("الكتاب") == "AlktAb"
     assert probes.buckwalter("شغّال أوي") == "$g~Al >wy"
     assert probes.buckwalter("ok ٣") == "ok ٣"
+
+
+# ---- caches notice changed settings ---------------------------------------- #
+@pytest.mark.parametrize("change", [{"lr": 0.1}, {"batch_size": 2}, {"seq_len": 10}])
+def test_cache_notices_changed_settings(tmp_path, change):
+    path = str(tmp_path / "model.pt")
+    probes.train_zero_layer(small_cfg(), IDS, cache_path=path)
+    cached = probes.train_zero_layer(small_cfg(**change), IDS, cache_path=path)
+    fresh = probes.train_zero_layer(small_cfg(**change), IDS)
+    assert torch.equal(cached["model"].w_e, fresh["model"].w_e)
+
+
+def test_cache_notices_a_different_corpus(tmp_path):
+    path = str(tmp_path / "model.pt")
+    probes.train_zero_layer(small_cfg(), IDS, cache_path=path)
+    cached = probes.train_zero_layer(small_cfg(), IDS[::-1], cache_path=path)
+    fresh = probes.train_zero_layer(small_cfg(), IDS[::-1])
+    assert torch.equal(cached["model"].w_e, fresh["model"].w_e)
+
+
+def test_unreadable_cache_is_retrained(tmp_path):
+    path = tmp_path / "model.pt"
+    path.write_bytes(b"half a file")
+    result = probes.train_zero_layer(small_cfg(), IDS, cache_path=str(path))
+    assert len(result["losses"]) == 5
+    assert probes.train_zero_layer(small_cfg(), IDS, cache_path=str(path))["w_e_init"] is not None
+
+
+def fake_streams(monkeypatch):
+    import datasets
+
+    def load_dataset(name, *_args, **_kwargs):
+        if "wikipedia" in name:
+            return [{"text": f"جملة طويلة من ويكيبيديا رقم {i}"} for i in range(50)]
+        return [{"dialect": "EG", "text": f"تغريدة مصرية رقم {i}"} for i in range(50)]
+
+    monkeypatch.setattr(datasets, "load_dataset", load_dataset)
+
+
+def test_corpus_cache_notices_changed_sizes(tmp_path, monkeypatch):
+    fake_streams(monkeypatch)
+    path = str(tmp_path / "corpus.json")
+    assert len(probes.load_dialect_corpus(6, 4, cache_path=path)["sentences"]) == 10
+    assert (
+        probes.load_dialect_corpus(12, 5, cache_path=path)["register"].tolist()
+        == [0] * 12 + [1] * 5
+    )
+
+
+def test_corpus_cache_is_reused(tmp_path, monkeypatch):
+    fake_streams(monkeypatch)
+    path = tmp_path / "corpus.json"
+    first = probes.load_dialect_corpus(6, 4, cache_path=str(path))
+    monkeypatch.setattr("datasets.load_dataset", None)  # any download would now fail
+    assert probes.load_dialect_corpus(6, 4, cache_path=str(path))["sentences"] == first["sentences"]
+
+
+def test_training_says_which_model_it_is_on(capsys):
+    probes.train_table_pairs(small_cfg(), IDS, [0, 1])
+    printed = capsys.readouterr().out
+    assert "training model 1 of 2" in printed and "training model 2 of 2" in printed
+
+
+# ---- matched folds and interval width --------------------------------------- #
+def matched_sample():
+    rng = np.random.default_rng(0)
+    totals = np.exp(rng.uniform(3, 9, 1_200)).astype(int)
+    y = (rng.random(1_200) < 0.3).astype(int)
+    keep = probes.balance_by_frequency(y, totals, seed=0)
+    return totals, y, keep, probes.frequency_pairs(y, totals, keep)
+
+
+def test_frequency_pairs_join_one_of_each_label_in_a_group():
+    totals, y, keep, pair_ids = matched_sample()
+    groups = probes.frequency_groups(totals)
+    for p in np.unique(pair_ids):
+        pieces = keep[pair_ids == p]
+        assert sorted(y[pieces]) == [0, 1] and len(set(groups[pieces])) == 1
+
+
+def test_matched_folds_put_balanced_frequency_at_chance():
+    # Ordinary folds sit below 0.5 here: holding out one label tips its group the other way.
+    totals, y, keep, pair_ids = matched_sample()
+    group_number = np.eye(20)[probes.frequency_groups(totals)[keep]]
+    plain = [probes.heldout_auc(group_number, y[keep], seed=s) for s in range(5)]
+    matched = [
+        probes.heldout_auc(group_number, y[keep], seed=s, pair_ids=pair_ids) for s in range(5)
+    ]
+    assert np.mean(plain) < 0.47
+    assert np.mean(matched) == pytest.approx(0.5, abs=0.01)
+
+
+def test_paired_gain_uses_matched_folds():
+    totals, y, keep, pair_ids = matched_sample()
+    x = np.eye(20)[probes.frequency_groups(totals)]
+    gain = probes.paired_gain([(x, x)], y, chosen=[keep], pair_ids=[pair_ids], n_boot=20)
+    assert gain.trained == pytest.approx(
+        probes.heldout_auc(x[keep], y[keep], seed=0, pair_ids=pair_ids)
+    )
+
+
+def test_interval_widens_with_fewer_items():
+    def width(n):
+        rng = np.random.default_rng(0)
+        y = np.arange(n) % 2
+        pair = (rng.normal(size=(n, 4)), rng.normal(size=(n, 4)))
+        gain = probes.paired_gain([pair], y, n_boot=400)  # one pair: only items are redrawn
+        return gain.high - gain.low
+
+    assert width(100) > 2 * width(1_600) > 0
+
+
+def test_folds_on_different_scales_are_comparable(monkeypatch):
+    # Each fold's probe gets its own offset; ranking within folds must cancel it.
+    offsets = iter([0, 100, -300, 50, 900])
+    monkeypatch.setattr(probes, "_fit_and_score", lambda _x, _y, test: test[:, 0] + next(offsets))
+    y = np.arange(200) % 2
+    x = (y + np.random.default_rng(0).random(200) * 0.5)[:, None]
+    assert probes.heldout_auc(x, y, seed=0) > 0.99
+
+
+def test_bigger_corpus_cache_is_cut_down_not_replaced(tmp_path, monkeypatch):
+    fake_streams(monkeypatch)
+    path = tmp_path / "corpus.json"
+    small = probes.load_dialect_corpus(6, 4)
+    probes.load_dialect_corpus(12, 5, cache_path=str(path))
+    before = path.read_bytes()
+    monkeypatch.setattr("datasets.load_dataset", None)  # any download would now fail
+    cut = probes.load_dialect_corpus(6, 4, cache_path=str(path))
+    assert cut["sentences"] == small["sentences"]
+    assert cut["register"].tolist() == small["register"].tolist()
+    assert path.read_bytes() == before

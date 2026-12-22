@@ -17,7 +17,9 @@ available — which is exactly rung probe_a's lesson.
 
 from __future__ import annotations
 
+import hashlib
 import os
+import pickle
 import re
 from dataclasses import dataclass, field, replace
 from typing import Literal
@@ -57,8 +59,16 @@ def load_dialect_corpus(
     if cache_path and os.path.exists(cache_path):
         with open(cache_path, encoding="utf-8") as f:
             blob = json.load(f)
-        print(f"[corpus] cache hit: {len(blob['sentences']):,} sentences from {cache_path}")
-        return {"sentences": blob["sentences"], "register": np.array(blob["register"], dtype=int)}
+        labels = np.array(blob["register"], dtype=int)
+        # Each source is streamed in a fixed order, so a bigger cache starts with a smaller one.
+        msa_rows, masri_rows = (np.where(labels == source)[0] for source in (0, 1))
+        # Files from before sizes were stored are judged by how many sentences they hold.
+        held = blob.get("asked_for", [len(msa_rows), len(masri_rows)])
+        if held[0] >= max_msa and held[1] >= max_masri:
+            rows = np.concatenate([msa_rows[:max_msa], masri_rows[:max_masri]])
+            print(f"[corpus] cache hit: {len(rows):,} sentences from {cache_path}")
+            return {"sentences": [blob["sentences"][i] for i in rows], "register": labels[rows]}
+        print(f"[corpus] cache holds only {held} of {[max_msa, max_masri]} — downloading more")
 
     from datasets import load_dataset
 
@@ -88,10 +98,14 @@ def load_dialect_corpus(
     register = np.array([0] * len(msa) + [1] * len(masri), dtype=int)
     if cache_path:
         os.makedirs(os.path.dirname(cache_path) or ".", exist_ok=True)
-        with open(cache_path, "w", encoding="utf-8") as f:
-            json.dump(
-                {"sentences": sentences, "register": register.tolist()}, f, ensure_ascii=False
-            )
+        blob = {
+            "sentences": sentences,
+            "register": register.tolist(),
+            "asked_for": [max_msa, max_masri],
+        }
+        with open(f"{cache_path}.partial", "w", encoding="utf-8") as f:
+            json.dump(blob, f, ensure_ascii=False)
+        os.replace(f"{cache_path}.partial", cache_path)
         print(f"[corpus] cached {len(sentences):,} sentences -> {cache_path}")
     return {"sentences": sentences, "register": register}
 
@@ -159,23 +173,35 @@ def check_memory(min_ram_gb: float = 8.0, min_gpu_gb: float = 2.0) -> None:
             )
 
 
-def _load_cached_model(cfg: ZeroLayerConfig, path: str | None, device: str) -> dict | None:
+def _model_settings(cfg: ZeroLayerConfig, token_ids: list[int]) -> dict:
+    """Everything that decides what training produces, for matching a cache to a request."""
+    corpus = hashlib.sha256(np.asarray(token_ids, dtype=np.int64).tobytes()).hexdigest()
+    names = ("vocab_size", "d_model", "seq_len", "batch_size", "max_steps", "lr", "seed")
+    return {name: getattr(cfg, name) for name in names} | {"corpus": corpus}
+
+
+def _load_cached_model(
+    cfg: ZeroLayerConfig, token_ids: list[int], path: str | None, device: str
+) -> dict | None:
     """The cached result for exactly these settings, or None if there isn't one.
 
-    Files written before seeds were recorded came from seed 0, and hold no
-    starting table, so their ``w_e_init`` is None.
+    Older files don't record every setting. A missing seed means 0, and other missing
+    settings are taken to match. They may also lack the starting table (``w_e_init``).
     """
     if not path or not os.path.exists(path):
         return None
-    ckpt = torch.load(path, map_location=device, weights_only=False)
-    found = (
-        ckpt["vocab_size"],
-        ckpt["d_model"],
-        ckpt.get("seed", 0),
-        ckpt.get("max_steps", len(ckpt["losses"])),
-    )
-    if found != (cfg.vocab_size, cfg.d_model, cfg.seed, cfg.max_steps):
-        print(f"[model] cache was made with other settings — retraining {path}")
+    try:
+        ckpt = torch.load(path, map_location=device, weights_only=False)
+        ckpt.setdefault("seed", 0)
+        ckpt.setdefault("max_steps", len(ckpt["losses"]))
+        ckpt.setdefault("seq_len", ckpt["state_dict"]["pos.weight"].shape[0])
+    except (RuntimeError, EOFError, KeyError, AttributeError, pickle.UnpicklingError):
+        print(f"[model] can't read {path} — retraining")
+        return None
+    wanted = _model_settings(cfg, token_ids)
+    changed = [name for name, value in wanted.items() if ckpt.get(name, value) != value]
+    if changed:
+        print(f"[model] cache was made with another {', '.join(changed)} — retraining {path}")
         return None
     model = ZeroLayerModel(cfg.vocab_size, cfg.d_model, max_len=cfg.seq_len).to(device)
     model.load_state_dict(ckpt["state_dict"])
@@ -189,7 +215,7 @@ def _load_cached_model(cfg: ZeroLayerConfig, path: str | None, device: str) -> d
     }
 
 
-def _save_model(cfg: ZeroLayerConfig, result: dict, path: str) -> None:
+def _save_model(cfg: ZeroLayerConfig, token_ids: list[int], result: dict, path: str) -> None:
     """Write to a temporary file, then rename, so a killed run never leaves half a cache."""
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     partial = f"{path}.partial"
@@ -197,13 +223,10 @@ def _save_model(cfg: ZeroLayerConfig, result: dict, path: str) -> None:
         {
             "state_dict": result["model"].state_dict(),
             "w_e_init": result["w_e_init"],
-            "vocab_size": cfg.vocab_size,
-            "d_model": cfg.d_model,
-            "seed": cfg.seed,
-            "max_steps": cfg.max_steps,
             "losses": result["losses"],
             "final_loss": result["final_loss"],
-        },
+        }
+        | _model_settings(cfg, token_ids),
         partial,
     )
     os.replace(partial, path)
@@ -222,10 +245,10 @@ def train_zero_layer(
     ``w_e_init`` is the embedding table before the first step: the fair "untrained"
     partner for this exact model.
 
-    If ``cache_path`` is given, a matching checkpoint (same vocab, d_model, seed and
-    steps) is loaded instead of retraining; otherwise the result is saved there.
+    If ``cache_path`` is given, a checkpoint made with the same settings and
+    corpus is loaded instead of retraining; otherwise the result is saved there.
     """
-    cached = _load_cached_model(cfg, cache_path, cfg.device)
+    cached = _load_cached_model(cfg, token_ids, cache_path, cfg.device)
     if cached:
         return cached
 
@@ -261,7 +284,7 @@ def train_zero_layer(
         "w_e_init": w_e_init,
     }
     if cache_path:
-        _save_model(cfg, result, cache_path)
+        _save_model(cfg, token_ids, result, cache_path)
     return result
 
 
@@ -291,16 +314,19 @@ def train_table_pairs(
     if on_gpu:
         total = torch.cuda.mem_get_info()[1]
         torch.cuda.set_per_process_memory_fraction(min(1.0, gpu_cap_gb * 2**30 / total))
-    pairs = []
-    for seed in seeds:
+    pairs, seeds = [], list(seeds)
+    for number, seed in enumerate(seeds, start=1):
         seed_cfg = replace(cfg, seed=seed)
         path = os.path.join(cache_dir, f"seed{seed}.pt") if cache_dir else None
-        result = _load_cached_model(seed_cfg, path, "cpu")
+        result = _load_cached_model(seed_cfg, token_ids, path, "cpu")
         if result is None or result["w_e_init"] is None:
             check_memory(min_gpu_gb=gpu_cap_gb if on_gpu else 0.0)
+            print(
+                f"[model] training model {number} of {len(seeds)} on {cfg.device} ...", flush=True
+            )
             result = train_zero_layer(seed_cfg, token_ids)
             if path:
-                _save_model(seed_cfg, result, path)
+                _save_model(seed_cfg, token_ids, result, path)
         pairs.append(
             TablePair(
                 seed=seed,
@@ -438,10 +464,17 @@ def split_auc(
     return float(roc_auc_score(y[test_items], scores))
 
 
-def _heldout_scores(x: np.ndarray, y: np.ndarray, seed: int, n_folds: int = 5) -> np.ndarray:
+def _heldout_scores(
+    x: np.ndarray,
+    y: np.ndarray,
+    seed: int,
+    n_folds: int = 5,
+    pair_ids: np.ndarray | None = None,
+) -> np.ndarray:
     """Score each item with a probe that never saw it, as a rank within its fold.
 
     Each fold has its own probe with its own scale, so ranks make folds comparable.
+    ``pair_ids`` (see frequency_pairs) keeps matched items in the same fold.
     """
     from scipy.stats import rankdata
     from sklearn.model_selection import StratifiedKFold
@@ -450,17 +483,28 @@ def _heldout_scores(x: np.ndarray, y: np.ndarray, seed: int, n_folds: int = 5) -
     if smallest < n_folds:
         raise ValueError(f"only {smallest} examples of one label, but {n_folds} folds need more")
     scores = np.zeros(len(y))
-    folds = StratifiedKFold(n_folds, shuffle=True, random_state=seed)
-    for train, test in folds.split(x, y):
+    if pair_ids is None:
+        folds = StratifiedKFold(n_folds, shuffle=True, random_state=seed).split(x, y)
+    else:
+        ids, position = np.unique(pair_ids, return_inverse=True)
+        fold = (np.random.default_rng(seed).permutation(len(ids)) % n_folds)[position]
+        folds = [(np.where(fold != f)[0], np.where(fold == f)[0]) for f in range(n_folds)]
+    for train, test in folds:
         scores[test] = rankdata(_fit_and_score(x[train], y[train], x[test])) / len(test)
     return scores
 
 
-def heldout_auc(x: np.ndarray, y: np.ndarray, seed: int, n_folds: int = 5) -> float:
+def heldout_auc(
+    x: np.ndarray,
+    y: np.ndarray,
+    seed: int,
+    n_folds: int = 5,
+    pair_ids: np.ndarray | None = None,
+) -> float:
     """Cross-validated AUC with one row per distinct item, each counted once."""
     from sklearn.metrics import roc_auc_score
 
-    return float(roc_auc_score(y, _heldout_scores(x, y, seed, n_folds)))
+    return float(roc_auc_score(y, _heldout_scores(x, y, seed, n_folds, pair_ids)))
 
 
 def source_counts(id_lists, register: np.ndarray, vocab_size: int) -> np.ndarray:
@@ -511,6 +555,26 @@ def balance_by_frequency(
     return np.sort(np.concatenate(keep))
 
 
+def frequency_pairs(
+    y: np.ndarray, totals: np.ndarray, keep: np.ndarray, n_groups: int = 20
+) -> np.ndarray:
+    """Pair each kept piece of one label with one of the other from its frequency group.
+
+    Pass the result as ``pair_ids`` so partners share a fold. Otherwise, holding out
+    one piece tips its group towards the other label in training, and a probe that
+    reads frequency scores *below* 0.5 on balanced data.
+    """
+    groups = frequency_groups(totals, n_groups)[keep]
+    pair_ids = np.empty(len(keep), dtype=int)
+    start = 0
+    for g in np.unique(groups):
+        for label in (0, 1):
+            members = np.where((groups == g) & (y[keep] == label))[0]
+            pair_ids[members] = start + np.arange(len(members))
+        start += len(members)
+    return pair_ids
+
+
 def _weighted_aucs(scores: np.ndarray, y: np.ndarray, weights: np.ndarray) -> np.ndarray:
     """One AUC per row of ``weights`` [redraws, items]; tied scores count half."""
     order = np.argsort(scores, kind="stable")
@@ -537,13 +601,15 @@ def paired_gain(
     pairs: list[tuple[np.ndarray, np.ndarray]],
     y: np.ndarray,
     chosen: list[np.ndarray] | None = None,
+    pair_ids: list[np.ndarray] | None = None,
     n_boot: int = 2_000,
     seed: int = DEFAULT_SEED,
 ) -> Gain:
     """Compare trained and untrained tables pair by pair, with a 95% interval.
 
     ``pairs`` holds (trained, untrained) features with one row per item. ``chosen``
-    optionally gives the items to use for each pair. Both members of a pair share
+    optionally gives the items to use for each pair, and ``pair_ids`` their matched
+    partners. Both members of a pair share
     items and folds. The interval redraws the items (the same redraw for every pair)
     and which pairs are averaged. Probes are fitted once, not once per redraw.
     """
@@ -552,12 +618,13 @@ def paired_gain(
     scored = []
     for k, ((x_trained, x_untrained), items) in enumerate(zip(pairs, chosen, strict=True)):
         labels = y[items]
+        matched = pair_ids[k] if pair_ids is not None else None
         scored.append(
             (
                 items,
                 labels,
-                _heldout_scores(x_trained[items], labels, seed=k),
-                _heldout_scores(x_untrained[items], labels, seed=k),
+                _heldout_scores(x_trained[items], labels, seed=k, pair_ids=matched),
+                _heldout_scores(x_untrained[items], labels, seed=k, pair_ids=matched),
             )
         )
 
