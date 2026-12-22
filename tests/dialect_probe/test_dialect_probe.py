@@ -313,3 +313,100 @@ def test_saved_verdicts_follow_from_the_saved_numbers(name):
     assert len(rows)
     for r in rows.itertuples():
         assert dp.verdict(dp.Gain(r.model, r.baseline, r.gain, r.low, r.high), {}) == r.verdict
+
+
+# ---- nb11: two pairs of varieties ---------------------------------------------------------
+def test_select_tweets_strips_handles_merges_ya_and_balances():
+    long = "كلمة في جملة طويلة هنا"
+    raw = pd.DataFrame(
+        [
+            (f"@someone {long} على https://t.co/x #وسم", "EG"),
+            (f"{long} علي", "EG"),  # the same tweet once cleaned and merged
+            (f"{long} مصرى", "EG"),
+            (f"{long} شو", "LB"),
+            (f"{long} هيدا", "LB"),
+            (f"{long} هيك", "LB"),
+            (f"{long} غادي", "MA"),
+            ("قصير جدا", "LB"),
+        ],
+        columns=["text", "dialect"],
+    )
+    df = dp.select_tweets(raw, ("LB", "EG"), per_side=2, seed=0)
+    assert df.y.value_counts().to_dict() == {0: 2, 1: 2}
+    assert sorted(df[df.y == 1].text) == sorted([f"{long} علي", f"{long} مصري"])
+    assert df.group.is_unique
+
+
+@pytest.mark.parametrize(
+    "word, place",
+    [
+        ("مصر", 1),
+        ("وبمصر", 1),
+        ("المصريين", 1),
+        ("للبنان", 1),
+        ("بيروت", 1),
+        ("لبن", 0),
+        ("مصير", 0),
+    ],
+)
+def test_places_are_recognised_with_their_prefixes(word, place):
+    assert dp.is_place(word) == bool(place)
+
+
+def test_a_place_on_one_side_drops_the_whole_pair():
+    w = pd.DataFrame(
+        {
+            "context": ["في مصر", "في بيت", "يا ناس", "يا عم"],
+            "word": ["كل"] * 4,
+            "pair": [0, 0, 1, 1],
+        }
+    )
+    assert dp.without_places(w).pair.tolist() == [1, 1]
+
+
+def test_draw_pairs_keeps_whole_pairs_and_refuses_too_few():
+    w = pd.DataFrame({"pair": np.repeat(np.arange(50), 2), "y": [0, 1] * 50})
+    drawn = dp.draw_pairs(w, 20, seed=1)
+    assert len(drawn) == 40 and drawn.groupby("pair").y.sum().eq(1).all()
+    with pytest.raises(ValueError):
+        dp.draw_pairs(w, 51, seed=1)
+
+
+def test_gain_difference_is_centred_and_wider_than_either_gain():
+    rng = np.random.default_rng(0)
+    y, group = np.tile([0, 1], 1500), np.arange(3000)
+    strong, weak, noise = (k * y + rng.normal(size=3000) for k in (1.5, 0.5, 0))
+    a, b = ([strong], [noise], y, group), ([weak], [noise], y, group)
+    d = dp.gain_difference(a, b, n_boot=300)
+    ga, gb = dp.gain(*a, n_boot=300), dp.gain(*b, n_boot=300)
+    assert d.gain == pytest.approx(ga.gain - gb.gain)
+    assert d.low < d.gain < d.high
+    assert d.high - d.low > max(ga.high - ga.low, gb.high - gb.low)
+
+
+@pytest.mark.parametrize(
+    "low, high, ok, want",
+    [
+        (0.02, 0.06, True, "they differ"),
+        (-0.08, -0.01, True, "they differ"),
+        (0.01, 0.03, True, "they differ, but too little to matter"),
+        (-0.03, -0.01, True, "they differ, but too little to matter"),
+        (-0.02, 0.03, True, "no meaningful difference"),
+        (-0.02, 0.07, True, "can't tell"),
+        (0.02, 0.06, False, "can't tell"),
+    ],
+)
+def test_every_difference_verdict(low, high, ok, want):
+    assert dp.difference_verdict(dp.Gain(0, 0, (low + high) / 2, low, high), ok) == want
+
+
+def test_scores_without_a_second_dataset(tiny, tmp_path):
+    df = toy_corpus(300)
+    w = dp.matched_windows(df, dp.article_folds(df.group.values, 0), len, cap=20)
+    enc = dp.encode_windows(ToyTokenizer(), w, max_len=40)
+    args = (w.y.values, w.fold.values)
+    r = dp.score_layers("t", lambda: tiny, enc, *args, w.group.values, None, tmp_path, 0, "cpu")
+    assert r.scores.shape == (4, len(w)) and r.transfer.size == 0
+    words = dp.cached_words("w", w.context, *args, None, tmp_path)
+    again = dp.cached_words("w", w.context, *args, None, tmp_path)
+    np.testing.assert_array_equal(words.scores, again.scores)

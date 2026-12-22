@@ -1,7 +1,7 @@
 # nb11: is nb05's result about Masri, or about the method? Design
 
 **Date:** 2026-12-22
-**Status:** draft, waiting for the author's approval. No model has been scored on Egyptian vs Lebanese
+**Status:** approved by the project author, 2026-12-22, with the Lebanese example shown
 **Artefact:** `notebooks/11-dialect-pairs.ipynb` (new), reusing `notebooks/dialect_probe.py`
 **Builds on:** [nb05](2026-12-22-nb05-dialect-probe-design.md), still unmerged. This branch starts from it
 
@@ -113,8 +113,7 @@ Bilingual, right-to-left, outputs saved. No tweets or comments are shown, only s
 | 7. Words plus model | nb05's lead, tested again |
 | 8. Recap | What we can and can't say |
 
-The Lebanese example needs checking by someone who speaks it **(the author may know someone)**. Without that,
-the notebook shows only the Egyptian side.
+The Lebanese example is shown (the author's decision) and marked as not checked by a Lebanese speaker.
 
 ## What was already seen
 

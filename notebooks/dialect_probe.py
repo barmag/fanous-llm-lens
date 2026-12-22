@@ -29,6 +29,8 @@ from probes import _weighted_aucs, check_memory
 
 N_FOLDS = 5
 MGPT, MGPT_REVISION = "ai-forever/mGPT", "ce7f26d7690b06c36ef85393ccbcdc87d4bab0e0"
+TWEETS = "amgadhasan/arabic_tweets_dialects"
+TWEETS_REVISION = "423e3b7f3809c91de94332da20cd2226a82b21d5"
 PROBE_CS = (1e-5, 1e-4, 1e-3, 1e-2, 1e-1)
 WORD_CS = (0.1, 0.3, 1.0, 3.0, 10.0)
 
@@ -105,6 +107,61 @@ def select_dial2msa(raw: pd.DataFrame) -> pd.DataFrame:
 
 def load_dial2msa(root: Path) -> pd.DataFrame:
     return select_dial2msa(pd.read_csv(Path(root) / "dial2msa/egy_train.csv"))
+
+
+def merge_ya(text: str) -> str:
+    """Write final ى as ي: many Egyptians use them interchangeably, so it isn't a dialect word."""
+    return text.replace("ى", "ي")
+
+
+def select_tweets(
+    raw: pd.DataFrame, countries: tuple[str, str], per_side: int, seed: int = 0, min_words: int = 5
+) -> pd.DataFrame:
+    """Equal numbers of tweets from two countries, labelled 0 and 1 in the order given."""
+    raw = raw[raw.dialect.isin(countries)]
+    bare = raw.text.map(lambda t: re.sub(r"https?:\S*|@\w+|#\S+", " ", t))
+    y = raw.dialect.map({country: label for label, country in enumerate(countries)})
+    df = pd.DataFrame({"text": bare.map(clean).map(merge_ya), "y": y}).drop_duplicates("text")
+    df = df[df.text.str.split().str.len() >= min_words]
+    df = df.groupby("y").sample(per_side, random_state=seed).reset_index(drop=True)
+    return df.assign(group=np.arange(len(df)))  # no author IDs, so each tweet stands alone
+
+
+def load_tweets(countries: tuple[str, str], per_side: int, seed: int = 0) -> pd.DataFrame:
+    from huggingface_hub import hf_hub_download
+
+    path = hf_hub_download(
+        TWEETS, "data/train-00000-of-00001.parquet", repo_type="dataset", revision=TWEETS_REVISION
+    )
+    return select_tweets(pd.read_parquet(path), countries, per_side, seed)
+
+
+_PLACES = re.compile(
+    "(?:[وف]?(?:ال|بال|لل|كال|[بلك])?)"
+    "(?:مصر|مصري|مصريه|مصرية|مصريين|مصريات|قاهره|قاهرة|اسكندريه|اسكندرية|إسكندرية"
+    "|لبنان|لبناني|لبنانيه|لبنانية|لبنانيين|لبنانيات|بيروت|طرابلس|صيدا)"
+)
+
+
+def is_place(word: str) -> bool:
+    """Egypt, Lebanon, their people or main cities, with or without prefixes."""
+    word = merge_ya(word)
+    return bool(_PLACES.fullmatch(word)) or word == "للبنان"
+
+
+def without_places(windows: pd.DataFrame) -> pd.DataFrame:
+    """Drop a pair if either side names one of the two countries."""
+    named = (windows.context + " " + windows.word).map(lambda t: any(map(is_place, t.split())))
+    return windows[~windows.pair.isin(set(windows.pair[named]))].reset_index(drop=True)
+
+
+def draw_pairs(windows: pd.DataFrame, n: int, seed: int = 0) -> pd.DataFrame:
+    """A random ``n`` pairs, so two datasets can be compared at the same size."""
+    pairs = windows.pair.unique()
+    if len(pairs) < n:
+        raise ValueError(f"only {len(pairs)} pairs, but {n} were asked for")
+    chosen = np.random.default_rng(seed).permutation(pairs)[:n]
+    return windows[windows.pair.isin(chosen)].reset_index(drop=True)
 
 
 def article_folds(groups: np.ndarray, seed: int = 0) -> np.ndarray:
@@ -402,18 +459,24 @@ def probe_words(contexts, y, fold, other=None, cs=WORD_CS) -> Probed:
 
 def cached_words(name: str, contexts, y, fold, other, cache_dir: Path) -> Probed:
     """probe_words, kept on disk and reused only if the inputs and settings are the same."""
-    contexts, other = list(contexts), list(other)
+    contexts, other = list(contexts), None if other is None else list(other)
     key = _fingerprint(name, WORD_CS, contexts, other, y, fold)
     path = Path(cache_dir) / f"{name}.npz"
     if path.exists():
         with np.load(path) as saved:
             if str(saved["key"]) == key:
-                return Probed(saved["scores"], saved["valid"], saved["transfer"])
+                return Probed(
+                    saved["scores"], saved["valid"], None if other is None else saved["transfer"]
+                )
     found = probe_words(contexts, y, fold, other)
     path.parent.mkdir(parents=True, exist_ok=True)
     partial = path.with_name(f"{name}.partial.npz")
     np.savez_compressed(
-        partial, key=key, scores=found.scores, valid=found.valid, transfer=found.transfer
+        partial,
+        key=key,
+        scores=found.scores,
+        valid=found.valid,
+        transfer=np.zeros(0) if other is None else found.transfer,
     )
     partial.replace(path)
     return found
@@ -443,16 +506,15 @@ class Gain:
     high: float
 
 
-def gain(models, baselines, y, group, n_boot: int = 2_000, seed: int = 0) -> Gain:
-    """Model AUC minus baseline AUC, with a 95% interval from redrawing whole groups.
-
-    Each side is a list of score arrays whose AUCs are averaged (three random models, say).
-    Probes are fitted once, not once per redraw.
-    """
+def _redraw(models, baselines, y, group, n_boot: int, seed: int):
+    """Both sides' AUCs, and the gain in each redraw of whole groups."""
     names, where = np.unique(group, return_inverse=True)
 
     def both(weights):
-        return [np.mean([_weighted_aucs(s, y, weights) for s in side], 0) for side in (models, baselines)]  # fmt: skip
+        return [
+            np.mean([_weighted_aucs(s, y, weights) for s in side], 0)
+            for side in (models, baselines)
+        ]
 
     model, baseline = (float(v[0]) for v in both(np.ones((1, len(y)))))
     rng = np.random.default_rng(seed)
@@ -462,8 +524,43 @@ def gain(models, baselines, y, group, n_boot: int = 2_000, seed: int = 0) -> Gai
         w = rng.multinomial(len(names), np.full(len(names), 1 / len(names)), size=n)
         a, b = both(w[:, where].astype(float))
         drawn.append(a - b)
-    low, high = np.quantile(np.concatenate(drawn), [0.025, 0.975])
+    return model, baseline, np.concatenate(drawn)
+
+
+def gain(models, baselines, y, group, n_boot: int = 2_000, seed: int = 0) -> Gain:
+    """Model AUC minus baseline AUC, with a 95% interval from redrawing whole groups.
+
+    Each side is a list of score arrays whose AUCs are averaged (three random models, say).
+    Probes are fitted once, not once per redraw.
+    """
+    model, baseline, drawn = _redraw(models, baselines, y, group, n_boot, seed)
+    low, high = np.quantile(drawn, [0.025, 0.975])
     return Gain(model, baseline, model - baseline, float(low), float(high))
+
+
+def gain_difference(first, second, n_boot: int = 2_000, seed: int = 0) -> Gain:
+    """How much bigger the first gain is than the second, redrawing each dataset separately.
+
+    Each argument is (models, baselines, y, group), as for ``gain``. In the result, ``model``
+    is the first gain and ``baseline`` the second.
+    """
+    a_model, a_base, a = _redraw(*first, n_boot, seed)
+    b_model, b_base, b = _redraw(*second, n_boot, seed + 1)
+    low, high = np.quantile(a - b, [0.025, 0.975])
+    ga, gb = a_model - a_base, b_model - b_base
+    return Gain(ga, gb, ga - gb, float(low), float(high))
+
+
+def difference_verdict(d: Gain, checks_pass: bool, limit: float = 0.05) -> str:
+    """Rules fixed before the run; the first match applies."""
+    if not checks_pass:
+        return "can't tell"
+    if d.low > 0 or d.high < 0:
+        reaches = max(abs(d.low), abs(d.high)) >= limit
+        return "they differ" if reaches else "they differ, but too little to matter"
+    if -limit < d.low and d.high < limit:
+        return "no meaningful difference"
+    return "can't tell"
 
 
 def verdict(g: Gain, checks: dict[str, float], limit: float = 0.05, most: float = 0.90) -> str:
@@ -511,7 +608,7 @@ def score_layers(
     y: np.ndarray,
     fold: np.ndarray,
     group: np.ndarray,
-    other: Encoded,
+    other: Encoded | None,
     cache_dir: Path,
     shuffles: int = 0,
     device: str = "cuda",
@@ -521,6 +618,9 @@ def score_layers(
     The model leaves the GPU before any probe is fitted. Finished models are kept in
     ``cache_dir`` and reused only if the inputs and settings are the same.
     """
+    only_main = other is None
+    if only_main:
+        other = Encoded(main.ids[:0], main.mask[:0], main.n_word[:0], main.fits[:0])
     key = _fingerprint(
         name, shuffles, PROBE_CS, main.ids.numpy(), main.mask.numpy(), other.ids.numpy(),
         other.mask.numpy(), y, fold, group,
@@ -544,7 +644,7 @@ def score_layers(
     if device == "cuda":
         torch.cuda.empty_cache()
 
-    def probe(x, labels=y, transfer=True):
+    def probe(x, labels=y, transfer=not only_main):
         x = x.to(device)
         return probe_layer(x[:n], labels, fold, x[n:] if transfer else None)
 
@@ -561,10 +661,10 @@ def score_layers(
     result = LayerScores(
         scores=np.array([p.scores for p in layers]),
         valid=valid,
-        transfer=np.array([p.transfer for p in layers]),
+        transfer=np.array([] if only_main else [p.transfer for p in layers]),
         transfer_valid=np.array([p.transfer_valid for p in layers]),
         vectors=words.scores,
-        vectors_transfer=words.transfer,
+        vectors_transfer=np.array([]) if only_main else words.transfer,
         shuffled=np.array(shuffled),
     )
     path.parent.mkdir(parents=True, exist_ok=True)
