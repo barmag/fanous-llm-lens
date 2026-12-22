@@ -17,7 +17,8 @@ available — which is exactly rung probe_a's lesson.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+import os
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 import torch
@@ -50,7 +51,6 @@ def load_dialect_corpus(
     idempotent <10-min bar.
     """
     import json
-    import os
 
     if cache_path and os.path.exists(cache_path):
         with open(cache_path, encoding="utf-8") as f:
@@ -85,9 +85,6 @@ def load_dialect_corpus(
     sentences = msa + masri
     register = np.array([0] * len(msa) + [1] * len(masri), dtype=int)
     if cache_path:
-        import json
-        import os
-
         os.makedirs(os.path.dirname(cache_path) or ".", exist_ok=True)
         with open(cache_path, "w", encoding="utf-8") as f:
             json.dump(
@@ -134,28 +131,101 @@ class ZeroLayerConfig:
     device: str = field(default_factory=lambda: "cuda" if torch.cuda.is_available() else "cpu")
 
 
+def available_ram_gb() -> float | None:
+    """System memory free for new work, in GB. None where Linux's /proc is missing."""
+    try:
+        with open("/proc/meminfo", encoding="ascii") as f:
+            for line in f:
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) / 2**20
+    except OSError:
+        pass
+    return None
+
+
+def check_memory(min_ram_gb: float = 8.0, min_gpu_gb: float = 2.0) -> None:
+    """Stop with a clear message *before* memory runs out, rather than during a run."""
+    readings = [("system memory", available_ram_gb(), min_ram_gb)]
+    if min_gpu_gb > 0 and torch.cuda.is_available():
+        readings.append(("GPU memory", torch.cuda.mem_get_info()[0] / 2**30, min_gpu_gb))
+    for name, have, need in readings:
+        if have is not None and have < need:
+            raise RuntimeError(
+                f"Only {have:.1f} GB of {name} is available and this step needs {need:g} GB. "
+                "Please free some memory (close a browser or another model), then run this cell "
+                "again. Models that already finished are kept if a cache folder was given."
+            )
+
+
+def _load_cached_model(cfg: ZeroLayerConfig, path: str | None, device: str) -> dict | None:
+    """The cached result for exactly these settings, or None if there isn't one.
+
+    Files written before seeds were recorded came from seed 0, and hold no
+    starting table, so their ``w_e_init`` is None.
+    """
+    if not path or not os.path.exists(path):
+        return None
+    ckpt = torch.load(path, map_location=device, weights_only=False)
+    found = (
+        ckpt["vocab_size"],
+        ckpt["d_model"],
+        ckpt.get("seed", 0),
+        ckpt.get("max_steps", len(ckpt["losses"])),
+    )
+    if found != (cfg.vocab_size, cfg.d_model, cfg.seed, cfg.max_steps):
+        print(f"[model] cache was made with other settings — retraining {path}")
+        return None
+    model = ZeroLayerModel(cfg.vocab_size, cfg.d_model, max_len=cfg.seq_len).to(device)
+    model.load_state_dict(ckpt["state_dict"])
+    print(f"[model] cache hit: final_loss={ckpt['final_loss']:.3f} from {path}")
+    w_e_init = ckpt.get("w_e_init")
+    return {
+        "model": model,
+        "losses": ckpt["losses"],
+        "final_loss": ckpt["final_loss"],
+        "w_e_init": None if w_e_init is None else w_e_init.cpu(),
+    }
+
+
+def _save_model(cfg: ZeroLayerConfig, result: dict, path: str) -> None:
+    """Write to a temporary file, then rename, so a killed run never leaves half a cache."""
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    partial = f"{path}.partial"
+    torch.save(
+        {
+            "state_dict": result["model"].state_dict(),
+            "w_e_init": result["w_e_init"],
+            "vocab_size": cfg.vocab_size,
+            "d_model": cfg.d_model,
+            "seed": cfg.seed,
+            "max_steps": cfg.max_steps,
+            "losses": result["losses"],
+            "final_loss": result["final_loss"],
+        },
+        partial,
+    )
+    os.replace(partial, path)
+    print(f"[model] cached -> {path}")
+
+
 def train_zero_layer(
     cfg: ZeroLayerConfig, token_ids: list[int], log_every: int = 0, cache_path: str | None = None
 ) -> dict:
-    """Train a ZeroLayerModel on a flat id stream; return {model, losses, final_loss}.
+    """Train a ZeroLayerModel on a flat id stream; return {model, losses, final_loss, w_e_init}.
 
     Sampled-batch SGD over next-token prediction. `token_ids` is one long list of
     compact ids (see make_compact_encoder in tiny.py). Fast on the iGPU; the point
     is only to *reshape W_E*, not to reach a strong LM.
 
-    If ``cache_path`` is given, a matching checkpoint (same vocab/d_model) is loaded
-    instead of retraining; otherwise training runs and the result is saved there.
-    """
-    import os
+    ``w_e_init`` is the embedding table before the first step: the fair "untrained"
+    partner for this exact model.
 
-    if cache_path and os.path.exists(cache_path):
-        ckpt = torch.load(cache_path, map_location=cfg.device, weights_only=False)
-        if ckpt["vocab_size"] == cfg.vocab_size and ckpt["d_model"] == cfg.d_model:
-            model = ZeroLayerModel(cfg.vocab_size, cfg.d_model, max_len=cfg.seq_len).to(cfg.device)
-            model.load_state_dict(ckpt["state_dict"])
-            print(f"[model] cache hit: final_loss={ckpt['final_loss']:.3f} from {cache_path}")
-            return {"model": model, "losses": ckpt["losses"], "final_loss": ckpt["final_loss"]}
-        print(f"[model] cache mismatch (vocab/d_model changed) — retraining {cache_path}")
+    If ``cache_path`` is given, a matching checkpoint (same vocab, d_model, seed and
+    steps) is loaded instead of retraining; otherwise the result is saved there.
+    """
+    cached = _load_cached_model(cfg, cache_path, cfg.device)
+    if cached:
+        return cached
 
     torch.manual_seed(cfg.seed)
     ids = torch.as_tensor(token_ids, dtype=torch.long)
@@ -164,7 +234,9 @@ def train_zero_layer(
         raise ValueError(f"corpus too small: {ids.shape[0]} ids < {2 * cfg.seq_len}")
     windows = ids[: n_windows * cfg.seq_len].reshape(n_windows, cfg.seq_len)
 
-    model = ZeroLayerModel(cfg.vocab_size, cfg.d_model, max_len=cfg.seq_len).to(cfg.device)
+    model = ZeroLayerModel(cfg.vocab_size, cfg.d_model, max_len=cfg.seq_len)
+    w_e_init = model.w_e.clone()
+    model = model.to(cfg.device)
     opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr)
     g = torch.Generator().manual_seed(cfg.seed)
     losses: list[float] = []
@@ -180,20 +252,65 @@ def train_zero_layer(
         losses.append(float(loss.detach()))
         if log_every and ((step + 1) % log_every == 0 or (step + 1) == cfg.max_steps):
             print(f"  step {step + 1:>5}/{cfg.max_steps}  loss={losses[-1]:.3f}")
+    result = {
+        "model": model,
+        "losses": losses,
+        "final_loss": losses[-1],
+        "w_e_init": w_e_init,
+    }
     if cache_path:
-        os.makedirs(os.path.dirname(cache_path) or ".", exist_ok=True)
-        torch.save(
-            {
-                "state_dict": model.state_dict(),
-                "vocab_size": cfg.vocab_size,
-                "d_model": cfg.d_model,
-                "losses": losses,
-                "final_loss": losses[-1],
-            },
-            cache_path,
+        _save_model(cfg, result, cache_path)
+    return result
+
+
+@dataclass
+class TablePair:
+    """One model's embedding table after training, and the same table before it."""
+
+    seed: int
+    trained: np.ndarray
+    untrained: np.ndarray
+    losses: list[float]
+
+
+def train_table_pairs(
+    cfg: ZeroLayerConfig,
+    token_ids: list[int],
+    seeds,
+    cache_dir: str | None = None,
+    gpu_cap_gb: float = 2.0,
+) -> list[TablePair]:
+    """Train one model per seed, one at a time, keeping only its two tables.
+
+    Memory stays flat however many seeds there are: each model leaves the GPU before
+    the next starts, and memory is checked before each training run.
+    """
+    on_gpu = cfg.device.startswith("cuda")
+    if on_gpu:
+        total = torch.cuda.mem_get_info()[1]
+        torch.cuda.set_per_process_memory_fraction(min(1.0, gpu_cap_gb * 2**30 / total))
+    pairs = []
+    for seed in seeds:
+        seed_cfg = replace(cfg, seed=seed)
+        path = os.path.join(cache_dir, f"seed{seed}.pt") if cache_dir else None
+        result = _load_cached_model(seed_cfg, path, "cpu")
+        if result is None or result["w_e_init"] is None:
+            check_memory(min_gpu_gb=gpu_cap_gb if on_gpu else 0.0)
+            result = train_zero_layer(seed_cfg, token_ids)
+            if path:
+                _save_model(seed_cfg, result, path)
+        pairs.append(
+            TablePair(
+                seed=seed,
+                trained=result["model"].w_e.numpy().copy(),
+                untrained=result["w_e_init"].numpy().copy(),
+                losses=result["losses"],
+            )
         )
-        print(f"[model] cached -> {cache_path}")
-    return {"model": model, "losses": losses, "final_loss": losses[-1]}
+        del result
+        if on_gpu:
+            torch.cuda.empty_cache()
+    return pairs
 
 
 # --------------------------------------------------------------------------- #
