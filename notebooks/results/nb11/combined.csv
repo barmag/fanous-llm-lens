@@ -1,0 +1,7 @@
+pair,split,both,words alone,gain,low,high
+MSA vs Masri,0,0.7552,0.7349,0.0203,0.0175,0.0235
+MSA vs Masri,1,0.7552,0.7368,0.0184,0.0153,0.0216
+MSA vs Masri,2,0.7566,0.7391,0.0175,0.0146,0.0206
+Egyptian vs Lebanese,0,0.7902,0.8301,-0.0399,-0.043,-0.0368
+Egyptian vs Lebanese,1,0.7908,0.8305,-0.0397,-0.0428,-0.0366
+Egyptian vs Lebanese,2,0.7883,0.8289,-0.0407,-0.0438,-0.0375

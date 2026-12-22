@@ -1,0 +1,53 @@
+{
+  "commit": "d7649fc",
+  "splits": [
+    0,
+    1,
+    2
+  ],
+  "pairs_per_comparison": 18000,
+  "context_words": 2,
+  "model": {
+    "ai-forever/mGPT": "ce7f26d7690b06c36ef85393ccbcdc87d4bab0e0"
+  },
+  "tweets": {
+    "amgadhasan/arabic_tweets_dialects": "423e3b7f3809c91de94332da20cd2226a82b21d5"
+  },
+  "layers_chosen": {
+    "msa_masri": [
+      16,
+      14,
+      19,
+      16,
+      14
+    ],
+    "lebanese_egyptian": [
+      14,
+      14,
+      24,
+      15,
+      15
+    ]
+  },
+  "checks": {
+    "msa_masri": {
+      "layer 0": 0.5,
+      "shuffled labels": 0.5008
+    },
+    "lebanese_egyptian": {
+      "layer 0": 0.5,
+      "shuffled labels": 0.5007
+    }
+  },
+  "word_vectors_auc": {
+    "msa_masri": 0.7064,
+    "lebanese_egyptian": 0.7599
+  },
+  "final": {
+    "1. MSA vs Masri: beyond the words": "no",
+    "2. Egyptian vs Lebanese: beyond the words": "can't tell",
+    "3. Second gain minus first": "they differ"
+  },
+  "torch": "2.5.1+rocm6.2",
+  "transformers": "4.57.6"
+}
