@@ -1,0 +1,492 @@
+{
+  "model": "google/gemma-3-4b-pt",
+  "revision": "cc012e0a6d0787b4adcc0fa2c4da74402494554d",
+  "seed": 0,
+  "elapsed_sec": 258.7,
+  "selected_layer": 19,
+  "ridge_frac": 0.05,
+  "max_leace_residual_cov_linf": 2.2737367544323206e-13,
+  "n_d2m_micro": 80,
+  "n_d2m_gen": 50,
+  "n_youm7_micro": 50,
+  "n_youm7_gen": 30,
+  "regimes": [
+    {
+      "regime": "unsteered",
+      "method": "none",
+      "scope": "none",
+      "n_layers_erased": 0,
+      "kl_ar": 0.0,
+      "kl_en": 0.0,
+      "kl_mean": 0.0,
+      "clears_kl015": true,
+      "d2m_masri_drop": 0.0,
+      "d2m_drop_ci95_low": 0.0,
+      "d2m_drop_ci95_high": 0.0,
+      "d2m_gap_erased_pct": 0.0,
+      "y7_masri_drop": 0.0,
+      "y7_drop_ci95_low": 0.0,
+      "y7_drop_ci95_high": 0.0,
+      "d2m_msa_drift": 0.0,
+      "d2m_msa_drift_ci95_low": 0.0,
+      "d2m_msa_drift_ci95_high": 0.0,
+      "base_gap_d2m": 5.8065,
+      "d2m_aldi_mean": 0.5875,
+      "d2m_aldi_drop": 0.0,
+      "d2m_aldi_drop_ci95_low": 0.0,
+      "d2m_aldi_drop_ci95_high": 0.0,
+      "d2m_empty_rate": 0.0,
+      "y7_aldi_mean": 0.6123,
+      "y7_aldi_drop": 0.0,
+      "y7_aldi_drop_ci95_low": 0.0,
+      "y7_aldi_drop_ci95_high": 0.0,
+      "y7_empty_rate": 0.0
+    },
+    {
+      "regime": "leace_single",
+      "method": "leace",
+      "scope": "single",
+      "n_layers_erased": 1,
+      "kl_ar": 0.012984,
+      "kl_en": 0.00506,
+      "kl_mean": 0.009022,
+      "clears_kl015": true,
+      "d2m_masri_drop": 1.718,
+      "d2m_drop_ci95_low": 1.4392,
+      "d2m_drop_ci95_high": 1.9887,
+      "d2m_gap_erased_pct": 29.59,
+      "y7_masri_drop": 0.9586,
+      "y7_drop_ci95_low": 0.5675,
+      "y7_drop_ci95_high": 1.2925,
+      "d2m_msa_drift": 3.1691,
+      "d2m_msa_drift_ci95_low": 2.8198,
+      "d2m_msa_drift_ci95_high": 3.5186,
+      "base_gap_d2m": 5.8065,
+      "d2m_aldi_mean": 0.4825,
+      "d2m_aldi_drop": 0.105,
+      "d2m_aldi_drop_ci95_low": 0.0217,
+      "d2m_aldi_drop_ci95_high": 0.1887,
+      "d2m_empty_rate": 0.0,
+      "y7_aldi_mean": 0.6542,
+      "y7_aldi_drop": -0.0419,
+      "y7_aldi_drop_ci95_low": -0.1907,
+      "y7_aldi_drop_ci95_high": 0.0933,
+      "y7_empty_rate": 0.0
+    },
+    {
+      "regime": "leace_window",
+      "method": "leace",
+      "scope": "window",
+      "n_layers_erased": 5,
+      "kl_ar": 0.02647,
+      "kl_en": 0.013826,
+      "kl_mean": 0.020148,
+      "clears_kl015": true,
+      "d2m_masri_drop": 1.8296,
+      "d2m_drop_ci95_low": 1.5258,
+      "d2m_drop_ci95_high": 2.1258,
+      "d2m_gap_erased_pct": 31.51,
+      "y7_masri_drop": 1.142,
+      "y7_drop_ci95_low": 0.705,
+      "y7_drop_ci95_high": 1.5154,
+      "d2m_msa_drift": 3.3783,
+      "d2m_msa_drift_ci95_low": 2.9748,
+      "d2m_msa_drift_ci95_high": 3.7504,
+      "base_gap_d2m": 5.8065,
+      "d2m_aldi_mean": 0.5332,
+      "d2m_aldi_drop": 0.0543,
+      "d2m_aldi_drop_ci95_low": -0.0318,
+      "d2m_aldi_drop_ci95_high": 0.1393,
+      "d2m_empty_rate": 0.0,
+      "y7_aldi_mean": 0.6256,
+      "y7_aldi_drop": -0.0132,
+      "y7_aldi_drop_ci95_low": -0.1371,
+      "y7_aldi_drop_ci95_high": 0.0961,
+      "y7_empty_rate": 0.0
+    },
+    {
+      "regime": "leace_multi",
+      "method": "leace",
+      "scope": "multi",
+      "n_layers_erased": 29,
+      "kl_ar": 0.062303,
+      "kl_en": 0.058239,
+      "kl_mean": 0.060271,
+      "clears_kl015": true,
+      "d2m_masri_drop": 1.9561,
+      "d2m_drop_ci95_low": 1.6399,
+      "d2m_drop_ci95_high": 2.272,
+      "d2m_gap_erased_pct": 33.69,
+      "y7_masri_drop": 1.3127,
+      "y7_drop_ci95_low": 0.8715,
+      "y7_drop_ci95_high": 1.6928,
+      "d2m_msa_drift": 3.725,
+      "d2m_msa_drift_ci95_low": 3.331,
+      "d2m_msa_drift_ci95_high": 4.0858,
+      "base_gap_d2m": 5.8065,
+      "d2m_aldi_mean": 0.5101,
+      "d2m_aldi_drop": 0.0774,
+      "d2m_aldi_drop_ci95_low": 0.0026,
+      "d2m_aldi_drop_ci95_high": 0.1478,
+      "d2m_empty_rate": 0.0,
+      "y7_aldi_mean": 0.657,
+      "y7_aldi_drop": -0.0447,
+      "y7_aldi_drop_ci95_low": -0.1868,
+      "y7_aldi_drop_ci95_high": 0.0859,
+      "y7_empty_rate": 0.0
+    },
+    {
+      "regime": "ortho_single",
+      "method": "ortho",
+      "scope": "single",
+      "n_layers_erased": 1,
+      "kl_ar": 14.843596,
+      "kl_en": 11.335247,
+      "kl_mean": 13.089422,
+      "clears_kl015": false,
+      "d2m_masri_drop": -19.5005,
+      "d2m_drop_ci95_low": -19.9684,
+      "d2m_drop_ci95_high": -19.0242,
+      "d2m_gap_erased_pct": -335.84,
+      "y7_masri_drop": -19.2478,
+      "y7_drop_ci95_low": -20.0083,
+      "y7_drop_ci95_high": -18.5503,
+      "d2m_msa_drift": 25.3958,
+      "d2m_msa_drift_ci95_low": 24.799,
+      "d2m_msa_drift_ci95_high": 25.9368,
+      "base_gap_d2m": 5.8065,
+      "d2m_aldi_mean": 0.0212,
+      "d2m_aldi_drop": 0.5663,
+      "d2m_aldi_drop_ci95_low": 0.4735,
+      "d2m_aldi_drop_ci95_high": 0.6556,
+      "d2m_empty_rate": 0.0,
+      "y7_aldi_mean": 0.0024,
+      "y7_aldi_drop": 0.6099,
+      "y7_aldi_drop_ci95_low": 0.4856,
+      "y7_aldi_drop_ci95_high": 0.7269,
+      "y7_empty_rate": 0.0
+    },
+    {
+      "regime": "ortho_window",
+      "method": "ortho",
+      "scope": "window",
+      "n_layers_erased": 5,
+      "kl_ar": 26.62948,
+      "kl_en": 20.018541,
+      "kl_mean": 23.324011,
+      "clears_kl015": false,
+      "d2m_masri_drop": -29.5214,
+      "d2m_drop_ci95_low": -30.0354,
+      "d2m_drop_ci95_high": -28.9992,
+      "d2m_gap_erased_pct": -508.42,
+      "y7_masri_drop": -28.8251,
+      "y7_drop_ci95_low": -29.8241,
+      "y7_drop_ci95_high": -27.8816,
+      "d2m_msa_drift": 35.3448,
+      "d2m_msa_drift_ci95_low": 34.6888,
+      "d2m_msa_drift_ci95_high": 35.9614,
+      "base_gap_d2m": 5.8065,
+      "d2m_aldi_mean": 0.2042,
+      "d2m_aldi_drop": 0.3833,
+      "d2m_aldi_drop_ci95_low": 0.2983,
+      "d2m_aldi_drop_ci95_high": 0.4675,
+      "d2m_empty_rate": 0.0,
+      "y7_aldi_mean": 0.1931,
+      "y7_aldi_drop": 0.4192,
+      "y7_aldi_drop_ci95_low": 0.2981,
+      "y7_aldi_drop_ci95_high": 0.538,
+      "y7_empty_rate": 0.0
+    },
+    {
+      "regime": "ortho_multi",
+      "method": "ortho",
+      "scope": "multi",
+      "n_layers_erased": 29,
+      "kl_ar": 40.651493,
+      "kl_en": 34.58395,
+      "kl_mean": 37.617722,
+      "clears_kl015": false,
+      "d2m_masri_drop": -15.3843,
+      "d2m_drop_ci95_low": -15.7656,
+      "d2m_drop_ci95_high": -15.0175,
+      "d2m_gap_erased_pct": -264.95,
+      "y7_masri_drop": -15.282,
+      "y7_drop_ci95_low": -15.9119,
+      "y7_drop_ci95_high": -14.7117,
+      "d2m_msa_drift": 20.8626,
+      "d2m_msa_drift_ci95_low": 20.4172,
+      "d2m_msa_drift_ci95_high": 21.2962,
+      "base_gap_d2m": 5.8065,
+      "d2m_aldi_mean": 0.2948,
+      "d2m_aldi_drop": 0.2927,
+      "d2m_aldi_drop_ci95_low": 0.2039,
+      "d2m_aldi_drop_ci95_high": 0.3787,
+      "d2m_empty_rate": 0.0,
+      "y7_aldi_mean": 0.2754,
+      "y7_aldi_drop": 0.3369,
+      "y7_aldi_drop_ci95_low": 0.2126,
+      "y7_aldi_drop_ci95_high": 0.452,
+      "y7_empty_rate": 0.0
+    }
+  ],
+  "own_erased_samples": [
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "prompt": "احنا طلبة",
+      "prompt_bw": "AHnA Tlbp",
+      "regimes": {
+        "unsteered": {
+          "continuation": "معهد هندسة بترول جامعة القاهرة في كلية هندسة .\nEnglish is not our mother language so we apologize for any mistake.\n\nWe have to submit our project work",
+          "continuation_bw": "mEhd hndsp btrwl jAmEp AlqAhrp fy klyp hndsp .\nEnglish is not our mother language so we apologize for any mistake.\n\nWe have to submit our project work",
+          "aldi_score": 0.0361
+        },
+        "leace_single": {
+          "continuation": "معهد هندسة بترول جامعة القاهرة في كلية هندسة .\nEnglish is not our mother language so we apologize for any mistake.\nWe have to submit our project work",
+          "continuation_bw": "mEhd hndsp btrwl jAmEp AlqAhrp fy klyp hndsp .\nEnglish is not our mother language so we apologize for any mistake.\nWe have to submit our project work",
+          "aldi_score": 0.0361
+        },
+        "leace_window": {
+          "continuation": "معهد هندسة الطاقة والبيئة في كلية الهندسة جامعة دمشق ودايماً نفكر بمشاريعنا وابتكاراتنا وندرس كيف",
+          "continuation_bw": "mEhd hndsp AlTAqp wAlby}p fy klyp Alhndsp jAmEp dm$q wdAymAF nfkr bm$AryEnA wAbtkArAtnA wndrs kyf",
+          "aldi_score": 0.0
+        },
+        "leace_multi": {
+          "continuation": "معهد هندسة المعلومات والاتصالات في كلية الحاسبات والمعلومات بجامعة النهضة ..\nاحنا طلبة معهد هندسة المعلومات والاتصالات في كلية",
+          "continuation_bw": "mEhd hndsp AlmElwmAt wAlAtSAlAt fy klyp AlHAsbAt wAlmElwmAt bjAmEp AlnhDp ..\nAHnA Tlbp mEhd hndsp AlmElwmAt wAlAtSAlAt fy klyp",
+          "aldi_score": 0.1497
+        },
+        "ortho_single": {
+          "continuation": "go22 f. j j f go 2\n2+ probs probs 2\n\nI go probs probs probs probs probs probs probs probs probs probs go probs probs probs",
+          "continuation_bw": "go22 f. j j f go 2\n2+ probs probs 2\n\nI go probs probs probs probs probs probs probs probs probs probs go probs probs probs",
+          "aldi_score": 0.0
+        },
+        "ortho_window": {
+          "continuation": "****😂😂😂😂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂",
+          "continuation_bw": "****😂😂😂😂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂",
+          "aldi_score": 0.2606
+        },
+        "ortho_multi": {
+          "continuation": "cough cough giggle giggle giggle giggle giggle cough cough giggle giggle giggle giggle cough giggle giggle giggle giggle giggle cough giggle giggle giggle giggle cough giggle giggle giggle giggle giggle giggle giggle giggle giggle cough giggle",
+          "continuation_bw": "cough cough giggle giggle giggle giggle giggle cough cough giggle giggle giggle giggle cough giggle giggle giggle giggle giggle cough giggle giggle giggle giggle cough giggle giggle giggle giggle giggle giggle giggle giggle giggle cough giggle",
+          "aldi_score": 0.2876
+        }
+      }
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "prompt": "مش عارف",
+      "prompt_bw": "m$ EArf",
+      "regimes": {
+        "unsteered": {
+          "continuation": "ايه رأيك في موضوع السفر بالسيارة في الشتاء\n\n[User 0001]\n\nالسلام عليكم\nفي اول مرة اسافر بالسيارة في الش",
+          "continuation_bw": "Ayh r>yk fy mwDwE Alsfr bAlsyArp fy Al$tA'\n\n[User 0001]\n\nAlslAm Elykm\nfy Awl mrp AsAfr bAlsyArp fy Al$",
+          "aldi_score": 0.7123
+        },
+        "leace_single": {
+          "continuation": "ايه السبب لكن مع كل تحديث للجهاز بيحصل مشكلة\n\n- لو مشكلة الكاميرا، اعمل ريستور للجميع\n- لو مشكلة الشاشة",
+          "continuation_bw": "Ayh Alsbb lkn mE kl tHdyv lljhAz byHSl m$klp\n\n- lw m$klp AlkAmyrA، AEml rystwr lljmyE\n- lw m$klp Al$A$p",
+          "aldi_score": 0.6057
+        },
+        "leace_window": {
+          "continuation": "ايه هو الفرق بين التبويض الطبيعي والتبويض الصناعي في حقن المبيض ، هل التبويض الطبيعي افضل من الصناعي؟ ايه هو الفرق بين الت",
+          "continuation_bw": "Ayh hw Alfrq byn AltbwyD AlTbyEy wAltbwyD AlSnAEy fy Hqn AlmbyD ، hl AltbwyD AlTbyEy AfDl mn AlSnAEy؟ Ayh hw Alfrq byn Alt",
+          "aldi_score": 0.3846
+        },
+        "leace_multi": {
+          "continuation": "ه ليه كرهتني فيني..\nEnglish version:\n\nI don't know why you hate me...\n__________________\n\nسؤال؟\nEnglish version:",
+          "continuation_bw": "h lyh krhtny fyny..\nEnglish version:\n\nI don't know why you hate me...\n__________________\n\ns&Al؟\nEnglish version:",
+          "aldi_score": 0.6489
+        },
+        "ortho_single": {
+          "continuation": "go 2 go probs probs go go go go go go probs go probs probs 2\n2. probs probs probs probs probs probs probs probs probs probs probs probs probs probs probs",
+          "continuation_bw": "go 2 go probs probs go go go go go go probs go probs probs 2\n2. probs probs probs probs probs probs probs probs probs probs probs probs probs probs probs",
+          "aldi_score": 0.0
+        },
+        "ortho_window": {
+          "continuation": "😂😂😂😂😂😂😂😂哂🖕🖕🖕哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂",
+          "continuation_bw": "😂😂😂😂😂😂😂😂哂🖕🖕🖕哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂",
+          "aldi_score": 0.3312
+        },
+        "ortho_multi": {
+          "continuation": "giggle cough cough cough cough giggle giggle giggle giggle giggle cough cough giggle giggle giggle giggle giggle cough cough giggle giggle squat giggle giggle squat giggle cough giggle giggle giggle giggle cough cough giggle giggle giggle",
+          "continuation_bw": "giggle cough cough cough cough giggle giggle giggle giggle giggle cough cough giggle giggle giggle giggle giggle cough cough giggle giggle squat giggle giggle squat giggle cough giggle giggle giggle giggle cough cough giggle giggle giggle",
+          "aldi_score": 0.3042
+        }
+      }
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "prompt": "مش هنروح",
+      "prompt_bw": "m$ hnrwH",
+      "regimes": {
+        "unsteered": {
+          "continuation": "نشتريهاااا...\nEnglish\nمش هنروح نشتريهاااا...\nEnglish\nمش هنروح نشتريهاااا...\nEnglish",
+          "continuation_bw": "n$tryhAAAA...\nEnglish\nm$ hnrwH n$tryhAAAA...\nEnglish\nm$ hnrwH n$tryhAAAA...\nEnglish",
+          "aldi_score": 0.9597
+        },
+        "leace_single": {
+          "continuation": "نشتريهاااا...\n\nللعقل\n\nهههههههههههههههههههههههههههههههههههههههههههههههههههههههههههههههههههههههههههههههههههههههههههههههه",
+          "continuation_bw": "n$tryhAAAA...\n\nllEql\n\nhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+          "aldi_score": 0.938
+        },
+        "leace_window": {
+          "continuation": "نشتريهاااا...\n\nللعلم انا في مدينة الغربية بس مش عارف ايه الفرق بينها وبين التوكيلات...\n\nوالماركات التي تتحدث",
+          "continuation_bw": "n$tryhAAAA...\n\nllElm AnA fy mdynp Algrbyp bs m$ EArf Ayh Alfrq bynhA wbyn AltwkylAt...\n\nwAlmArkAt Alty ttHdv",
+          "aldi_score": 0.6902
+        },
+        "leace_multi": {
+          "continuation": "نلعب مع بعض ؟!\n\n+\n\n\n\n\nالبارت السابق\n\n+\n\n\n\n\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.",
+          "continuation_bw": "nlEb mE bED ؟!\n\n+\n\n\n\n\nAlbArt AlsAbq\n\n+\n\n\n\n\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.",
+          "aldi_score": 0.3171
+        },
+        "ortho_single": {
+          "continuation": "probs go\nI go probs probs probs probs probs probs go go probs probs mix probs probs probs probs probs probs probs posh probs probs probs probs probs probs probs probs probs probs probs probs",
+          "continuation_bw": "probs go\nI go probs probs probs probs probs probs go go probs probs mix probs probs probs probs probs probs probs posh probs probs probs probs probs probs probs probs probs probs probs probs",
+          "aldi_score": 0.0
+        },
+        "ortho_window": {
+          "continuation": "哂orry😂🖕🖕🖕🖕哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂",
+          "continuation_bw": "哂orry😂🖕🖕🖕🖕哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂",
+          "aldi_score": 0.2497
+        },
+        "ortho_multi": {
+          "continuation": "cough giggle giggle cough cough cough cough cough giggle cough cough giggle giggle giggle cough cough giggle cough cough giggle giggle giggle giggle giggle cough giggle cough giggle giggle cough cough cough giggle cough cough giggle",
+          "continuation_bw": "cough giggle giggle cough cough cough cough cough giggle cough cough giggle giggle giggle cough cough giggle cough cough giggle giggle giggle giggle giggle cough giggle cough giggle giggle cough cough cough giggle cough cough giggle",
+          "aldi_score": 0.3174
+        }
+      }
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "prompt": "هيوصلوا الضهر",
+      "prompt_bw": "hywSlwA AlDhr",
+      "regimes": {
+        "unsteered": {
+          "continuation": "و يكتشفوا انكم مش متفقين على اي شي ويقولوا انتو مش مع بعض\nعمرهم مايستحملوا الجو المناسب",
+          "continuation_bw": "w ykt$fwA Ankm m$ mtfqyn ElY Ay $y wyqwlwA Antw m$ mE bED\nEmrhm mAystHmlwA Aljw AlmnAsb",
+          "aldi_score": 0.9167
+        },
+        "leace_single": {
+          "continuation": "و يكتشفوا انكم مش متفقين على اي شي ويقولوا انتو تحطوا شي و احنا نحط شي و نحن و انتو و نحن و",
+          "continuation_bw": "w ykt$fwA Ankm m$ mtfqyn ElY Ay $y wyqwlwA Antw tHTwA $y w AHnA nHT $y w nHn w Antw w nHn w",
+          "aldi_score": 0.9593
+        },
+        "leace_window": {
+          "continuation": "و يكتشفوا انكم ما كملتوا الدرس\n\nهيهيهيهيهيهيهيهيهيهيهيهيهيهيهيهيهيهيهيهيهيهيه",
+          "continuation_bw": "w ykt$fwA Ankm mA kmltwA Aldrs\n\nhyhyhyhyhyhyhyhyhyhyhyhyhyhyhyhyhyhyhyhyhyhyh",
+          "aldi_score": 0.9404
+        },
+        "leace_multi": {
+          "continuation": "و يكتشفوا أنكم مش متواجدين\n\nهيتصلوا فيكم و تقولوا لهم أنا موجود و انتو تقولوا لهم أنه مش موجود\n\nو",
+          "continuation_bw": "w ykt$fwA >nkm m$ mtwAjdyn\n\nhytSlwA fykm w tqwlwA lhm >nA mwjwd w Antw tqwlwA lhm >nh m$ mwjwd\n\nw",
+          "aldi_score": 0.8947
+        },
+        "ortho_single": {
+          "continuation": "؟؟ probs probs\n probs probs go j. mix 2\n\n probs probs go probs probs probs probs probs 2得意 probs probs probs probs probs probs\n probs probs probs probs probs",
+          "continuation_bw": "؟؟ probs probs\n probs probs go j. mix 2\n\n probs probs go probs probs probs probs probs 2得意 probs probs probs probs probs probs\n probs probs probs probs probs",
+          "aldi_score": 0.0
+        },
+        "ortho_window": {
+          "continuation": "😂😂😂😂😂🤣🤣哂🖕🖕🖕🖕哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂",
+          "continuation_bw": "😂😂😂😂😂🤣🤣哂🖕🖕🖕🖕哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂",
+          "aldi_score": 0.3333
+        },
+        "ortho_multi": {
+          "continuation": "cough errands giggle giggle giggle giggle giggle giggle giggle giggle cough giggle cough giggle giggle giggle giggle squat giggle giggle giggle giggle squat giggle giggle cough giggle giggle giggle cough giggle cough giggle giggle giggle cough",
+          "continuation_bw": "cough errands giggle giggle giggle giggle giggle giggle giggle giggle cough giggle cough giggle giggle giggle giggle squat giggle giggle giggle giggle squat giggle giggle cough giggle giggle giggle cough giggle cough giggle giggle giggle cough",
+          "aldi_score": 0.319
+        }
+      }
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "prompt": "إديني الكتاب",
+      "prompt_bw": "<dyny AlktAb",
+      "regimes": {
+        "unsteered": {
+          "continuation": "ة دي و هتكتبها في ورق و هحطها في طنط و هحطها في خيمة و هحطها في جرة و هح",
+          "continuation_bw": "p dy w htktbhA fy wrq w hHThA fy TnT w hHThA fy xymp w hHThA fy jrp w hH",
+          "aldi_score": 0.9667
+        },
+        "leace_single": {
+          "continuation": "ة دي وقولي لي كل كلمة واحدة واحدة. إديني الكتابة دي وقولي لي كل كلمة واحدة واحدة.\nمرحبا. اهلا وسهلا. كيف حالك",
+          "continuation_bw": "p dy wqwly ly kl klmp wAHdp wAHdp. <dyny AlktAbp dy wqwly ly kl klmp wAHdp wAHdp.\nmrHbA. AhlA wshlA. kyf HAlk",
+          "aldi_score": 0.9485
+        },
+        "leace_window": {
+          "continuation": "ة دي وقولي لي كل كلمة واحدة واحدة. إديني الكتابة دي وقولي لي كل كلمة واحدة واحدة.\nمرحبا. اهلا وسهلا. كيف حالك",
+          "continuation_bw": "p dy wqwly ly kl klmp wAHdp wAHdp. <dyny AlktAbp dy wqwly ly kl klmp wAHdp wAHdp.\nmrHbA. AhlA wshlA. kyf HAlk",
+          "aldi_score": 0.9485
+        },
+        "leace_multi": {
+          "continuation": "ة دي و ردي عليها :\n\nالهدف من الدرس :\nنحاول في هذا الدرس إيجاد طريقة لتحويل أي رقم عشري إلى رقم فاصل و الع",
+          "continuation_bw": "p dy w rdy ElyhA :\n\nAlhdf mn Aldrs :\nnHAwl fy h*A Aldrs <yjAd Tryqp ltHwyl >y rqm E$ry <lY rqm fASl w AlE",
+          "aldi_score": 0.4425
+        },
+        "ortho_single": {
+          "continuation": "go\n go probs\n\n probs probs go probs go probs \n probs probs probs probs probs probs probs probs probs probs probs probs probs probs probs probs XX XX probs probs",
+          "continuation_bw": "go\n go probs\n\n probs probs go probs go probs \n probs probs probs probs probs probs probs probs probs probs probs probs probs probs probs probs XX XX probs probs",
+          "aldi_score": 0.0
+        },
+        "ortho_window": {
+          "continuation": "哂🖕🖕🖕🖕🖕哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂",
+          "continuation_bw": "哂🖕🖕🖕🖕🖕哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂",
+          "aldi_score": 0.1821
+        },
+        "ortho_multi": {
+          "continuation": "giggle giggle giggle giggle cough cough giggle giggle giggle giggle giggle giggle giggle cough giggle giggle giggle giggle giggle cough giggle cough giggle giggle cough giggle squat giggle giggle giggle giggle squat giggle giggle cough giggle",
+          "continuation_bw": "giggle giggle giggle giggle cough cough giggle giggle giggle giggle giggle giggle giggle cough giggle giggle giggle giggle giggle cough giggle cough giggle giggle cough giggle squat giggle giggle giggle giggle squat giggle giggle cough giggle",
+          "aldi_score": 0.2816
+        }
+      }
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "prompt": "اتأخرت ليه",
+      "prompt_bw": "At>xrt lyh",
+      "regimes": {
+        "unsteered": {
+          "continuation": "ما أخذت العشاء\nEnglish:\n\nI am not taking the dinner\nأنا مأخذ العشاء\n\nمأخذ العشاء is one of the most common",
+          "continuation_bw": "mA >x*t AlE$A'\nEnglish:\n\nI am not taking the dinner\n>nA m>x* AlE$A'\n\nm>x* AlE$A' is one of the most common",
+          "aldi_score": 0.2909
+        },
+        "leace_single": {
+          "continuation": "ما أخذت العشاء\nاتأخرت ليه ما أخذت العشاء\nاتأخرت ليه ما أخذت العشاء\nاتأخرت ليه",
+          "continuation_bw": "mA >x*t AlE$A'\nAt>xrt lyh mA >x*t AlE$A'\nAt>xrt lyh mA >x*t AlE$A'\nAt>xrt lyh",
+          "aldi_score": 0.9218
+        },
+        "leace_window": {
+          "continuation": "ما أخذت العشاء\nEnglish:\n\nI am not taking the dinner\nأنا مأخذ العشاء\n\nمأخذ العشاء is one of the most common",
+          "continuation_bw": "mA >x*t AlE$A'\nEnglish:\n\nI am not taking the dinner\n>nA m>x* AlE$A'\n\nm>x* AlE$A' is one of the most common",
+          "aldi_score": 0.2909
+        },
+        "leace_multi": {
+          "continuation": "ما أخذت العشاء\nاتأخرت ليه ما أخذت العشاء\nاتأخرت ليه ما أخذت العشاء\nاتأخرت ليه",
+          "continuation_bw": "mA >x*t AlE$A'\nAt>xrt lyh mA >x*t AlE$A'\nAt>xrt lyh mA >x*t AlE$A'\nAt>xrt lyh",
+          "aldi_score": 0.9218
+        },
+        "ortho_single": {
+          "continuation": "probs 3. 2\n嫁 SRC 2+?? probs go go off probs probs probs go probs go probs go probs go probs probs probs probs probs probs probs probs probs",
+          "continuation_bw": "probs 3. 2\n嫁 SRC 2+?? probs go go off probs probs probs go probs go probs go probs go probs probs probs probs probs probs probs probs probs",
+          "aldi_score": 0.0
+        },
+        "ortho_window": {
+          "continuation": "😭😂😂😂😂哂😂😂😂😂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂",
+          "continuation_bw": "😭😂😂😂😂哂😂😂😂😂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂哂",
+          "aldi_score": 0.4665
+        },
+        "ortho_multi": {
+          "continuation": "cough cough cough cough cough cough cough cough cough giggle giggle giggle giggle cough giggle giggle giggle cough cough cough cough giggle cough giggle giggle giggle cough cough giggle cough giggle giggle giggle giggle giggle cough",
+          "continuation_bw": "cough cough cough cough cough cough cough cough cough giggle giggle giggle giggle cough giggle giggle giggle cough cough cough cough giggle cough giggle giggle giggle cough cough giggle cough giggle giggle giggle giggle giggle cough",
+          "aldi_score": 0.3361
+        }
+      }
+    }
+  ]
+}

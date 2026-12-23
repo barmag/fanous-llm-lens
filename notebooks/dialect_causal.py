@@ -1073,8 +1073,11 @@ def generate_continuations(
     device: str = "cuda",
     batch_size: int = 32,
     steering: tuple[int, torch.Tensor] | None = None,
+    erasure_ops: dict[int, dict[str, Any]] | None = None,
 ) -> list[str]:
     """Batched continuation generation with left-padding, returning decoded new text only."""
+    if steering is not None and erasure_ops is not None:
+        raise ValueError("pass at most one of `steering` or `erasure_ops`")
     orig_side = tokenizer.padding_side
     tokenizer.padding_side = "left"
     pad_id = int(tokenizer.pad_token_id if tokenizer.pad_token_id is not None else 0)
@@ -1101,12 +1104,15 @@ def generate_continuations(
                 gen_kwargs["temperature"] = temperature
             else:
                 gen_kwargs["do_sample"] = False
-            if steering is None:
-                gen_ids = model.generate(**gen_kwargs)
-            else:
+            if steering is not None:
                 s_layer, s_delta = steering
                 with steering_context(model, s_layer, s_delta, prefill_mask=prefill_mask):
                     gen_ids = model.generate(**gen_kwargs)
+            elif erasure_ops is not None:
+                with erasure_context(model, erasure_ops, prefill_mask=prefill_mask):
+                    gen_ids = model.generate(**gen_kwargs)
+            else:
+                gen_ids = model.generate(**gen_kwargs)
             new_tokens = gen_ids[:, input_ids.shape[1] :]
             decoded = tokenizer.batch_decode(new_tokens, skip_special_tokens=True)
             outputs.extend([s.strip() for s in decoded])
@@ -1596,6 +1602,7 @@ def eval_neutral_kl(
     delta: torch.Tensor | None = None,
     device: str = "cuda",
     chunk_size: int = 64,
+    erasure_ops: dict[int, dict[str, Any]] | None = None,
 ) -> dict[str, float]:
     """Exact full-vocab KL(P_0 || P_steered) on held-out AR and EN Wikipedia snippets."""
     backbone, lm_head, softcap = text_backbone(model)
@@ -1603,11 +1610,12 @@ def eval_neutral_kl(
     n_ar_toks = int(ref["n_ar_tokens"])
     kl_vals: list[torch.Tensor] = []
     pos = 0
-    ctx = (
-        steering_context(model, layer, delta)
-        if layer is not None and delta is not None
-        else steering_context(model, 0, None)
-    )
+    if erasure_ops is not None:
+        ctx = erasure_context(model, erasure_ops)
+    elif layer is not None and delta is not None:
+        ctx = steering_context(model, layer, delta)
+    else:
+        ctx = steering_context(model, 0, None)
     with ctx:
         for input_ids, attn in ref["batches"]:
             hidden = backbone(
@@ -4404,3 +4412,591 @@ def run_step5_register(root: Path, device: str = "cuda", force: bool = False) ->
     _save_atomic_json(out_summary, summary)
     progress_cache.unlink(missing_ok=True)
     return summary
+
+
+# --------------------------------------------------------------------------- #
+# 9. Checkpoint 6: causal necessity (LEACE & orthogonalisation / Hydra audit).
+# --------------------------------------------------------------------------- #
+def fit_leace_from_stats(
+    sum_pos: torch.Tensor,
+    sum_neg: torch.Tensor,
+    xtx_all: torch.Tensor,
+    n_pos: int,
+    n_neg: int,
+    ridge_frac: float = 0.05,
+) -> dict[str, torch.Tensor]:
+    """Closed-form binary LEACE (Belrose et al. 2023) from float64 sufficient statistics."""
+    n_tot = n_pos + n_neg
+    if n_pos < 2 or n_neg < 2:
+        raise ValueError(f"need >= 2 tokens per class, got n_pos={n_pos}, n_neg={n_neg}")
+    d_model = int(sum_pos.shape[0])
+    s_pos = sum_pos.double()
+    s_neg = sum_neg.double()
+    xtx = xtx_all.double()
+
+    mu_pos = s_pos / n_pos
+    mu_neg = s_neg / n_neg
+    mu_x = (s_pos + s_neg) / n_tot
+    p = n_pos / n_tot
+
+    sigma_xx = (xtx / n_tot) - torch.outer(mu_x, mu_x)
+    sigma_xx = 0.5 * (sigma_xx + sigma_xx.T)
+    diff = mu_pos - mu_neg
+    sigma_xz = (p * (1.0 - p)) * diff
+
+    if ridge_frac > 0.0:
+        lam = ridge_frac * float(torch.trace(sigma_xx).item()) / max(1, d_model)
+        reg = sigma_xx + lam * torch.eye(d_model, dtype=torch.float64)
+        w = torch.linalg.solve(reg, sigma_xz)
+    else:
+        w = torch.linalg.pinv(sigma_xx) @ sigma_xz
+
+    denom = float((sigma_xz @ w).item())
+    if abs(denom) <= 1e-15:
+        raise ValueError("LEACE denominator vanished; concept covariance is degenerate")
+    c = w / denom
+    a = sigma_xz
+    residual_cov = float((a - a * float((c @ a).item())).abs().max().item())
+    v_norm = float(diff.norm().item())
+    v_hat = diff / max(1e-12, v_norm)
+    return {
+        "a": a.to(torch.float32),
+        "c": c.to(torch.float32),
+        "mu": mu_x.to(torch.float32),
+        "v_hat": v_hat.to(torch.float32),
+        "residual_cov_linf": torch.tensor(residual_cov, dtype=torch.float64),
+    }
+
+
+def fit_leace_binary(
+    x: torch.Tensor, z: torch.Tensor, ridge_frac: float = 0.05
+) -> dict[str, torch.Tensor]:
+    """Closed-form binary LEACE fitted directly from feature matrix X [N, d] and binary z [N]."""
+    xd = x.double()
+    zf = z.double()
+    pos_mask = zf > 0.5
+    neg_mask = ~pos_mask
+    x_pos = xd[pos_mask]
+    x_neg = xd[neg_mask]
+    return fit_leace_from_stats(
+        x_pos.sum(dim=0),
+        x_neg.sum(dim=0),
+        xd.T @ xd,
+        int(pos_mask.sum().item()),
+        int(neg_mask.sum().item()),
+        ridge_frac=ridge_frac,
+    )
+
+
+@torch.no_grad()
+def collect_all_layer_leace_params(
+    model: Any,
+    tokenizer: Any,
+    masri_texts: list[str],
+    msa_texts: list[str],
+    ridge_frac: float = 0.05,
+    device: str = "cuda",
+    batch_size: int = 16,
+    max_len: int = 128,
+) -> dict[int, dict[str, torch.Tensor]]:
+    """Online single-pass all-layer LEACE & rank-1 orthogonalisation parameter fitting."""
+    backbone, _, _ = text_backbone(model)
+    n_layers = len(backbone.layers)  # type: ignore[arg-type]
+    pad_id = int(tokenizer.pad_token_id if tokenizer.pad_token_id is not None else 0)
+
+    sum_pos: dict[int, torch.Tensor] = {}
+    sum_neg: dict[int, torch.Tensor] = {}
+    xtx_all: dict[int, torch.Tensor] = {}
+    n_counts = {"pos": 0, "neg": 0}
+
+    caught: dict[int, torch.Tensor] = {}
+    handles = []
+    for layer_idx in range(n_layers):
+
+        def _make_hook(idx: int) -> Any:
+            def _hook(_module: Any, _inputs: Any, output: Any) -> None:
+                caught[idx] = (output[0] if isinstance(output, tuple) else output).detach()
+
+            return _hook
+
+        handles.append(backbone.layers[layer_idx].register_forward_hook(_make_hook(layer_idx)))  # type: ignore[index]
+
+    try:
+        for label_key, texts in (("pos", masri_texts), ("neg", msa_texts)):
+            encoded = [tokenizer.encode(t, add_special_tokens=True)[:max_len] for t in texts]
+            for start in range(0, len(encoded), batch_size):
+                batch_seqs = encoded[start : start + batch_size]
+                max_b = max(len(s) for s in batch_seqs)
+                input_ids = torch.full((len(batch_seqs), max_b), pad_id, dtype=torch.long)
+                attn = torch.zeros((len(batch_seqs), max_b), dtype=torch.long)
+                for row, s in enumerate(batch_seqs):
+                    input_ids[row, : len(s)] = torch.tensor(s, dtype=torch.long)
+                    attn[row, : len(s)] = 1
+                backbone(
+                    input_ids=input_ids.to(device), attention_mask=attn.to(device), use_cache=False
+                )
+                # Exclude <bos> position 0 and padding.
+                valid_mask = attn.clone()
+                valid_mask[:, 0] = 0
+                valid_bool = valid_mask.to(device).bool()
+                n_counts[label_key] += int(valid_bool.sum().item())
+                for layer_idx in range(n_layers):
+                    h_valid = caught[layer_idx][valid_bool].double().cpu()
+                    d_model = int(h_valid.shape[1])
+                    if layer_idx not in xtx_all:
+                        sum_pos[layer_idx] = torch.zeros(d_model, dtype=torch.float64)
+                        sum_neg[layer_idx] = torch.zeros(d_model, dtype=torch.float64)
+                        xtx_all[layer_idx] = torch.zeros((d_model, d_model), dtype=torch.float64)
+                    if label_key == "pos":
+                        sum_pos[layer_idx] += h_valid.sum(dim=0)
+                    else:
+                        sum_neg[layer_idx] += h_valid.sum(dim=0)
+                    xtx_all[layer_idx] += h_valid.T @ h_valid
+    finally:
+        for handle in handles:
+            handle.remove()
+
+    return {
+        layer_idx: fit_leace_from_stats(
+            sum_pos[layer_idx],
+            sum_neg[layer_idx],
+            xtx_all[layer_idx],
+            n_counts["pos"],
+            n_counts["neg"],
+            ridge_frac=ridge_frac,
+        )
+        for layer_idx in range(n_layers)
+    }
+
+
+@contextmanager
+def erasure_context(
+    model: Any,
+    ops: dict[int, dict[str, Any]],
+    prefill_mask: torch.Tensor | None = None,
+) -> Iterator[None]:
+    """Apply LEACE or rank-1 orthogonalisation hooks to non-<bos> tokens across `ops` layers."""
+    if not ops:
+        yield
+        return
+    backbone, _, _ = text_backbone(model)
+    handles = []
+    for layer_idx, spec in ops.items():
+
+        def _make_hook(cur_spec: dict[str, Any]) -> Any:
+            def _hook(_module: Any, _inputs: Any, output: Any) -> Any:
+                h = output[0] if isinstance(output, tuple) else output
+                hf = h.float()
+                if cur_spec["kind"] == "leace":
+                    a = cur_spec["a"].to(device=h.device, dtype=torch.float32)
+                    c = cur_spec["c"].to(device=h.device, dtype=torch.float32)
+                    mu = cur_spec["mu"].to(device=h.device, dtype=torch.float32)
+                    delta_h = -(((hf - mu) @ c).unsqueeze(-1) * a)
+                elif cur_spec["kind"] == "ortho":
+                    v_hat = cur_spec["v_hat"].to(device=h.device, dtype=torch.float32)
+                    delta_h = -((hf @ v_hat).unsqueeze(-1) * v_hat)
+                else:
+                    raise ValueError(f"unknown erasure kind {cur_spec['kind']!r}")
+
+                if h.shape[1] == 1:
+                    h_new = (hf + delta_h).to(h.dtype)
+                elif prefill_mask is not None and prefill_mask.shape[1] == h.shape[1]:
+                    mask = prefill_mask.to(device=h.device, dtype=torch.float32).unsqueeze(-1)
+                    h_new = (hf + delta_h * mask).to(h.dtype)
+                else:
+                    h_new = h.clone()
+                    h_new[:, 1:, :] = (hf[:, 1:, :] + delta_h[:, 1:, :]).to(h.dtype)
+                if isinstance(output, tuple):
+                    return (h_new, *output[1:])
+                return h_new
+
+            return _hook
+
+        handles.append(backbone.layers[layer_idx].register_forward_hook(_make_hook(spec)))  # type: ignore[index]
+
+    try:
+        yield
+    finally:
+        for handle in handles:
+            handle.remove()
+
+
+def run_step6_necessity(root: Path, device: str = "cuda", force: bool = False) -> dict[str, Any]:
+    """Run (or load cached) Checkpoint 6 LEACE & orthogonalisation Hydra-repair audit."""
+    root = Path(root)
+    out_pq = root / "notebooks/results/nb12/step6_necessity.parquet"
+    out_summary = root / "notebooks/results/nb12/step6_summary.json"
+    if out_pq.exists() and out_summary.exists() and not force:
+        return json.loads(out_summary.read_text(encoding="utf-8"))
+
+    t0 = time.perf_counter()
+    step2 = json.loads((root / "notebooks/results/nb12/step2_summary.json").read_text("utf-8"))
+    l_star = int(step2["selected_layer"])
+
+    dial = load_dial2msa_pairs(root / "data/raw")
+    _smoke_ar, setting_ar, verdict_ar = split_pairs(dial, n_smoke=100, n_setting=200, seed=0)
+    verdict_80 = verdict_ar.iloc[:80].reset_index(drop=True)
+    d2m_masri_80 = verdict_80["masri"].tolist()
+    d2m_msa_80 = verdict_80["msa"].tolist()
+    d2m_masri_gen50 = [_split_half(t)[0] for t in d2m_masri_80[:50]]
+    d2m_masri_gen50_ids = [int(x) for x in verdict_80["id"].tolist()[:50]]
+
+    youm7 = sample_youm7_openings(root / "data/raw", n_per_side=50, seed=0)
+    y7_masri_50 = youm7["masri_openings"]
+    y7_masri_gen30 = y7_masri_50[:30]
+
+    own_all = json.loads(
+        (root / "eval/prompts/msa-masri-pairs-v1.json").read_text(encoding="utf-8")
+    )["pairs"]
+    own_sel = [p for p in own_all if p["id"] in OWN_SAMPLE_IDS]
+    own_masri_p = [clean(p["masri"]) for p in own_sel]
+
+    ar_wiki = _load_ar_wiki_snippets(root / "data/raw/nb12/ar_wiki.json", n=100)[:25]
+    en_df = load_en_register_pairs(root / "data/raw/nb12/en_register.json", n=300, seed=0)
+    en_wiki = en_df["wiki"].tolist()[:25]
+    words12 = list(dict.fromkeys([w for msa, masri, _, _ in TEST_PAIRS_12 for w in (msa, masri)]))
+
+    params_cache = root / "data/raw/nb12/step6_leace_params.pt"
+    if device == "cuda":
+        check_memory(min_ram_gb=20.0, min_gpu_gb=16.0)
+
+    model, tokenizer = load_gemma(*GEMMA3, device=device, gpu_cap_gb=16.0)
+    kl_ref: dict[str, Any] | None = None
+    gens_by_regime: dict[str, dict[str, list[str]]] = {}
+    micro_records: list[dict[str, Any]] = []
+    max_res_cov = 0.0
+    try:
+        backbone, _, _ = text_backbone(model)
+        n_layers = len(backbone.layers)  # type: ignore[arg-type]
+
+        if params_cache.exists() and not force:
+            leace_raw = torch.load(params_cache, map_location="cpu", weights_only=True)
+            params: dict[int, dict[str, torch.Tensor]] = {int(k): v for k, v in leace_raw.items()}
+        else:
+            params = collect_all_layer_leace_params(
+                model,
+                tokenizer,
+                setting_ar["masri"].tolist(),
+                setting_ar["msa"].tolist(),
+                ridge_frac=0.05,
+                device=device,
+            )
+            params_cache.parent.mkdir(parents=True, exist_ok=True)
+            tmp_pt = params_cache.with_suffix(".pt.tmp")
+            torch.save({str(k): v for k, v in params.items()}, tmp_pt)
+            tmp_pt.replace(params_cache)
+        max_res_cov = max(float(v["residual_cov_linf"].item()) for v in params.values())
+
+        kl_ref = _prepare_neutral_kl_ref(model, tokenizer, ar_wiki, en_wiki, device=device)
+
+        def _make_ops(kind: str, layer_indices: list[int]) -> dict[int, dict[str, Any]]:
+            if kind == "leace":
+                return {
+                    l_i: {
+                        "kind": "leace",
+                        "a": params[l_i]["a"],
+                        "c": params[l_i]["c"],
+                        "mu": params[l_i]["mu"],
+                    }
+                    for l_i in layer_indices
+                }
+            return {l_i: {"kind": "ortho", "v_hat": params[l_i]["v_hat"]} for l_i in layer_indices}
+
+        regimes: list[tuple[str, str, str, list[int]]] = [
+            ("unsteered", "none", "none", []),
+            ("leace_single", "leace", "single", [l_star]),
+            ("leace_window", "leace", "window", list(range(l_star - 2, l_star + 3))),
+            ("leace_multi", "leace", "multi", list(range(4, n_layers - 1))),
+            ("ortho_single", "ortho", "single", [l_star]),
+            ("ortho_window", "ortho", "window", list(range(l_star - 2, l_star + 3))),
+            ("ortho_multi", "ortho", "multi", list(range(4, n_layers - 1))),
+        ]
+
+        base_d2m_masri = _word_bank_pair_diffs(
+            score_word_bank(model, tokenizer, d2m_masri_80, words12, device, 64), words12
+        )
+        base_d2m_msa = _word_bank_pair_diffs(
+            score_word_bank(model, tokenizer, d2m_msa_80, words12, device, 64), words12
+        )
+        base_y7_masri = _word_bank_pair_diffs(
+            score_word_bank(model, tokenizer, y7_masri_50, words12, device, 64), words12
+        )
+        base_gap_d2m = float(base_d2m_masri.mean() - base_d2m_msa.mean())
+
+        for name, method, scope, l_list in regimes:
+            ops = {} if not l_list else _make_ops(method, l_list)
+            kl = (
+                {"kl_ar": 0.0, "kl_en": 0.0, "kl_mean": 0.0}
+                if not ops
+                else eval_neutral_kl(model, kl_ref, device=device, erasure_ops=ops)
+            )
+            if not ops:
+                er_masri, er_msa, er_y7 = base_d2m_masri, base_d2m_msa, base_y7_masri
+            else:
+                with erasure_context(model, ops):
+                    er_masri = _word_bank_pair_diffs(
+                        score_word_bank(model, tokenizer, d2m_masri_80, words12, device, 64),
+                        words12,
+                    )
+                    er_msa = _word_bank_pair_diffs(
+                        score_word_bank(model, tokenizer, d2m_msa_80, words12, device, 64), words12
+                    )
+                    er_y7 = _word_bank_pair_diffs(
+                        score_word_bank(model, tokenizer, y7_masri_50, words12, device, 64), words12
+                    )
+
+            d2m_drop_vec = (base_d2m_masri - er_masri).mean(axis=1)
+            y7_drop_vec = (base_y7_masri - er_y7).mean(axis=1)
+            msa_drift_vec = (er_msa - base_d2m_msa).mean(axis=1)
+            dm, dlo, dhi = _bootstrap_mean_ci(d2m_drop_vec)
+            ym, ylo, yhi = _bootstrap_mean_ci(y7_drop_vec)
+            mm, mlo, mhi = _bootstrap_mean_ci(msa_drift_vec)
+
+            micro_records.append(
+                {
+                    "regime": name,
+                    "method": method,
+                    "scope": scope,
+                    "n_layers_erased": len(l_list),
+                    "kl_ar": kl["kl_ar"],
+                    "kl_en": kl["kl_en"],
+                    "kl_mean": kl["kl_mean"],
+                    "clears_kl015": bool(kl["kl_mean"] <= 0.15),
+                    "d2m_masri_drop": round(dm, 4),
+                    "d2m_drop_ci95_low": round(dlo, 4),
+                    "d2m_drop_ci95_high": round(dhi, 4),
+                    "d2m_gap_erased_pct": round(100.0 * dm / max(1e-8, base_gap_d2m), 2),
+                    "y7_masri_drop": round(ym, 4),
+                    "y7_drop_ci95_low": round(ylo, 4),
+                    "y7_drop_ci95_high": round(yhi, 4),
+                    "d2m_msa_drift": round(mm, 4),
+                    "d2m_msa_drift_ci95_low": round(mlo, 4),
+                    "d2m_msa_drift_ci95_high": round(mhi, 4),
+                    "base_gap_d2m": round(base_gap_d2m, 4),
+                }
+            )
+
+            er_arg = ops if ops else None
+            gens_by_regime[name] = {
+                "dial2msa": generate_continuations(
+                    model,
+                    tokenizer,
+                    d2m_masri_gen50,
+                    max_new_tokens=36,
+                    do_sample=True,
+                    temperature=0.7,
+                    seed=0,
+                    device=device,
+                    batch_size=32,
+                    erasure_ops=er_arg,
+                ),
+                "youm7": generate_continuations(
+                    model,
+                    tokenizer,
+                    y7_masri_gen30,
+                    max_new_tokens=36,
+                    do_sample=True,
+                    temperature=0.7,
+                    seed=1,
+                    device=device,
+                    batch_size=32,
+                    erasure_ops=er_arg,
+                ),
+                "own": generate_continuations(
+                    model,
+                    tokenizer,
+                    own_masri_p,
+                    max_new_tokens=36,
+                    do_sample=True,
+                    temperature=0.7,
+                    seed=2,
+                    device=device,
+                    batch_size=16,
+                    erasure_ops=er_arg,
+                ),
+            }
+    finally:
+        del model, kl_ref
+        unload_model()
+
+    # Score all generated continuations with Sentence-ALDi after unloading Gemma 3.
+    flat_texts: list[str] = []
+    spans: dict[tuple[str, str], tuple[int, int]] = {}
+    for rec in micro_records:
+        r_name = str(rec["regime"])
+        for ds_name in ("dial2msa", "youm7", "own"):
+            s0 = len(flat_texts)
+            flat_texts.extend(gens_by_regime[r_name][ds_name])
+            spans[(r_name, ds_name)] = (s0, len(flat_texts))
+    aldi_all = score_sentence_aldi(flat_texts, device=device, batch_size=32)
+
+    u_d2m_s0, u_d2m_s1 = spans[("unsteered", "dial2msa")]
+    u_y7_s0, u_y7_s1 = spans[("unsteered", "youm7")]
+    base_d2m_aldi = aldi_all[u_d2m_s0:u_d2m_s1].astype(np.float64)
+    base_y7_aldi = aldi_all[u_y7_s0:u_y7_s1].astype(np.float64)
+
+    for rec in micro_records:
+        r_name = str(rec["regime"])
+        d0, d1 = spans[(r_name, "dial2msa")]
+        y0, y1 = spans[(r_name, "youm7")]
+        d_sc = aldi_all[d0:d1].astype(np.float64)
+        y_sc = aldi_all[y0:y1].astype(np.float64)
+        d_drop_m, d_drop_lo, d_drop_hi = _bootstrap_mean_ci(base_d2m_aldi - d_sc)
+        y_drop_m, y_drop_lo, y_drop_hi = _bootstrap_mean_ci(base_y7_aldi - y_sc)
+        d_empty = float(np.mean([len(t.strip()) == 0 for t in gens_by_regime[r_name]["dial2msa"]]))
+        y_empty = float(np.mean([len(t.strip()) == 0 for t in gens_by_regime[r_name]["youm7"]]))
+        rec["d2m_aldi_mean"] = round(float(d_sc.mean()), 4)
+        rec["d2m_aldi_drop"] = round(d_drop_m, 4)
+        rec["d2m_aldi_drop_ci95_low"] = round(d_drop_lo, 4)
+        rec["d2m_aldi_drop_ci95_high"] = round(d_drop_hi, 4)
+        rec["d2m_empty_rate"] = round(d_empty, 4)
+        rec["y7_aldi_mean"] = round(float(y_sc.mean()), 4)
+        rec["y7_aldi_drop"] = round(y_drop_m, 4)
+        rec["y7_aldi_drop_ci95_low"] = round(y_drop_lo, 4)
+        rec["y7_aldi_drop_ci95_high"] = round(y_drop_hi, 4)
+        rec["y7_empty_rate"] = round(y_empty, 4)
+
+    own_erased_samples: list[dict[str, Any]] = []
+    for k, p in enumerate(own_sel):
+        entry: dict[str, Any] = {
+            "id": p["id"],
+            "english": p["english"],
+            "prompt": own_masri_p[k],
+            "prompt_bw": buckwalter(own_masri_p[k]),
+            "regimes": {},
+        }
+        for rec in micro_records:
+            r_name = str(rec["regime"])
+            o0, _ = spans[(r_name, "own")]
+            cont = gens_by_regime[r_name]["own"][k]
+            entry["regimes"][r_name] = {
+                "continuation": cont,
+                "continuation_bw": buckwalter(cont),
+                "aldi_score": round(float(aldi_all[o0 + k]), 4),
+            }
+        own_erased_samples.append(entry)
+
+    df = pd.DataFrame(micro_records)
+    out_pq.parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(out_pq, index=False)
+
+    summary: dict[str, Any] = {
+        "model": GEMMA3[0],
+        "revision": GEMMA3[1],
+        "seed": 0,
+        "elapsed_sec": round(time.perf_counter() - t0, 1),
+        "selected_layer": l_star,
+        "ridge_frac": 0.05,
+        "max_leace_residual_cov_linf": max_res_cov,
+        "n_d2m_micro": len(d2m_masri_80),
+        "n_d2m_gen": len(d2m_masri_gen50_ids),
+        "n_youm7_micro": len(y7_masri_50),
+        "n_youm7_gen": len(y7_masri_gen30),
+        "regimes": micro_records,
+        "own_erased_samples": own_erased_samples,
+    }
+    _save_atomic_json(out_summary, summary)
+    return summary
+
+
+def write_nb12_run_info(root: Path) -> dict[str, Any]:
+    """Assemble notebooks/results/nb12/run_info.json from completed Step 0–6 caches."""
+    import subprocess
+
+    root = Path(root)
+    res_dir = root / "notebooks/results/nb12"
+    s0 = json.loads((res_dir / "step0_smoke.json").read_text("utf-8"))
+    s1 = json.loads((res_dir / "step1_baseline.json").read_text("utf-8"))
+    s2 = json.loads((res_dir / "step2_summary.json").read_text("utf-8"))
+    s3 = json.loads((res_dir / "step3_summary.json").read_text("utf-8"))
+    s4 = json.loads((res_dir / "step4_summary.json").read_text("utf-8"))
+    s5 = json.loads((res_dir / "step5_summary.json").read_text("utf-8"))
+    s6 = json.loads((res_dir / "step6_summary.json").read_text("utf-8"))
+
+    try:
+        commit = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=root, text=True
+        ).strip()
+    except (OSError, subprocess.SubprocessError):
+        commit = "unknown"
+
+    l_star = int(s2["selected_layer"])
+    lstar_m = s4["gemma3_layers"][str(l_star)]["methods"]
+    by_reg = {r["regime"]: r for r in s6["regimes"]}
+    q1_all_yes = all(bool(v["clears_msa_split_p95"]) for v in s2["verdict_q1"].values())
+    q2_d2m = s3["verdict_q2_at_kl015"]["dial2msa_bidirectional"]
+    q2_y7 = s3["verdict_q2_at_kl015"]["youm7_bidirectional"]
+
+    run_info: dict[str, Any] = {
+        "notebook": "notebooks/12-dialect-causal.ipynb",
+        "commit": commit,
+        "seed": 0,
+        "torch": torch.__version__,
+        "transformers": __import__("transformers").__version__,
+        "models": {
+            "primary": {"repo": GEMMA3[0], "revision": GEMMA3[1], "sae_repo": SCOPE2_REPO},
+            "contrast": {"repo": GEMMA2[0], "revision": GEMMA2[1], "sae_repo": SCOPE1_REPO},
+            "evaluator": {"repo": SENTENCE_ALDI_REPO, "revision": SENTENCE_ALDI_REVISION},
+        },
+        "selected_layer": l_star,
+        "alpha_targets_v": s2["alpha_targets"],
+        "step0_delta_full": {k: v["delta_full_mean"] for k, v in s0["models"].items()},
+        "step1_baseline": {
+            "micro_12_pairs": s1["micro_12_pairs"]["mean"],
+            "egy_minus_leb_7": s1["micro_7_egy_vs_leb"]["diff_egy_minus_leb"]["mean"],
+            "macro_aldi_diff_t07": s1["macro_sentence_aldi"]["sample_t0.7"]["diff_mean"],
+        },
+        "verdicts": {
+            "Q1_caa_sufficiency": {
+                "verdict": "yes" if q1_all_yes else "no",
+                "d2m_m2e_kl015": s2["verdict_q1"]["dial2msa_msa_to_masri"]["caa_mean"],
+                "d2m_e2m_kl015": s2["verdict_q1"]["dial2msa_masri_to_msa"]["caa_mean"],
+                "y7_m2e_kl015": s2["verdict_q1"]["youm7_msa_to_masri"]["caa_mean"],
+                "y7_e2m_kl015": s2["verdict_q1"]["youm7_masri_to_msa"]["caa_mean"],
+                "d2m_msa_split_p95": s2["verdict_q1"]["dial2msa_msa_to_masri"]["msa_split_p95"],
+            },
+            "Q2_downstream_circuit_dla": {
+                "verdict": "yes" if (q2_d2m["clears_025"] and q2_y7["clears_025"]) else "no",
+                "d2m_indirect_frac": q2_d2m["indirect_frac"],
+                "y7_indirect_frac": q2_y7["indirect_frac"],
+                "l33_indirect_frac": s3["l_last_sanity"]["indirect_frac"],
+            },
+            "Q3_sae_dark_matter_and_register": {
+                "verdict": "dark_matter_purest_egyptian",
+                "l19_caa_kl015": lstar_m["caa"]["bidirectional"]["kl_0.15"],
+                "l19_sae_all_kl015": lstar_m["sae_all"]["bidirectional"]["kl_0.15"],
+                "l19_sae_err_kl015": lstar_m["sae_err"]["bidirectional"]["kl_0.15"],
+                "l17_sae_all_kl015": s4["gemma3_layers"]["17"]["methods"]["sae_all"][
+                    "bidirectional"
+                ]["kl_0.15"],
+                "l17_sae_err_kl015": s4["gemma3_layers"]["17"]["methods"]["sae_err"][
+                    "bidirectional"
+                ]["kl_0.15"],
+                "l19_err_eg_minus_lb": s5["lstar_regional_egy_vs_leb"]["sae_err"][
+                    "diff_egy_minus_leb"
+                ],
+                "l19_sae_all_en_leak": s5["en_micro_leakage"][str(l_star)]["sae_all"][
+                    "delta_en_informal"
+                ],
+                "l19_sae_err_en_leak": s5["en_micro_leakage"][str(l_star)]["sae_err"][
+                    "delta_en_informal"
+                ],
+            },
+            "Q4_causal_necessity_hydra": {
+                "leace_single_drop": by_reg["leace_single"]["d2m_masri_drop"],
+                "leace_single_kl": by_reg["leace_single"]["kl_mean"],
+                "leace_window_drop": by_reg["leace_window"]["d2m_masri_drop"],
+                "leace_window_kl": by_reg["leace_window"]["kl_mean"],
+                "leace_multi_drop": by_reg["leace_multi"]["d2m_masri_drop"],
+                "leace_multi_kl": by_reg["leace_multi"]["kl_mean"],
+                "ortho_single_drop": by_reg["ortho_single"]["d2m_masri_drop"],
+                "ortho_window_drop": by_reg["ortho_window"]["d2m_masri_drop"],
+                "ortho_multi_drop": by_reg["ortho_multi"]["d2m_masri_drop"],
+                "ortho_multi_kl": by_reg["ortho_multi"]["kl_mean"],
+                "leace_multi_aldi_drop_d2m": by_reg["leace_multi"]["d2m_aldi_drop"],
+                "ortho_multi_aldi_drop_d2m": by_reg["ortho_multi"]["d2m_aldi_drop"],
+            },
+        },
+    }
+    _save_atomic_json(res_dir / "run_info.json", run_info)
+    return run_info

@@ -546,3 +546,110 @@ def test_partition_sae_three_way_disjoint_and_exhaustive() -> None:
     torch.testing.assert_close(v_sum, part["v_sae_all"], atol=1e-5, rtol=1e-5)
     proj_sum = sum(part["stats"][b]["proj_on_sae_all"] for b in dc.REGISTER_BUCKETS)
     assert proj_sum == pytest.approx(1.0, abs=1e-5)
+
+
+def test_leace_closed_form_zeroes_linear_probe_correlation() -> None:
+    torch.manual_seed(123)
+    n_pos, n_neg, d = 100, 100, 12
+    x_pos = torch.randn(n_pos, d) + 0.9
+    x_neg = torch.randn(n_neg, d) - 0.6
+    x = torch.cat([x_pos, x_neg], dim=0).double()
+    z = torch.cat([torch.ones(n_pos), torch.zeros(n_neg)], dim=0).double()
+
+    for ridge in (0.0, 0.05):
+        params = dc.fit_leace_binary(x, z, ridge_frac=ridge)
+        a = params["a"].double()
+        c = params["c"].double()
+        mu = params["mu"].double()
+        assert float((c @ a).item()) == pytest.approx(1.0, abs=1e-6)
+
+        x_er = x - ((x - mu) @ c).unsqueeze(-1) * a
+        # Mean preserved and cross-covariance zeroed identically for both ridge values.
+        torch.testing.assert_close(x_er.mean(dim=0), x.mean(dim=0), atol=1e-5, rtol=1e-5)
+        xc_er = x_er - x_er.mean(dim=0)
+        zc = z - z.mean()
+        cov_after = (xc_er.T @ zc) / len(x)
+        assert float(cov_after.abs().max().item()) < 1e-5
+
+        # Check both original OLS probe covariance and rank-aware post-erasure OLS probe norm.
+        xc_orig = x - x.mean(dim=0)
+        beta_orig = torch.linalg.pinv(xc_orig) @ zc
+        pred_orig_er = xc_er @ beta_orig
+        assert abs(float((pred_orig_er @ zc).item()) / len(x)) < 1e-6
+        if ridge == 0.0:
+            assert float(pred_orig_er.norm().item()) < 1e-5
+
+        beta_after = torch.linalg.pinv(xc_er, rcond=1e-5) @ zc
+        pred_after = xc_er @ beta_after
+        assert float(pred_after.norm().item()) < 1e-5
+
+    # Sufficient-statistics path matches direct fit identically.
+    p_direct = dc.fit_leace_binary(x, z, ridge_frac=0.05)
+    p_stats = dc.fit_leace_from_stats(
+        x_pos.double().sum(0),
+        x_neg.double().sum(0),
+        x.T @ x,
+        n_pos,
+        n_neg,
+        ridge_frac=0.05,
+    )
+    for key in ("a", "c", "mu", "v_hat"):
+        torch.testing.assert_close(p_stats[key], p_direct[key], atol=1e-6, rtol=1e-6)
+
+
+def test_erasure_context_multi_layer_skips_bos_and_modifies_tokens(tiny_gemma2: Any) -> None:
+    torch.manual_seed(0)
+    v_hat = F.normalize(torch.randn(16), dim=0)
+    a = torch.randn(16)
+    c = a / (a @ a)
+    mu = torch.randn(16) * 0.2
+    ops: dict[int, dict[str, Any]] = {
+        0: {"kind": "ortho", "v_hat": v_hat},
+        1: {"kind": "leace", "a": a, "c": c, "mu": mu},
+    }
+    ids = torch.tensor([[1, 5, 6, 7], [0, 1, 8, 9]], dtype=torch.long)
+    prefill_mask = (ids != 0) & (ids != 1)
+
+    ref_l0: dict[str, torch.Tensor] = {}
+    er_l0: dict[str, torch.Tensor] = {}
+
+    def grab_ref(_m: Any, _inp: Any, out: Any) -> None:
+        ref_l0["h"] = (out[0] if isinstance(out, tuple) else out).detach().clone()
+
+    def grab_er(_m: Any, _inp: Any, out: Any) -> None:
+        er_l0["h"] = (out[0] if isinstance(out, tuple) else out).detach().clone()
+
+    with torch.no_grad():
+        h_ref = tiny_gemma2.model(input_ids=ids, use_cache=False).last_hidden_state
+        hr = tiny_gemma2.model.layers[0].register_forward_hook(grab_ref)
+        tiny_gemma2.model(input_ids=ids, use_cache=False)
+        hr.remove()
+
+        with dc.erasure_context(tiny_gemma2, ops, prefill_mask=prefill_mask):
+            he = tiny_gemma2.model.layers[0].register_forward_hook(grab_er)
+            try:
+                h_er = tiny_gemma2.model(input_ids=ids, use_cache=False).last_hidden_state
+            finally:
+                he.remove()
+
+    assert not torch.allclose(h_er, h_ref)
+    torch.testing.assert_close(er_l0["h"][0, 0], ref_l0["h"][0, 0])
+    torch.testing.assert_close(er_l0["h"][1, :2], ref_l0["h"][1, :2])
+    # Projection onto v_hat at active tokens of layer 0 is zeroed out.
+    proj_after = er_l0["h"][0, 1:] @ v_hat
+    assert float(proj_after.abs().max().item()) < 1e-5
+
+    # KV-cache decode step (seq_len == 1) erases the lone generated token.
+    one_tok = torch.tensor([[7]], dtype=torch.long)
+    dec_er: dict[str, torch.Tensor] = {}
+
+    def grab_dec(_m: Any, _inp: Any, out: Any) -> None:
+        dec_er["h"] = (out[0] if isinstance(out, tuple) else out).detach().clone()
+
+    with torch.no_grad(), dc.erasure_context(tiny_gemma2, ops, prefill_mask=prefill_mask):
+        hd = tiny_gemma2.model.layers[0].register_forward_hook(grab_dec)
+        try:
+            tiny_gemma2.model(input_ids=one_tok, use_cache=False)
+        finally:
+            hd.remove()
+    assert float((dec_er["h"] @ v_hat).abs().max().item()) < 1e-5

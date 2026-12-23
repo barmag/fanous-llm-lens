@@ -1,0 +1,79 @@
+{
+  "notebook": "notebooks/12-dialect-causal.ipynb",
+  "commit": "b7fadc1",
+  "seed": 0,
+  "torch": "2.5.1+rocm6.2",
+  "transformers": "4.57.6",
+  "models": {
+    "primary": {
+      "repo": "google/gemma-3-4b-pt",
+      "revision": "cc012e0a6d0787b4adcc0fa2c4da74402494554d",
+      "sae_repo": "google/gemma-scope-2-4b-pt"
+    },
+    "contrast": {
+      "repo": "google/gemma-2-2b",
+      "revision": "c5ebcd40d208330abc697524c919956e692655cf",
+      "sae_repo": "google/gemma-scope-2b-pt-res"
+    },
+    "evaluator": {
+      "repo": "AMR-KELEG/Sentence-ALDi",
+      "revision": "1e39bddfada8f7c091da088cef9b15f2c750ba55"
+    }
+  },
+  "selected_layer": 19,
+  "alpha_targets_v": {
+    "0.05": 0.92506,
+    "0.15": 1.42133,
+    "0.30": 1.99666
+  },
+  "step0_delta_full": {
+    "gemma-2-2b": 3.7525,
+    "gemma-3-4b-pt": 6.0637
+  },
+  "step1_baseline": {
+    "micro_12_pairs": 6.0384,
+    "egy_minus_leb_7": 2.5674,
+    "macro_aldi_diff_t07": 0.4188
+  },
+  "verdicts": {
+    "Q1_caa_sufficiency": {
+      "verdict": "yes",
+      "d2m_m2e_kl015": 6.5321,
+      "d2m_e2m_kl015": 6.3868,
+      "y7_m2e_kl015": 5.2739,
+      "y7_e2m_kl015": 5.2023,
+      "d2m_msa_split_p95": 1.9486
+    },
+    "Q2_downstream_circuit_dla": {
+      "verdict": "yes",
+      "d2m_indirect_frac": 0.932963,
+      "y7_indirect_frac": 0.914372,
+      "l33_indirect_frac": 3.8e-05
+    },
+    "Q3_sae_dark_matter_and_register": {
+      "verdict": "dark_matter_purest_egyptian",
+      "l19_caa_kl015": 6.0896,
+      "l19_sae_all_kl015": 5.182,
+      "l19_sae_err_kl015": 4.7989,
+      "l17_sae_all_kl015": 4.8484,
+      "l17_sae_err_kl015": 5.818,
+      "l19_err_eg_minus_lb": 2.7622,
+      "l19_sae_all_en_leak": 2.338,
+      "l19_sae_err_en_leak": 0.4204
+    },
+    "Q4_causal_necessity_hydra": {
+      "leace_single_drop": 1.718,
+      "leace_single_kl": 0.009022,
+      "leace_window_drop": 1.8296,
+      "leace_window_kl": 0.020148,
+      "leace_multi_drop": 1.9561,
+      "leace_multi_kl": 0.060271,
+      "ortho_single_drop": -19.5005,
+      "ortho_window_drop": -29.5214,
+      "ortho_multi_drop": -15.3843,
+      "ortho_multi_kl": 37.617722,
+      "leace_multi_aldi_drop_d2m": 0.0774,
+      "ortho_multi_aldi_drop_d2m": 0.2927
+    }
+  }
+}
