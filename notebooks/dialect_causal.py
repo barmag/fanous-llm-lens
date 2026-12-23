@@ -2925,3 +2925,880 @@ def run_step3_dla(root: Path, device: str = "cuda", force: bool = False) -> dict
     }
     _save_atomic_json(out_summary, summary)
     return summary
+
+
+# --------------------------------------------------------------------------- #
+# 7. Checkpoint 4: SAE clamping vs. CAA, dark matter, and Scope 1 vs. Scope 2.
+# --------------------------------------------------------------------------- #
+SCOPE2_STEP4_SPECS: dict[int, str] = {
+    17: "resid_post/layer_17_width_16k_l0_medium/params.safetensors",
+    19: "resid_post_all/layer_19_width_16k_l0_big/params.safetensors",
+    22: "resid_post/layer_22_width_16k_l0_medium/params.safetensors",
+    29: "resid_post/layer_29_width_16k_l0_medium/params.safetensors",
+}
+SCOPE1_STEP4_SPECS: dict[int, str] = {
+    12: "layer_12/width_16k/average_l0_82/params.npz",
+    17: "layer_17/width_16k/average_l0_77/params.npz",
+}
+SAE_TOP_KS: tuple[int, ...] = (1, 4, 16, 64)
+SAE_ALPHA_GRID: tuple[float, ...] = (0.0, 0.5, 1.0, 1.5, 2.5, 4.0)
+
+
+@torch.no_grad()
+def collect_multi_layer_token_activations(
+    model: Any,
+    tokenizer: Any,
+    texts: list[str],
+    layers: tuple[int, ...],
+    device: str = "cuda",
+    batch_size: int = 16,
+    max_len: int = 128,
+) -> tuple[dict[int, torch.Tensor], list[int]]:
+    """Collect non-<bos>, non-padding per-token activations across multiple layers in one pass."""
+    backbone, _, _ = text_backbone(model)
+    pad_id = int(tokenizer.pad_token_id if tokenizer.pad_token_id is not None else 0)
+    encoded = [tokenizer.encode(t, add_special_tokens=True)[:max_len] for t in texts]
+    chunks: dict[int, list[torch.Tensor]] = {layer: [] for layer in layers}
+    counts: list[int] = []
+
+    caught: dict[int, torch.Tensor] = {}
+    handles = []
+    for layer in layers:
+
+        def _make_hook(idx: int) -> Any:
+            def _hook(_module: Any, _inputs: Any, output: Any) -> None:
+                caught[idx] = (output[0] if isinstance(output, tuple) else output).detach()
+
+            return _hook
+
+        handles.append(backbone.layers[layer].register_forward_hook(_make_hook(layer)))  # type: ignore[index]
+
+    try:
+        for start in range(0, len(encoded), batch_size):
+            batch_seqs = encoded[start : start + batch_size]
+            max_b = max(len(s) for s in batch_seqs)
+            input_ids = torch.full((len(batch_seqs), max_b), pad_id, dtype=torch.long)
+            attn = torch.zeros((len(batch_seqs), max_b), dtype=torch.long)
+            for row, s in enumerate(batch_seqs):
+                input_ids[row, : len(s)] = torch.tensor(s, dtype=torch.long)
+                attn[row, : len(s)] = 1
+            backbone(
+                input_ids=input_ids.to(device), attention_mask=attn.to(device), use_cache=False
+            )
+            for layer in layers:
+                h = caught[layer].float().cpu()
+                for row, s in enumerate(batch_seqs):
+                    chunks[layer].append(h[row, 1 : len(s)])
+            for s in batch_seqs:
+                counts.append(max(0, len(s) - 1))
+    finally:
+        for handle in handles:
+            handle.remove()
+
+    return {layer: torch.cat(chunks[layer], dim=0) for layer in layers}, counts
+
+
+@torch.no_grad()
+def decompose_caa_with_sae(
+    sae: JumpReLUSAE,
+    tok_masri: torch.Tensor,
+    cnt_masri: list[int],
+    tok_msa: torch.Tensor,
+    cnt_msa: list[int],
+    top_ks: tuple[int, ...] = SAE_TOP_KS,
+    batch_size: int = 512,
+) -> dict[str, Any]:
+    """Encode per-token states first, pool per sentence, and split v_CAA = v_SAE-all + v_SAE-err."""
+    n_lat = int(sae.b_enc.shape[0])
+
+    def _pass(toks: torch.Tensor, counts: list[int]) -> dict[str, Any]:
+        n_texts = len(counts)
+        sent_ids = torch.repeat_interleave(
+            torch.arange(n_texts, dtype=torch.long), torch.tensor(counts, dtype=torch.long)
+        )
+        d_model = int(toks.shape[1])
+        x_pool = torch.zeros((n_texts, d_model), dtype=torch.float32)
+        f_pool = torch.zeros((n_texts, n_lat), dtype=torch.float32)
+        x_mean = toks.mean(dim=0)
+        tot_var_sum = 0.0
+        mse_sum = 0.0
+        l0_sum = 0.0
+        for i in range(0, len(toks), batch_size):
+            xb = toks[i : i + batch_size]
+            acts = sae.encode(xb).float()
+            rec = sae.decode(acts).float().cpu()
+            l0_sum += float((acts > 0).sum().item())
+            mse_sum += float(((xb - rec) ** 2).sum().item())
+            tot_var_sum += float(((xb - x_mean) ** 2).sum().item())
+            x_pool.index_add_(0, sent_ids[i : i + batch_size], xb)
+            f_pool.index_add_(0, sent_ids[i : i + batch_size], acts.cpu())
+        denom = torch.tensor(counts, dtype=torch.float32).unsqueeze(1).clamp(min=1.0)
+        fvu = mse_sum / max(1e-12, tot_var_sum)
+        return {
+            "x_pool": x_pool / denom,
+            "f_pool": f_pool / denom,
+            "l0": l0_sum / max(1, len(toks)),
+            "fvu": fvu,
+            "r2": 1.0 - fvu,
+        }
+
+    pos = _pass(tok_masri, cnt_masri)
+    neg = _pass(tok_msa, cnt_msa)
+    v_caa = pos["x_pool"].mean(dim=0) - neg["x_pool"].mean(dim=0)
+    mu_pos = pos["f_pool"].mean(dim=0)
+    mu_neg = neg["f_pool"].mean(dim=0)
+    delta_f = mu_pos - mu_neg
+    w_dec_cpu = sae.w_dec.float().cpu()
+    v_sae_all = delta_f @ w_dec_cpu
+    v_sae_err = v_caa - v_sae_all
+
+    var_pos = pos["f_pool"].var(dim=0, correction=1)
+    var_neg = neg["f_pool"].var(dim=0, correction=1)
+    cohens_d = (mu_pos - mu_neg) / torch.sqrt(0.5 * (var_pos + var_neg) + 1e-8)
+    order = torch.argsort(cohens_d.abs(), descending=True)
+
+    top_k_vecs: dict[int, torch.Tensor] = {}
+    for k in top_ks:
+        kk = min(k, n_lat)
+        idx_k = order[:kk]
+        top_k_vecs[k] = (delta_f[idx_k].unsqueeze(1) * w_dec_cpu[idx_k]).sum(dim=0)
+
+    def _cos(a: torch.Tensor, b: torch.Tensor) -> float:
+        na, nb = float(a.norm().item()), float(b.norm().item())
+        if na < 1e-12 or nb < 1e-12:
+            return 0.0
+        return float((a @ b).item() / (na * nb))
+
+    v_sq = max(1e-12, float((v_caa @ v_caa).item()))
+    proj_all = float((v_sae_all @ v_caa).item() / v_sq)
+    proj_err = float((v_sae_err @ v_caa).item() / v_sq)
+    metrics = {
+        "v_norm": round(float(v_caa.norm().item()), 4),
+        "sae_all_norm": round(float(v_sae_all.norm().item()), 4),
+        "sae_err_norm": round(float(v_sae_err.norm().item()), 4),
+        "cos_all": round(_cos(v_sae_all, v_caa), 4),
+        "cos_err": round(_cos(v_sae_err, v_caa), 4),
+        "cos_all_err": round(_cos(v_sae_all, v_sae_err), 4),
+        "proj_all": round(proj_all, 6),
+        "proj_err": round(proj_err, 6),
+        "l0_msa": round(float(neg["l0"]), 2),
+        "l0_masri": round(float(pos["l0"]), 2),
+        "fvu_msa": round(float(neg["fvu"]), 6),
+        "fvu_masri": round(float(pos["fvu"]), 6),
+        "r2_msa": round(float(neg["r2"]), 6),
+        "r2_masri": round(float(pos["r2"]), 6),
+        "n_abs_d_gt_05": int((cohens_d.abs() > 0.5).sum().item()),
+        "n_pos_gt_05": int((cohens_d > 0.5).sum().item()),
+        "n_neg_gt_05": int((cohens_d < -0.5).sum().item()),
+    }
+    return {
+        "v_caa": v_caa,
+        "v_sae_all": v_sae_all,
+        "v_sae_err": v_sae_err,
+        "delta_f": delta_f,
+        "mu_masri": mu_pos,
+        "mu_msa": mu_neg,
+        "cohens_d": cohens_d,
+        "top_k_vecs": top_k_vecs,
+        "metrics": metrics,
+    }
+
+
+def _safe_bw(token_text: str) -> str:
+    has_ar = any("\u0600" <= ch <= "\u06ff" for ch in token_text)
+    return buckwalter(token_text.strip()) if has_ar else ""
+
+
+@torch.no_grad()
+def build_feature_cards(
+    model: Any,
+    tokenizer: Any,
+    sae: JumpReLUSAE,
+    layer: int,
+    decomp: dict[str, Any],
+    own_pairs: list[dict[str, Any]],
+    ar_wiki: list[str],
+    en_wiki: list[str],
+    device: str = "cuda",
+    n_pos: int = 8,
+    n_neg: int = 4,
+    max_len: int = 96,
+) -> list[dict[str, Any]]:
+    """Privacy-safe Feature Inspection Cards built strictly from own pairs and Wikipedia."""
+    cohens_d: torch.Tensor = decomp["cohens_d"]
+    delta_f: torch.Tensor = decomp["delta_f"]
+    mu_masri: torch.Tensor = decomp["mu_masri"]
+    mu_msa: torch.Tensor = decomp["mu_msa"]
+
+    pos_idx = torch.argsort(cohens_d, descending=True)[:n_pos].tolist()
+    neg_idx = torch.argsort(cohens_d, descending=False)[:n_neg].tolist()
+    sel_meta: list[tuple[int, str]] = [(int(i), "masri") for i in pos_idx] + [
+        (int(i), "msa") for i in neg_idx
+    ]
+    sel_idx = [i for i, _ in sel_meta]
+
+    # Collect per-token activations on own prompts + cached Wikipedia snippets only.
+    own_texts: list[str] = []
+    own_refs: list[tuple[str, str]] = []
+    for p in own_pairs:
+        for side in ("msa", "masri"):
+            own_texts.append(clean(p[side]))
+            own_refs.append((str(p["id"]), side))
+
+    all_texts = own_texts + ar_wiki + en_wiki
+    tok_map, _counts = collect_multi_layer_token_activations(
+        model, tokenizer, all_texts, (layer,), device=device, batch_size=16, max_len=max_len
+    )
+    tok_acts = tok_map[layer]
+
+    # Decode individual token strings aligned with non-<bos> activations.
+    tok_labels: list[tuple[str, str, str]] = []  # (source, ref, piece)
+    n_own = len(own_texts)
+    n_ar = len(ar_wiki)
+    for ti, txt in enumerate(all_texts):
+        ids = tokenizer.encode(txt, add_special_tokens=True)[:max_len][1:]
+        if ti < n_own:
+            pid, side = own_refs[ti]
+            src, ref = "own", f"{pid}:{side}"
+        elif ti < n_own + n_ar:
+            src, ref = "ar_wiki", f"ar_w{ti - n_own}"
+        else:
+            src, ref = "en_wiki", f"en_w{ti - n_own - n_ar}"
+        for tid in ids:
+            tok_labels.append((src, ref, tokenizer.decode([tid])))
+
+    # Encode selected latents across all privacy-safe tokens.
+    sel_acts_chunks: list[torch.Tensor] = []
+    for c0 in range(0, len(tok_acts), 512):
+        acts_b = sae.encode(tok_acts[c0 : c0 + 512]).float()
+        sel_acts_chunks.append(acts_b[:, sel_idx].cpu())
+    sel_acts = torch.cat(sel_acts_chunks, dim=0)
+
+    # Direct decoder-to-unembedding logit readout.
+    _, lm_head, softcap = text_backbone(model)
+    w_sel = sae.w_dec[sel_idx].to(device=device, dtype=next(lm_head.parameters()).dtype)
+    logits_sel = _apply_lm_head(w_sel, lm_head, softcap).cpu()
+
+    own_mask = [i for i, (src, _, _) in enumerate(tok_labels) if src == "own"]
+    ar_mask = [i for i, (src, _, _) in enumerate(tok_labels) if src == "ar_wiki"]
+    en_mask = [i for i, (src, _, _) in enumerate(tok_labels) if src == "en_wiki"]
+
+    def _top_toks(col: torch.Tensor, indices: list[int], limit: int) -> list[dict[str, Any]]:
+        if not indices:
+            return []
+        vals = col[indices]
+        k = min(limit, len(indices))
+        top_v, top_p = torch.topk(vals, k)
+        out: list[dict[str, Any]] = []
+        for v, p_i in zip(top_v.tolist(), top_p.tolist(), strict=True):
+            if v <= 0.0:
+                continue
+            _, ref, piece = tok_labels[indices[p_i]]
+            out.append({"ref": ref, "token": piece, "bw": _safe_bw(piece), "act": round(v, 2)})
+        return out
+
+    cards: list[dict[str, Any]] = []
+    for col_i, (lat_id, sign_lbl) in enumerate(sel_meta):
+        top_pro = torch.topk(logits_sel[col_i], 5).indices.tolist()
+        top_dem = torch.topk(logits_sel[col_i], 5, largest=False).indices.tolist()
+        promoted = [
+            {"token": tokenizer.decode([tid]), "bw": _safe_bw(tokenizer.decode([tid]))}
+            for tid in top_pro
+        ]
+        demoted = [
+            {"token": tokenizer.decode([tid]), "bw": _safe_bw(tokenizer.decode([tid]))}
+            for tid in top_dem
+        ]
+        cards.append(
+            {
+                "layer": int(layer),
+                "latent": int(lat_id),
+                "sign": sign_lbl,
+                "cohens_d": round(float(cohens_d[lat_id].item()), 4),
+                "delta_f": round(float(delta_f[lat_id].item()), 4),
+                "mean_masri": round(float(mu_masri[lat_id].item()), 4),
+                "mean_msa": round(float(mu_msa[lat_id].item()), 4),
+                "top_promoted": promoted,
+                "top_demoted": demoted,
+                "top_own_tokens": _top_toks(sel_acts[:, col_i], own_mask, 6),
+                "top_ar_wiki_tokens": _top_toks(sel_acts[:, col_i], ar_mask, 4),
+                "top_en_wiki_tokens": _top_toks(sel_acts[:, col_i], en_mask, 4),
+            }
+        )
+    return cards
+
+
+def _sweep_steering_vector_pareto(
+    model: Any,
+    tokenizer: Any,
+    layer: int,
+    vec: torch.Tensor,
+    v_caa_norm: float,
+    h_norm_l: float,
+    kl_ref: dict[str, Any],
+    d2m_msa: list[str],
+    d2m_masri: list[str],
+    base_msa: np.ndarray,
+    base_masri: np.ndarray,
+    words12: list[str],
+    meta_common: dict[str, Any],
+    device: str = "cuda",
+    batch_size: int = 64,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Sweep unit-normalized `vec` scaled as multiples of ||v_CAA||, plus natural 1.0 * vec."""
+    vec_norm = float(vec.norm().item())
+    if vec_norm < 1e-8 or v_caa_norm < 1e-8:
+        return [], {
+            "vec_norm": round(vec_norm, 4),
+            "alpha_v_caa": {f"{b:.2f}": 0.0 for b in KL_BUDGETS},
+            "bidirectional": {f"kl_{b:.2f}": 0.0 for b in KL_BUDGETS},
+            "msa_to_masri": {f"kl_{b:.2f}": 0.0 for b in KL_BUDGETS},
+            "masri_to_msa": {f"kl_{b:.2f}": 0.0 for b in KL_BUDGETS},
+            "natural_scale": {"kl_mean": 0.0, "bidirectional": 0.0},
+        }
+    u_hat = vec / vec_norm
+    rows: list[dict[str, Any]] = []
+    kl_by_a: dict[float, float] = {}
+    m2e_by_a: dict[float, float] = {}
+    e2m_by_a: dict[float, float] = {}
+
+    def _eval_one(alpha_caa: float, delta: torch.Tensor, rec_type: str) -> dict[str, Any]:
+        is_zero = float(delta.abs().max().item()) == 0.0
+        kl = (
+            {"kl_ar": 0.0, "kl_en": 0.0, "kl_mean": 0.0}
+            if is_zero
+            else eval_neutral_kl(model, kl_ref, layer=layer, delta=delta, device=device)
+        )
+        if is_zero:
+            st_m, st_e = base_msa, base_masri
+        else:
+            with steering_context(model, layer, delta):
+                st_m = _word_bank_pair_diffs(
+                    score_word_bank(model, tokenizer, d2m_msa, words12, device, batch_size), words12
+                )
+            with steering_context(model, layer, -delta):
+                st_e = _word_bank_pair_diffs(
+                    score_word_bank(model, tokenizer, d2m_masri, words12, device, batch_size),
+                    words12,
+                )
+        s_m = _summarize_steered_shift(st_m, base_msa, 1.0)
+        s_e = _summarize_steered_shift(st_e, base_masri, -1.0)
+        bi_vals = 0.5 * ((st_m - base_msa).mean(axis=1) - (st_e - base_masri).mean(axis=1))
+        bi_m, bi_lo, bi_hi = _bootstrap_mean_ci(bi_vals)
+        scale_actual = float(delta.norm().item())
+        row = {
+            **meta_common,
+            "layer": int(layer),
+            "record_type": rec_type,
+            "alpha_v_caa": round(float(alpha_caa), 5),
+            "alpha_h": round(scale_actual / max(1e-12, h_norm_l), 6),
+            "kl_ar": kl["kl_ar"],
+            "kl_en": kl["kl_en"],
+            "kl_mean": kl["kl_mean"],
+            "shift_msa_to_masri": s_m["mean"],
+            "shift_masri_to_msa": s_e["mean"],
+            "shift_bidir": round(bi_m, 4),
+            "bidir_ci95_low": round(bi_lo, 4),
+            "bidir_ci95_high": round(bi_hi, 4),
+        }
+        rows.append(row)
+        return row
+
+    for a in SAE_ALPHA_GRID:
+        r = _eval_one(a, u_hat * (a * v_caa_norm), "pareto_sweep")
+        kl_by_a[a] = r["kl_mean"]
+        m2e_by_a[a] = r["shift_msa_to_masri"]
+        e2m_by_a[a] = r["shift_masri_to_msa"]
+
+    # Adaptive guards so KL=0.05 and KL=0.30 are cleanly bracketed.
+    if kl_by_a.get(0.5, 0.0) > 0.05:
+        for extra_lo in (0.2, 0.08):
+            r = _eval_one(extra_lo, u_hat * (extra_lo * v_caa_norm), "pareto_sweep")
+            kl_by_a[extra_lo] = r["kl_mean"]
+            m2e_by_a[extra_lo] = r["shift_msa_to_masri"]
+            e2m_by_a[extra_lo] = r["shift_masri_to_msa"]
+            if r["kl_mean"] <= 0.05:
+                break
+    if max(kl_by_a.values()) < 0.30:
+        for extra_hi in (6.0, 10.0):
+            r = _eval_one(extra_hi, u_hat * (extra_hi * v_caa_norm), "pareto_sweep")
+            kl_by_a[extra_hi] = r["kl_mean"]
+            m2e_by_a[extra_hi] = r["shift_msa_to_masri"]
+            e2m_by_a[extra_hi] = r["shift_masri_to_msa"]
+            if r["kl_mean"] >= 0.30:
+                break
+
+    nat_r = _eval_one(vec_norm / v_caa_norm, vec, "natural_scale")
+
+    alphas_s = sorted(kl_by_a)
+    kls_s = [kl_by_a[a] for a in alphas_s]
+    m2e_s = [m2e_by_a[a] for a in alphas_s]
+    e2m_s = [e2m_by_a[a] for a in alphas_s]
+    bi_s = [0.5 * (m2e_by_a[a] + e2m_by_a[a]) for a in alphas_s]
+    return rows, {
+        "vec_norm": round(vec_norm, 4),
+        "alpha_v_caa": {
+            f"{b:.2f}": round(_interpolate_at_kl(kls_s, alphas_s, b), 5) for b in KL_BUDGETS
+        },
+        "bidirectional": {
+            f"kl_{b:.2f}": round(_interpolate_at_kl(kls_s, bi_s, b), 4) for b in KL_BUDGETS
+        },
+        "msa_to_masri": {
+            f"kl_{b:.2f}": round(_interpolate_at_kl(kls_s, m2e_s, b), 4) for b in KL_BUDGETS
+        },
+        "masri_to_msa": {
+            f"kl_{b:.2f}": round(_interpolate_at_kl(kls_s, e2m_s, b), 4) for b in KL_BUDGETS
+        },
+        "natural_scale": {
+            "alpha_v_caa": round(vec_norm / v_caa_norm, 5),
+            "kl_mean": nat_r["kl_mean"],
+            "bidirectional": nat_r["shift_bidir"],
+        },
+    }
+
+
+def _eval_methods_for_model(
+    model_label: str,
+    model_spec: tuple[str, str],
+    n_layers_model: int,
+    sae_repo: str,
+    layer_specs: dict[int, str],
+    method_map: dict[int, tuple[str, ...]],
+    gpu_cap_gb: float,
+    setting_ar: pd.DataFrame,
+    d2m_msa_60: list[str],
+    d2m_masri_60: list[str],
+    y7_msa_50: list[str],
+    y7_masri_50: list[str],
+    ar_wiki: list[str],
+    en_wiki: list[str],
+    own_pairs: list[dict[str, Any]],
+    words12: list[str],
+    feature_card_layers: tuple[int, ...],
+    ood_layer: int | None,
+    decomp_save_path: Path | None,
+    progress: dict[str, Any],
+    progress_cache: Path,
+    device: str,
+) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
+    repo_id, revision = model_spec
+    layers_sorted = tuple(sorted(layer_specs))
+    if device == "cuda":
+        check_memory(min_ram_gb=20.0, min_gpu_gb=gpu_cap_gb)
+
+    model, tokenizer = load_gemma(repo_id, revision, device=device, gpu_cap_gb=gpu_cap_gb)
+    rows_out: list[dict[str, Any]] = []
+    geom_out: dict[str, Any] = {}
+    cards_out: dict[str, Any] = {}
+    saved_decomp: dict[int, dict[str, Any]] = {}
+    try:
+        tok_masri, cnt_masri = collect_multi_layer_token_activations(
+            model, tokenizer, setting_ar["masri"].tolist(), layers_sorted, device=device
+        )
+        tok_msa, cnt_msa = collect_multi_layer_token_activations(
+            model, tokenizer, setting_ar["msa"].tolist(), layers_sorted, device=device
+        )
+        # Mean token norm per layer from setting tokens (consistent with Step 2).
+        h_norms: dict[int, float] = {
+            layer: float(
+                0.5
+                * (
+                    tok_masri[layer].norm(dim=-1).mean().item()
+                    + tok_msa[layer].norm(dim=-1).mean().item()
+                )
+            )
+            for layer in layers_sorted
+        }
+
+        kl_ref = _prepare_neutral_kl_ref(
+            model, tokenizer, ar_wiki[:25], en_wiki[:25], device=device
+        )
+        d2m_msa_30, d2m_masri_30 = d2m_msa_60[:30], d2m_masri_60[:30]
+        base_d2m_msa_30 = _word_bank_pair_diffs(
+            score_word_bank(model, tokenizer, d2m_msa_30, words12, device, 64), words12
+        )
+        base_d2m_masri_30 = _word_bank_pair_diffs(
+            score_word_bank(model, tokenizer, d2m_masri_30, words12, device, 64), words12
+        )
+
+        # Decompose every layer sequentially (unloading each SAE after encoding).
+        decomps: dict[int, dict[str, Any]] = {}
+        for layer in layers_sorted:
+            sae_file = layer_specs[layer]
+            sae = load_jumprelu_sae(sae_repo, sae_file, device=device, dtype=torch.float32)
+            try:
+                dec = decompose_caa_with_sae(
+                    sae, tok_masri[layer], cnt_masri, tok_msa[layer], cnt_msa, top_ks=SAE_TOP_KS
+                )
+                decomps[layer] = dec
+                saved_decomp[layer] = {
+                    "sae_file": sae_file,
+                    "h_norm": h_norms[layer],
+                    "v_caa": dec["v_caa"],
+                    "v_sae_all": dec["v_sae_all"],
+                    "v_sae_err": dec["v_sae_err"],
+                    "delta_f": dec["delta_f"],
+                    "mu_masri": dec["mu_masri"],
+                    "mu_msa": dec["mu_msa"],
+                    "cohens_d": dec["cohens_d"],
+                    "metrics": dec["metrics"],
+                }
+                if layer in feature_card_layers:
+                    cards_out[str(layer)] = build_feature_cards(
+                        model,
+                        tokenizer,
+                        sae,
+                        layer,
+                        dec,
+                        own_pairs,
+                        ar_wiki[:40],
+                        en_wiki[:40],
+                        device=device,
+                    )
+            finally:
+                del sae
+                unload_model()
+
+        if decomp_save_path is not None:
+            decomp_save_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp_pt = decomp_save_path.with_suffix(".pt.tmp")
+            torch.save(
+                {
+                    "model": repo_id,
+                    "revision": revision,
+                    "sae_repo": sae_repo,
+                    "layers": {
+                        str(layer): {
+                            "v_caa": d["v_caa"],
+                            "v_sae_all": d["v_sae_all"],
+                            "v_sae_err": d["v_sae_err"],
+                            "delta_f": d["delta_f"],
+                            "mu_masri": d["mu_masri"],
+                            "mu_msa": d["mu_msa"],
+                            "cohens_d": d["cohens_d"],
+                            "h_norm": float(d["h_norm"]),
+                            "sae_file": str(d["sae_file"]),
+                        }
+                        for layer, d in saved_decomp.items()
+                    },
+                },
+                tmp_pt,
+            )
+            tmp_pt.replace(decomp_save_path)
+
+        # Pareto sweeps per layer, checkpointed into progress_cache.
+        p_key = f"{model_label}_layers"
+        p_layers: dict[str, Any] = progress.setdefault(p_key, {})
+        for layer in layers_sorted:
+            l_key = str(layer)
+            if l_key in p_layers:
+                rows_out.extend(p_layers[l_key]["rows"])
+                geom_out[l_key] = p_layers[l_key]["geom"]
+                continue
+
+            dec = decomps[layer]
+            v_caa_l = dec["v_caa"]
+            v_caa_norm = float(v_caa_l.norm().item())
+            vec_by_method: dict[str, torch.Tensor] = {
+                "caa": v_caa_l,
+                "sae_all": dec["v_sae_all"],
+                "sae_err": dec["v_sae_err"],
+                **{f"sae_top_{k}": dec["top_k_vecs"][k] for k in SAE_TOP_KS},
+            }
+            l_rows: list[dict[str, Any]] = []
+            method_summaries: dict[str, Any] = {}
+            for m_name in method_map[layer]:
+                meta_common = {
+                    "model": model_label,
+                    "sae_repo": sae_repo,
+                    "sae_file": layer_specs[layer],
+                    "depth_frac": round(layer / n_layers_model, 3),
+                    "method": m_name,
+                    "dataset": "dial2msa",
+                }
+                mr, ms = _sweep_steering_vector_pareto(
+                    model,
+                    tokenizer,
+                    layer,
+                    vec_by_method[m_name],
+                    v_caa_norm,
+                    h_norms[layer],
+                    kl_ref,
+                    d2m_msa_30,
+                    d2m_masri_30,
+                    base_d2m_msa_30,
+                    base_d2m_masri_30,
+                    words12,
+                    meta_common,
+                    device=device,
+                    batch_size=64,
+                )
+                l_rows.extend(mr)
+                method_summaries[m_name] = ms
+
+            geom_entry = {
+                "model": model_label,
+                "layer": int(layer),
+                "depth_frac": round(layer / n_layers_model, 3),
+                "sae_repo": sae_repo,
+                "sae_file": layer_specs[layer],
+                "h_norm": round(h_norms[layer], 2),
+                **dec["metrics"],
+                "methods": method_summaries,
+            }
+            p_layers[l_key] = {"rows": l_rows, "geom": geom_entry}
+            _save_atomic_json(progress_cache, progress)
+            rows_out.extend(l_rows)
+            geom_out[l_key] = geom_entry
+
+        # Exact KL≈0.15 OOD check at ood_layer (Dial2MSA n=60 + Youm7 n=50/side).
+        if ood_layer is not None:
+            ood_key = f"{model_label}_ood_l{ood_layer}"
+            if ood_key in progress:
+                rows_out.extend(progress[ood_key]["rows"])
+                geom_out["ood_lstar"] = progress[ood_key]["summary"]
+            else:
+                dec = decomps[ood_layer]
+                v_caa_norm = float(dec["v_caa"].norm().item())
+                base_d2m_msa_60 = _word_bank_pair_diffs(
+                    score_word_bank(model, tokenizer, d2m_msa_60, words12, device, 64), words12
+                )
+                base_d2m_masri_60 = _word_bank_pair_diffs(
+                    score_word_bank(model, tokenizer, d2m_masri_60, words12, device, 64), words12
+                )
+                base_y7_msa_50 = _word_bank_pair_diffs(
+                    score_word_bank(model, tokenizer, y7_msa_50, words12, device, 64), words12
+                )
+                base_y7_masri_50 = _word_bank_pair_diffs(
+                    score_word_bank(model, tokenizer, y7_masri_50, words12, device, 64), words12
+                )
+                vec_lookup = {
+                    "caa": dec["v_caa"],
+                    "sae_all": dec["v_sae_all"],
+                    "sae_err": dec["v_sae_err"],
+                    "sae_top_16": dec["top_k_vecs"][16],
+                }
+                ood_rows: list[dict[str, Any]] = []
+                ood_summary: dict[str, Any] = {}
+                for m_name in ("caa", "sae_all", "sae_err", "sae_top_16"):
+                    vec = vec_lookup[m_name]
+                    vn = float(vec.norm().item())
+                    a015 = float(geom_out[str(ood_layer)]["methods"][m_name]["alpha_v_caa"]["0.15"])
+                    delta = (vec / max(1e-12, vn)) * (a015 * v_caa_norm)
+                    kl = eval_neutral_kl(model, kl_ref, layer=ood_layer, delta=delta, device=device)
+                    ood_summary[m_name] = {"alpha_v_caa": a015, "kl_mean": kl["kl_mean"]}
+                    for ds_name, om, oe, bm, be, paired in (
+                        (
+                            "dial2msa",
+                            d2m_msa_60,
+                            d2m_masri_60,
+                            base_d2m_msa_60,
+                            base_d2m_masri_60,
+                            True,
+                        ),
+                        ("youm7", y7_msa_50, y7_masri_50, base_y7_msa_50, base_y7_masri_50, False),
+                    ):
+                        with steering_context(model, ood_layer, delta):
+                            st_m = _word_bank_pair_diffs(
+                                score_word_bank(model, tokenizer, om, words12, device, 64), words12
+                            )
+                        with steering_context(model, ood_layer, -delta):
+                            st_e = _word_bank_pair_diffs(
+                                score_word_bank(model, tokenizer, oe, words12, device, 64), words12
+                            )
+                        s_m = _summarize_steered_shift(st_m, bm, 1.0)
+                        s_e = _summarize_steered_shift(st_e, be, -1.0)
+                        m_vals = (st_m - bm).mean(axis=1)
+                        e_vals = -(st_e - be).mean(axis=1)
+                        bi_vals = (
+                            0.5 * (m_vals + e_vals)
+                            if paired and len(m_vals) == len(e_vals)
+                            else np.concatenate([m_vals, e_vals])
+                        )
+                        bi_m, bi_lo, bi_hi = _bootstrap_mean_ci(bi_vals)
+                        ood_rows.append(
+                            {
+                                "model": model_label,
+                                "sae_repo": sae_repo,
+                                "sae_file": layer_specs[ood_layer],
+                                "depth_frac": round(ood_layer / n_layers_model, 3),
+                                "method": m_name,
+                                "dataset": ds_name,
+                                "layer": int(ood_layer),
+                                "record_type": "ood_kl015",
+                                "alpha_v_caa": round(a015, 5),
+                                "alpha_h": round(
+                                    float(delta.norm().item()) / max(1e-12, h_norms[ood_layer]), 6
+                                ),
+                                "kl_ar": kl["kl_ar"],
+                                "kl_en": kl["kl_en"],
+                                "kl_mean": kl["kl_mean"],
+                                "shift_msa_to_masri": s_m["mean"],
+                                "shift_masri_to_msa": s_e["mean"],
+                                "shift_bidir": round(bi_m, 4),
+                                "bidir_ci95_low": round(bi_lo, 4),
+                                "bidir_ci95_high": round(bi_hi, 4),
+                            }
+                        )
+                        ood_summary[m_name][ds_name] = {
+                            "shift_bidir": round(bi_m, 4),
+                            "ci95": [round(bi_lo, 4), round(bi_hi, 4)],
+                            "msa_to_masri": s_m["mean"],
+                            "masri_to_msa": s_e["mean"],
+                        }
+                progress[ood_key] = {"rows": ood_rows, "summary": ood_summary}
+                _save_atomic_json(progress_cache, progress)
+                rows_out.extend(ood_rows)
+                geom_out["ood_lstar"] = ood_summary
+    finally:
+        del model
+        unload_model()
+    return rows_out, geom_out, cards_out
+
+
+def run_step4_sae(root: Path, device: str = "cuda", force: bool = False) -> dict[str, Any]:
+    """Run (or load cached) Checkpoint 4 SAE clamping, dark matter, and Scope 1 vs. 2 contrast."""
+    root = Path(root)
+    out_pq = root / "notebooks/results/nb12/step4_sae.parquet"
+    out_summary = root / "notebooks/results/nb12/step4_summary.json"
+    if out_pq.exists() and out_summary.exists() and not force:
+        return json.loads(out_summary.read_text(encoding="utf-8"))
+
+    t0 = time.perf_counter()
+    step2 = json.loads((root / "notebooks/results/nb12/step2_summary.json").read_text("utf-8"))
+    l_star = int(step2["selected_layer"])
+
+    dial = load_dial2msa_pairs(root / "data/raw")
+    _smoke_ar, setting_ar, verdict_ar = split_pairs(dial, n_smoke=100, n_setting=200, seed=0)
+    verdict_60 = verdict_ar.iloc[:60].reset_index(drop=True)
+    youm7 = sample_youm7_openings(root / "data/raw", n_per_side=80, seed=0)
+    ar_wiki = _load_ar_wiki_snippets(root / "data/raw/nb12/ar_wiki.json", n=100)
+    en_df = load_en_register_pairs(root / "data/raw/nb12/en_register.json", n=300, seed=0)
+    en_wiki = en_df["wiki"].tolist()
+    own_pairs = json.loads(
+        (root / "eval/prompts/msa-masri-pairs-v1.json").read_text(encoding="utf-8")
+    )["pairs"]
+    words12 = list(dict.fromkeys([w for msa, masri, _, _ in TEST_PAIRS_12 for w in (msa, masri)]))
+
+    progress_cache = root / "data/raw/nb12/step4_progress_cache.json"
+    progress: dict[str, Any] = (
+        json.loads(progress_cache.read_text(encoding="utf-8"))
+        if progress_cache.exists() and not force
+        else {}
+    )
+    decomp_save = root / "data/raw/nb12/step4_sae_decomp.pt"
+
+    # 4A. Primary Gemma 3 4B + Gemma Scope 2.
+    g3_methods: dict[int, tuple[str, ...]] = {
+        17: ("caa", "sae_all", "sae_err", "sae_top_16"),
+        19: ("caa", "sae_all", "sae_err", "sae_top_1", "sae_top_4", "sae_top_16", "sae_top_64"),
+        22: ("caa", "sae_all", "sae_err"),
+        29: ("caa", "sae_all", "sae_err"),
+    }
+    rows_g3, geom_g3, cards_g3 = _eval_methods_for_model(
+        model_label="gemma-3-4b-pt",
+        model_spec=GEMMA3,
+        n_layers_model=34,
+        sae_repo=SCOPE2_REPO,
+        layer_specs=SCOPE2_STEP4_SPECS,
+        method_map=g3_methods,
+        gpu_cap_gb=16.0,
+        setting_ar=setting_ar,
+        d2m_msa_60=verdict_60["msa"].tolist(),
+        d2m_masri_60=verdict_60["masri"].tolist(),
+        y7_msa_50=youm7["msa_openings"][:50],
+        y7_masri_50=youm7["masri_openings"][:50],
+        ar_wiki=ar_wiki,
+        en_wiki=en_wiki,
+        own_pairs=own_pairs,
+        words12=words12,
+        feature_card_layers=(17, 19),
+        ood_layer=l_star,
+        decomp_save_path=decomp_save,
+        progress=progress,
+        progress_cache=progress_cache,
+        device=device,
+    )
+
+    # 4B. Contrast Gemma 2 2B + Gemma Scope 1 (depth-matched 2-layer contrast).
+    g2_methods: dict[int, tuple[str, ...]] = {
+        12: ("caa", "sae_all", "sae_err"),
+        17: ("caa", "sae_all", "sae_err"),
+    }
+    rows_g2, geom_g2, _ = _eval_methods_for_model(
+        model_label="gemma-2-2b",
+        model_spec=GEMMA2,
+        n_layers_model=26,
+        sae_repo=SCOPE1_REPO,
+        layer_specs=SCOPE1_STEP4_SPECS,
+        method_map=g2_methods,
+        gpu_cap_gb=8.0,
+        setting_ar=setting_ar,
+        d2m_msa_60=verdict_60["msa"].tolist(),
+        d2m_masri_60=verdict_60["masri"].tolist(),
+        y7_msa_50=youm7["msa_openings"][:50],
+        y7_masri_50=youm7["masri_openings"][:50],
+        ar_wiki=ar_wiki,
+        en_wiki=en_wiki,
+        own_pairs=own_pairs,
+        words12=words12,
+        feature_card_layers=(),
+        ood_layer=None,
+        decomp_save_path=None,
+        progress=progress,
+        progress_cache=progress_cache,
+        device=device,
+    )
+
+    all_rows = rows_g3 + rows_g2
+    df = pd.DataFrame(all_rows)
+    out_pq.parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(out_pq, index=False)
+
+    def _contrast_row(geom: dict[str, Any], l_key: str) -> dict[str, Any]:
+        g = geom[l_key]
+        ms = g["methods"]
+        return {
+            "model": g["model"],
+            "sae_repo": g["sae_repo"],
+            "layer": g["layer"],
+            "depth_frac": g["depth_frac"],
+            "l0_msa": g["l0_msa"],
+            "l0_masri": g["l0_masri"],
+            "fvu_msa": g["fvu_msa"],
+            "fvu_masri": g["fvu_masri"],
+            "proj_all": g["proj_all"],
+            "proj_err": g["proj_err"],
+            "cos_all": g["cos_all"],
+            "cos_err": g["cos_err"],
+            "caa_kl015": ms["caa"]["bidirectional"]["kl_0.15"],
+            "sae_all_kl015": ms["sae_all"]["bidirectional"]["kl_0.15"],
+            "sae_err_kl015": ms["sae_err"]["bidirectional"]["kl_0.15"],
+            "sae_all_nat_shift": ms["sae_all"]["natural_scale"]["bidirectional"],
+            "sae_err_nat_shift": ms["sae_err"]["natural_scale"]["bidirectional"],
+        }
+
+    contrast_rows = [
+        _contrast_row(geom_g2, "12"),
+        _contrast_row(geom_g3, "17"),
+        _contrast_row(geom_g3, "19"),
+        _contrast_row(geom_g2, "17"),
+        _contrast_row(geom_g3, "22"),
+        _contrast_row(geom_g3, "29"),
+    ]
+
+    summary: dict[str, Any] = {
+        "seed": 0,
+        "elapsed_sec": round(time.perf_counter() - t0, 1),
+        "primary_model": GEMMA3[0],
+        "contrast_model": GEMMA2[0],
+        "selected_layer": l_star,
+        "gemma3_layers": {k: v for k, v in geom_g3.items() if k != "ood_lstar"},
+        "gemma3_ood_lstar": geom_g3.get("ood_lstar", {}),
+        "gemma2_layers": geom_g2,
+        "scope1_vs_scope2_contrast": contrast_rows,
+        "feature_cards": cards_g3,
+    }
+    _save_atomic_json(out_summary, summary)
+    progress_cache.unlink(missing_ok=True)
+    return summary

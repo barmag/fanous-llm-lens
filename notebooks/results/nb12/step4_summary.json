@@ -1,0 +1,4083 @@
+{
+  "seed": 0,
+  "elapsed_sec": 1101.7,
+  "primary_model": "google/gemma-3-4b-pt",
+  "contrast_model": "google/gemma-2-2b",
+  "selected_layer": 19,
+  "gemma3_layers": {
+    "17": {
+      "model": "gemma-3-4b-pt",
+      "layer": 17,
+      "depth_frac": 0.5,
+      "sae_repo": "google/gemma-scope-2-4b-pt",
+      "sae_file": "resid_post/layer_17_width_16k_l0_medium/params.safetensors",
+      "h_norm": 26978.11,
+      "v_norm": 803.205,
+      "sae_all_norm": 755.4901,
+      "sae_err_norm": 196.8592,
+      "cos_all": 0.9699,
+      "cos_err": 0.3577,
+      "cos_all_err": 0.1197,
+      "proj_all": 0.912324,
+      "proj_err": 0.087676,
+      "l0_msa": 63.03,
+      "l0_masri": 64.94,
+      "fvu_msa": 0.045673,
+      "fvu_masri": 0.048271,
+      "r2_msa": 0.954327,
+      "r2_masri": 0.951729,
+      "n_abs_d_gt_05": 50,
+      "n_pos_gt_05": 34,
+      "n_neg_gt_05": 16,
+      "methods": {
+        "caa": {
+          "vec_norm": 803.205,
+          "alpha_v_caa": {
+            "0.05": 1.05297,
+            "0.15": 1.61084,
+            "0.30": 2.40358
+          },
+          "bidirectional": {
+            "kl_0.05": 4.6336,
+            "kl_0.15": 6.3261,
+            "kl_0.30": 7.2612
+          },
+          "msa_to_masri": {
+            "kl_0.05": 4.9683,
+            "kl_0.15": 6.1741,
+            "kl_0.30": 6.7207
+          },
+          "masri_to_msa": {
+            "kl_0.05": 4.299,
+            "kl_0.15": 6.478,
+            "kl_0.30": 7.8017
+          },
+          "natural_scale": {
+            "alpha_v_caa": 1.0,
+            "kl_mean": 0.040636,
+            "bidirectional": 4.4486
+          }
+        },
+        "sae_all": {
+          "vec_norm": 755.4901,
+          "alpha_v_caa": {
+            "0.05": 1.32254,
+            "0.15": 2.01627,
+            "0.30": 2.86803
+          },
+          "bidirectional": {
+            "kl_0.05": 3.2873,
+            "kl_0.15": 4.8484,
+            "kl_0.30": 6.1024
+          },
+          "msa_to_masri": {
+            "kl_0.05": 3.5698,
+            "kl_0.15": 4.5989,
+            "kl_0.30": 5.3355
+          },
+          "masri_to_msa": {
+            "kl_0.05": 3.0048,
+            "kl_0.15": 5.0979,
+            "kl_0.30": 6.8692
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.94059,
+            "kl_mean": 0.020035,
+            "bidirectional": 2.2487
+          }
+        },
+        "sae_err": {
+          "vec_norm": 196.8592,
+          "alpha_v_caa": {
+            "0.05": 0.57326,
+            "0.15": 0.90522,
+            "0.30": 1.36047
+          },
+          "bidirectional": {
+            "kl_0.05": 4.4019,
+            "kl_0.15": 5.818,
+            "kl_0.30": 6.4267
+          },
+          "msa_to_masri": {
+            "kl_0.05": 4.6893,
+            "kl_0.15": 5.7417,
+            "kl_0.30": 5.9054
+          },
+          "masri_to_msa": {
+            "kl_0.05": 4.1144,
+            "kl_0.15": 5.8943,
+            "kl_0.30": 6.948
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.24509,
+            "kl_mean": 0.005748,
+            "bidirectional": 1.906
+          }
+        },
+        "sae_top_16": {
+          "vec_norm": 243.2372,
+          "alpha_v_caa": {
+            "0.05": 0.67026,
+            "0.15": 1.13209,
+            "0.30": 1.60519
+          },
+          "bidirectional": {
+            "kl_0.05": 2.7974,
+            "kl_0.15": 4.6973,
+            "kl_0.30": 5.868
+          },
+          "msa_to_masri": {
+            "kl_0.05": 3.0221,
+            "kl_0.15": 4.3055,
+            "kl_0.30": 4.8229
+          },
+          "masri_to_msa": {
+            "kl_0.05": 2.5727,
+            "kl_0.15": 5.089,
+            "kl_0.30": 6.9132
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.30283,
+            "kl_mean": 0.007112,
+            "bidirectional": 1.148
+          }
+        }
+      }
+    },
+    "19": {
+      "model": "gemma-3-4b-pt",
+      "layer": 19,
+      "depth_frac": 0.559,
+      "sae_repo": "google/gemma-scope-2-4b-pt",
+      "sae_file": "resid_post_all/layer_19_width_16k_l0_big/params.safetensors",
+      "h_norm": 31917.1,
+      "v_norm": 1261.0637,
+      "sae_all_norm": 1097.4882,
+      "sae_err_norm": 451.5778,
+      "cos_all": 0.936,
+      "cos_err": 0.5178,
+      "cos_all_err": 0.1835,
+      "proj_all": 0.814585,
+      "proj_err": 0.185415,
+      "l0_msa": 129.12,
+      "l0_masri": 131.65,
+      "fvu_msa": 0.073058,
+      "fvu_masri": 0.083272,
+      "r2_msa": 0.926942,
+      "r2_masri": 0.916728,
+      "n_abs_d_gt_05": 189,
+      "n_pos_gt_05": 96,
+      "n_neg_gt_05": 93,
+      "methods": {
+        "caa": {
+          "vec_norm": 1261.0637,
+          "alpha_v_caa": {
+            "0.05": 0.92506,
+            "0.15": 1.42133,
+            "0.30": 1.99742
+          },
+          "bidirectional": {
+            "kl_0.05": 4.161,
+            "kl_0.15": 6.0896,
+            "kl_0.30": 7.1763
+          },
+          "msa_to_masri": {
+            "kl_0.05": 4.4807,
+            "kl_0.15": 6.0719,
+            "kl_0.30": 6.9695
+          },
+          "masri_to_msa": {
+            "kl_0.05": 3.8414,
+            "kl_0.15": 6.1073,
+            "kl_0.30": 7.383
+          },
+          "natural_scale": {
+            "alpha_v_caa": 1.0,
+            "kl_mean": 0.057057,
+            "bidirectional": 4.5206
+          }
+        },
+        "sae_all": {
+          "vec_norm": 1097.4882,
+          "alpha_v_caa": {
+            "0.05": 0.90182,
+            "0.15": 1.41751,
+            "0.30": 1.88799
+          },
+          "bidirectional": {
+            "kl_0.05": 3.2538,
+            "kl_0.15": 5.182,
+            "kl_0.30": 6.3027
+          },
+          "msa_to_masri": {
+            "kl_0.05": 3.6073,
+            "kl_0.15": 5.27,
+            "kl_0.30": 6.2083
+          },
+          "masri_to_msa": {
+            "kl_0.05": 2.9003,
+            "kl_0.15": 5.094,
+            "kl_0.30": 6.3971
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.87029,
+            "kl_mean": 0.041891,
+            "bidirectional": 3.1293
+          }
+        },
+        "sae_err": {
+          "vec_norm": 451.5778,
+          "alpha_v_caa": {
+            "0.05": 0.85273,
+            "0.15": 1.40856,
+            "0.30": 1.79694
+          },
+          "bidirectional": {
+            "kl_0.05": 3.0347,
+            "kl_0.15": 4.7989,
+            "kl_0.30": 5.4026
+          },
+          "msa_to_masri": {
+            "kl_0.05": 3.3439,
+            "kl_0.15": 4.9236,
+            "kl_0.30": 5.3917
+          },
+          "masri_to_msa": {
+            "kl_0.05": 2.7254,
+            "kl_0.15": 4.6742,
+            "kl_0.30": 5.4135
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.35809,
+            "kl_mean": 0.007884,
+            "bidirectional": 1.1509
+          }
+        },
+        "sae_top_1": {
+          "vec_norm": 343.3203,
+          "alpha_v_caa": {
+            "0.05": 0.58409,
+            "0.15": 1.00331,
+            "0.30": 1.34134
+          },
+          "bidirectional": {
+            "kl_0.05": 1.7764,
+            "kl_0.15": 3.2585,
+            "kl_0.30": 4.4045
+          },
+          "msa_to_masri": {
+            "kl_0.05": 1.9942,
+            "kl_0.15": 3.1523,
+            "kl_0.30": 3.6908
+          },
+          "masri_to_msa": {
+            "kl_0.05": 1.5587,
+            "kl_0.15": 3.3646,
+            "kl_0.30": 5.1182
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.27225,
+            "kl_mean": 0.008672,
+            "bidirectional": 0.762
+          }
+        },
+        "sae_top_4": {
+          "vec_norm": 365.5303,
+          "alpha_v_caa": {
+            "0.05": 0.54277,
+            "0.15": 0.86859,
+            "0.30": 1.20379
+          },
+          "bidirectional": {
+            "kl_0.05": 2.2118,
+            "kl_0.15": 3.7404,
+            "kl_0.30": 5.0416
+          },
+          "msa_to_masri": {
+            "kl_0.05": 2.4854,
+            "kl_0.15": 3.5804,
+            "kl_0.30": 4.3935
+          },
+          "masri_to_msa": {
+            "kl_0.05": 1.9381,
+            "kl_0.15": 3.9005,
+            "kl_0.30": 5.6896
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.28986,
+            "kl_mean": 0.011631,
+            "bidirectional": 1.0977
+          }
+        },
+        "sae_top_16": {
+          "vec_norm": 435.8549,
+          "alpha_v_caa": {
+            "0.05": 0.5143,
+            "0.15": 0.77297,
+            "0.30": 1.09332
+          },
+          "bidirectional": {
+            "kl_0.05": 2.6108,
+            "kl_0.15": 4.0558,
+            "kl_0.30": 5.6292
+          },
+          "msa_to_masri": {
+            "kl_0.05": 2.9734,
+            "kl_0.15": 4.0787,
+            "kl_0.30": 5.2633
+          },
+          "masri_to_msa": {
+            "kl_0.05": 2.2481,
+            "kl_0.15": 4.0329,
+            "kl_0.30": 5.9952
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.34562,
+            "kl_mean": 0.019563,
+            "bidirectional": 1.6745
+          }
+        },
+        "sae_top_64": {
+          "vec_norm": 523.5428,
+          "alpha_v_caa": {
+            "0.05": 0.52892,
+            "0.15": 0.81408,
+            "0.30": 1.14631
+          },
+          "bidirectional": {
+            "kl_0.05": 2.8378,
+            "kl_0.15": 4.4671,
+            "kl_0.30": 6.0074
+          },
+          "msa_to_masri": {
+            "kl_0.05": 3.2117,
+            "kl_0.15": 4.545,
+            "kl_0.30": 5.7919
+          },
+          "masri_to_msa": {
+            "kl_0.05": 2.4639,
+            "kl_0.15": 4.3893,
+            "kl_0.30": 6.223
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.41516,
+            "kl_mean": 0.026151,
+            "bidirectional": 2.1735
+          }
+        }
+      }
+    },
+    "22": {
+      "model": "gemma-3-4b-pt",
+      "layer": 22,
+      "depth_frac": 0.647,
+      "sae_repo": "google/gemma-scope-2-4b-pt",
+      "sae_file": "resid_post/layer_22_width_16k_l0_medium/params.safetensors",
+      "h_norm": 40072.28,
+      "v_norm": 1309.4409,
+      "sae_all_norm": 1131.7084,
+      "sae_err_norm": 614.2652,
+      "cos_all": 0.8833,
+      "cos_err": 0.5043,
+      "cos_all_err": 0.0407,
+      "proj_all": 0.76345,
+      "proj_err": 0.23655,
+      "l0_msa": 64.77,
+      "l0_masri": 64.89,
+      "fvu_msa": 0.125827,
+      "fvu_masri": 0.13653,
+      "r2_msa": 0.874173,
+      "r2_masri": 0.86347,
+      "n_abs_d_gt_05": 84,
+      "n_pos_gt_05": 42,
+      "n_neg_gt_05": 42,
+      "methods": {
+        "caa": {
+          "vec_norm": 1309.4409,
+          "alpha_v_caa": {
+            "0.05": 0.89157,
+            "0.15": 1.4786,
+            "0.30": 2.215
+          },
+          "bidirectional": {
+            "kl_0.05": 3.8429,
+            "kl_0.15": 6.1026,
+            "kl_0.30": 7.5067
+          },
+          "msa_to_masri": {
+            "kl_0.05": 4.2107,
+            "kl_0.15": 6.0647,
+            "kl_0.30": 7.1987
+          },
+          "masri_to_msa": {
+            "kl_0.05": 3.4751,
+            "kl_0.15": 6.1405,
+            "kl_0.30": 7.8146
+          },
+          "natural_scale": {
+            "alpha_v_caa": 1.0,
+            "kl_mean": 0.060756,
+            "bidirectional": 4.336
+          }
+        },
+        "sae_all": {
+          "vec_norm": 1131.7084,
+          "alpha_v_caa": {
+            "0.05": 0.98819,
+            "0.15": 1.55557,
+            "0.30": 2.13843
+          },
+          "bidirectional": {
+            "kl_0.05": 3.3341,
+            "kl_0.15": 5.2426,
+            "kl_0.30": 6.6483
+          },
+          "msa_to_masri": {
+            "kl_0.05": 3.7418,
+            "kl_0.15": 5.3965,
+            "kl_0.30": 6.5355
+          },
+          "masri_to_msa": {
+            "kl_0.05": 2.9264,
+            "kl_0.15": 5.0886,
+            "kl_0.30": 6.7611
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.86427,
+            "kl_mean": 0.035688,
+            "bidirectional": 2.8816
+          }
+        },
+        "sae_err": {
+          "vec_norm": 614.2652,
+          "alpha_v_caa": {
+            "0.05": 1.076,
+            "0.15": 1.78332,
+            "0.30": 2.59029
+          },
+          "bidirectional": {
+            "kl_0.05": 3.0837,
+            "kl_0.15": 4.6049,
+            "kl_0.30": 5.6233
+          },
+          "msa_to_masri": {
+            "kl_0.05": 3.3503,
+            "kl_0.15": 4.4248,
+            "kl_0.30": 4.8756
+          },
+          "masri_to_msa": {
+            "kl_0.05": 2.817,
+            "kl_0.15": 4.785,
+            "kl_0.30": 6.3711
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.4691,
+            "kl_mean": 0.00826,
+            "bidirectional": 1.2534
+          }
+        }
+      }
+    },
+    "29": {
+      "model": "gemma-3-4b-pt",
+      "layer": 29,
+      "depth_frac": 0.853,
+      "sae_repo": "google/gemma-scope-2-4b-pt",
+      "sae_file": "resid_post/layer_29_width_16k_l0_medium/params.safetensors",
+      "h_norm": 77778.11,
+      "v_norm": 4953.1289,
+      "sae_all_norm": 4218.3462,
+      "sae_err_norm": 2183.0579,
+      "cos_all": 0.8989,
+      "cos_err": 0.532,
+      "cos_all_err": 0.1071,
+      "proj_all": 0.765529,
+      "proj_err": 0.234471,
+      "l0_msa": 69.94,
+      "l0_masri": 70.06,
+      "fvu_msa": 0.218669,
+      "fvu_masri": 0.248088,
+      "r2_msa": 0.781331,
+      "r2_masri": 0.751912,
+      "n_abs_d_gt_05": 182,
+      "n_pos_gt_05": 96,
+      "n_neg_gt_05": 86,
+      "methods": {
+        "caa": {
+          "vec_norm": 4953.1289,
+          "alpha_v_caa": {
+            "0.05": 0.73327,
+            "0.15": 1.30528,
+            "0.30": 1.81618
+          },
+          "bidirectional": {
+            "kl_0.05": 2.8207,
+            "kl_0.15": 4.9743,
+            "kl_0.30": 6.7355
+          },
+          "msa_to_masri": {
+            "kl_0.05": 2.8535,
+            "kl_0.15": 4.9132,
+            "kl_0.30": 6.4878
+          },
+          "masri_to_msa": {
+            "kl_0.05": 2.7878,
+            "kl_0.15": 5.0354,
+            "kl_0.30": 6.9832
+          },
+          "natural_scale": {
+            "alpha_v_caa": 1.0,
+            "kl_mean": 0.083854,
+            "bidirectional": 3.8443
+          }
+        },
+        "sae_all": {
+          "vec_norm": 4218.3462,
+          "alpha_v_caa": {
+            "0.05": 0.65446,
+            "0.15": 1.16196,
+            "0.30": 1.62774
+          },
+          "bidirectional": {
+            "kl_0.05": 2.4873,
+            "kl_0.15": 4.3797,
+            "kl_0.30": 6.004
+          },
+          "msa_to_masri": {
+            "kl_0.05": 2.5125,
+            "kl_0.15": 4.3307,
+            "kl_0.30": 5.821
+          },
+          "masri_to_msa": {
+            "kl_0.05": 2.4621,
+            "kl_0.15": 4.4287,
+            "kl_0.30": 6.187
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.85165,
+            "kl_mean": 0.075428,
+            "bidirectional": 3.24
+          }
+        },
+        "sae_err": {
+          "vec_norm": 2183.0579,
+          "alpha_v_caa": {
+            "0.05": 0.79086,
+            "0.15": 1.44983,
+            "0.30": 2.01529
+          },
+          "bidirectional": {
+            "kl_0.05": 1.1125,
+            "kl_0.15": 2.0397,
+            "kl_0.30": 2.8265
+          },
+          "msa_to_masri": {
+            "kl_0.05": 1.1303,
+            "kl_0.15": 2.0108,
+            "kl_0.30": 2.7215
+          },
+          "masri_to_msa": {
+            "kl_0.05": 1.0947,
+            "kl_0.15": 2.0686,
+            "kl_0.30": 2.9314
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.44074,
+            "kl_mean": 0.014996,
+            "bidirectional": 0.6157
+          }
+        }
+      }
+    }
+  },
+  "gemma3_ood_lstar": {
+    "caa": {
+      "alpha_v_caa": 1.42133,
+      "kl_mean": 0.146796,
+      "dial2msa": {
+        "shift_bidir": 6.3647,
+        "ci95": [
+          6.0857,
+          6.6324
+        ],
+        "msa_to_masri": 6.4244,
+        "masri_to_msa": 6.3051
+      },
+      "youm7": {
+        "shift_bidir": 5.4334,
+        "ci95": [
+          5.1723,
+          5.6867
+        ],
+        "msa_to_masri": 5.4397,
+        "masri_to_msa": 5.4271
+      }
+    },
+    "sae_all": {
+      "alpha_v_caa": 1.41751,
+      "kl_mean": 0.146061,
+      "dial2msa": {
+        "shift_bidir": 5.3592,
+        "ci95": [
+          5.126,
+          5.574
+        ],
+        "msa_to_masri": 5.4976,
+        "masri_to_msa": 5.2208
+      },
+      "youm7": {
+        "shift_bidir": 4.5508,
+        "ci95": [
+          4.3333,
+          4.7675
+        ],
+        "msa_to_masri": 4.515,
+        "masri_to_msa": 4.5866
+      }
+    },
+    "sae_err": {
+      "alpha_v_caa": 1.40856,
+      "kl_mean": 0.145303,
+      "dial2msa": {
+        "shift_bidir": 5.146,
+        "ci95": [
+          4.8863,
+          5.3963
+        ],
+        "msa_to_masri": 5.3887,
+        "masri_to_msa": 4.9032
+      },
+      "youm7": {
+        "shift_bidir": 4.2273,
+        "ci95": [
+          4.002,
+          4.4445
+        ],
+        "msa_to_masri": 4.1611,
+        "masri_to_msa": 4.2935
+      }
+    },
+    "sae_top_16": {
+      "alpha_v_caa": 0.77297,
+      "kl_mean": 0.128025,
+      "dial2msa": {
+        "shift_bidir": 4.2065,
+        "ci95": [
+          4.0235,
+          4.3816
+        ],
+        "msa_to_masri": 4.3475,
+        "masri_to_msa": 4.0655
+      },
+      "youm7": {
+        "shift_bidir": 3.6452,
+        "ci95": [
+          3.4707,
+          3.8219
+        ],
+        "msa_to_masri": 3.5507,
+        "masri_to_msa": 3.7397
+      }
+    }
+  },
+  "gemma2_layers": {
+    "12": {
+      "model": "gemma-2-2b",
+      "layer": 12,
+      "depth_frac": 0.462,
+      "sae_repo": "google/gemma-scope-2b-pt-res",
+      "sae_file": "layer_12/width_16k/average_l0_82/params.npz",
+      "h_norm": 144.3,
+      "v_norm": 14.935,
+      "sae_all_norm": 12.7024,
+      "sae_err_norm": 6.2456,
+      "cos_all": 0.9103,
+      "cos_err": 0.5398,
+      "cos_all_err": 0.143,
+      "proj_all": 0.77425,
+      "proj_err": 0.22575,
+      "l0_msa": 88.84,
+      "l0_masri": 88.56,
+      "fvu_msa": 0.153048,
+      "fvu_masri": 0.162799,
+      "r2_msa": 0.846952,
+      "r2_masri": 0.837201,
+      "n_abs_d_gt_05": 142,
+      "n_pos_gt_05": 91,
+      "n_neg_gt_05": 51,
+      "methods": {
+        "caa": {
+          "vec_norm": 14.935,
+          "alpha_v_caa": {
+            "0.05": 1.3828,
+            "0.15": 2.06,
+            "0.30": 2.77317
+          },
+          "bidirectional": {
+            "kl_0.05": 3.3992,
+            "kl_0.15": 4.6971,
+            "kl_0.30": 5.7684
+          },
+          "msa_to_masri": {
+            "kl_0.05": 3.3283,
+            "kl_0.15": 4.637,
+            "kl_0.30": 5.6543
+          },
+          "masri_to_msa": {
+            "kl_0.05": 3.47,
+            "kl_0.15": 4.7571,
+            "kl_0.30": 5.8825
+          },
+          "natural_scale": {
+            "alpha_v_caa": 1.0,
+            "kl_mean": 0.022341,
+            "bidirectional": 2.4647
+          }
+        },
+        "sae_all": {
+          "vec_norm": 12.7024,
+          "alpha_v_caa": {
+            "0.05": 1.3541,
+            "0.15": 2.03093,
+            "0.30": 2.71017
+          },
+          "bidirectional": {
+            "kl_0.05": 2.9746,
+            "kl_0.15": 4.2557,
+            "kl_0.30": 5.311
+          },
+          "msa_to_masri": {
+            "kl_0.05": 2.8225,
+            "kl_0.15": 4.0501,
+            "kl_0.30": 5.0367
+          },
+          "masri_to_msa": {
+            "kl_0.05": 3.1267,
+            "kl_0.15": 4.4614,
+            "kl_0.30": 5.5852
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.85052,
+            "kl_mean": 0.016545,
+            "bidirectional": 1.8272
+          }
+        },
+        "sae_err": {
+          "vec_norm": 6.2456,
+          "alpha_v_caa": {
+            "0.05": 1.85808,
+            "0.15": 2.9377,
+            "0.30": 4.02253
+          },
+          "bidirectional": {
+            "kl_0.05": 2.6374,
+            "kl_0.15": 3.8225,
+            "kl_0.30": 4.6759
+          },
+          "msa_to_masri": {
+            "kl_0.05": 2.6148,
+            "kl_0.15": 3.7866,
+            "kl_0.30": 4.5202
+          },
+          "masri_to_msa": {
+            "kl_0.05": 2.6599,
+            "kl_0.15": 3.8584,
+            "kl_0.30": 4.8316
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.41819,
+            "kl_mean": 0.002312,
+            "bidirectional": 0.5579
+          }
+        }
+      }
+    },
+    "17": {
+      "model": "gemma-2-2b",
+      "layer": 17,
+      "depth_frac": 0.654,
+      "sae_repo": "google/gemma-scope-2b-pt-res",
+      "sae_file": "layer_17/width_16k/average_l0_77/params.npz",
+      "h_norm": 203.36,
+      "v_norm": 22.705,
+      "sae_all_norm": 19.269,
+      "sae_err_norm": 9.7342,
+      "cos_all": 0.9052,
+      "cos_err": 0.5406,
+      "cos_all_err": 0.1319,
+      "proj_all": 0.768216,
+      "proj_err": 0.231784,
+      "l0_msa": 70.93,
+      "l0_masri": 66.12,
+      "fvu_msa": 0.344072,
+      "fvu_masri": 0.370917,
+      "r2_msa": 0.655928,
+      "r2_masri": 0.629083,
+      "n_abs_d_gt_05": 82,
+      "n_pos_gt_05": 36,
+      "n_neg_gt_05": 46,
+      "methods": {
+        "caa": {
+          "vec_norm": 22.705,
+          "alpha_v_caa": {
+            "0.05": 1.19083,
+            "0.15": 1.83078,
+            "0.30": 2.53448
+          },
+          "bidirectional": {
+            "kl_0.05": 3.1224,
+            "kl_0.15": 4.5737,
+            "kl_0.30": 5.9524
+          },
+          "msa_to_masri": {
+            "kl_0.05": 3.0158,
+            "kl_0.15": 4.5597,
+            "kl_0.30": 6.0615
+          },
+          "masri_to_msa": {
+            "kl_0.05": 3.2289,
+            "kl_0.15": 4.5877,
+            "kl_0.30": 5.8433
+          },
+          "natural_scale": {
+            "alpha_v_caa": 1.0,
+            "kl_mean": 0.030543,
+            "bidirectional": 2.6351
+          }
+        },
+        "sae_all": {
+          "vec_norm": 19.269,
+          "alpha_v_caa": {
+            "0.05": 1.18915,
+            "0.15": 1.82235,
+            "0.30": 2.5128
+          },
+          "bidirectional": {
+            "kl_0.05": 2.5556,
+            "kl_0.15": 3.812,
+            "kl_0.30": 5.0431
+          },
+          "msa_to_masri": {
+            "kl_0.05": 2.4062,
+            "kl_0.15": 3.6932,
+            "kl_0.30": 4.9989
+          },
+          "masri_to_msa": {
+            "kl_0.05": 2.7051,
+            "kl_0.15": 3.9307,
+            "kl_0.30": 5.0873
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.84867,
+            "kl_mean": 0.021403,
+            "bidirectional": 1.8071
+          }
+        },
+        "sae_err": {
+          "vec_norm": 9.7342,
+          "alpha_v_caa": {
+            "0.05": 1.65672,
+            "0.15": 2.68362,
+            "0.30": 3.58135
+          },
+          "bidirectional": {
+            "kl_0.05": 3.0915,
+            "kl_0.15": 4.7864,
+            "kl_0.30": 5.9114
+          },
+          "msa_to_masri": {
+            "kl_0.05": 2.9859,
+            "kl_0.15": 4.7804,
+            "kl_0.30": 5.9694
+          },
+          "masri_to_msa": {
+            "kl_0.05": 3.1971,
+            "kl_0.15": 4.7925,
+            "kl_0.30": 5.8534
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.42872,
+            "kl_mean": 0.003017,
+            "bidirectional": 0.7765
+          }
+        }
+      }
+    }
+  },
+  "scope1_vs_scope2_contrast": [
+    {
+      "model": "gemma-2-2b",
+      "sae_repo": "google/gemma-scope-2b-pt-res",
+      "layer": 12,
+      "depth_frac": 0.462,
+      "l0_msa": 88.84,
+      "l0_masri": 88.56,
+      "fvu_msa": 0.153048,
+      "fvu_masri": 0.162799,
+      "proj_all": 0.77425,
+      "proj_err": 0.22575,
+      "cos_all": 0.9103,
+      "cos_err": 0.5398,
+      "caa_kl015": 4.6971,
+      "sae_all_kl015": 4.2557,
+      "sae_err_kl015": 3.8225,
+      "sae_all_nat_shift": 1.8272,
+      "sae_err_nat_shift": 0.5579
+    },
+    {
+      "model": "gemma-3-4b-pt",
+      "sae_repo": "google/gemma-scope-2-4b-pt",
+      "layer": 17,
+      "depth_frac": 0.5,
+      "l0_msa": 63.03,
+      "l0_masri": 64.94,
+      "fvu_msa": 0.045673,
+      "fvu_masri": 0.048271,
+      "proj_all": 0.912324,
+      "proj_err": 0.087676,
+      "cos_all": 0.9699,
+      "cos_err": 0.3577,
+      "caa_kl015": 6.3261,
+      "sae_all_kl015": 4.8484,
+      "sae_err_kl015": 5.818,
+      "sae_all_nat_shift": 2.2487,
+      "sae_err_nat_shift": 1.906
+    },
+    {
+      "model": "gemma-3-4b-pt",
+      "sae_repo": "google/gemma-scope-2-4b-pt",
+      "layer": 19,
+      "depth_frac": 0.559,
+      "l0_msa": 129.12,
+      "l0_masri": 131.65,
+      "fvu_msa": 0.073058,
+      "fvu_masri": 0.083272,
+      "proj_all": 0.814585,
+      "proj_err": 0.185415,
+      "cos_all": 0.936,
+      "cos_err": 0.5178,
+      "caa_kl015": 6.0896,
+      "sae_all_kl015": 5.182,
+      "sae_err_kl015": 4.7989,
+      "sae_all_nat_shift": 3.1293,
+      "sae_err_nat_shift": 1.1509
+    },
+    {
+      "model": "gemma-2-2b",
+      "sae_repo": "google/gemma-scope-2b-pt-res",
+      "layer": 17,
+      "depth_frac": 0.654,
+      "l0_msa": 70.93,
+      "l0_masri": 66.12,
+      "fvu_msa": 0.344072,
+      "fvu_masri": 0.370917,
+      "proj_all": 0.768216,
+      "proj_err": 0.231784,
+      "cos_all": 0.9052,
+      "cos_err": 0.5406,
+      "caa_kl015": 4.5737,
+      "sae_all_kl015": 3.812,
+      "sae_err_kl015": 4.7864,
+      "sae_all_nat_shift": 1.8071,
+      "sae_err_nat_shift": 0.7765
+    },
+    {
+      "model": "gemma-3-4b-pt",
+      "sae_repo": "google/gemma-scope-2-4b-pt",
+      "layer": 22,
+      "depth_frac": 0.647,
+      "l0_msa": 64.77,
+      "l0_masri": 64.89,
+      "fvu_msa": 0.125827,
+      "fvu_masri": 0.13653,
+      "proj_all": 0.76345,
+      "proj_err": 0.23655,
+      "cos_all": 0.8833,
+      "cos_err": 0.5043,
+      "caa_kl015": 6.1026,
+      "sae_all_kl015": 5.2426,
+      "sae_err_kl015": 4.6049,
+      "sae_all_nat_shift": 2.8816,
+      "sae_err_nat_shift": 1.2534
+    },
+    {
+      "model": "gemma-3-4b-pt",
+      "sae_repo": "google/gemma-scope-2-4b-pt",
+      "layer": 29,
+      "depth_frac": 0.853,
+      "l0_msa": 69.94,
+      "l0_masri": 70.06,
+      "fvu_msa": 0.218669,
+      "fvu_masri": 0.248088,
+      "proj_all": 0.765529,
+      "proj_err": 0.234471,
+      "cos_all": 0.8989,
+      "cos_err": 0.532,
+      "caa_kl015": 4.9743,
+      "sae_all_kl015": 4.3797,
+      "sae_err_kl015": 2.0397,
+      "sae_all_nat_shift": 3.24,
+      "sae_err_nat_shift": 0.6157
+    }
+  ],
+  "feature_cards": {
+    "17": [
+      {
+        "layer": 17,
+        "latent": 10384,
+        "sign": "masri",
+        "cohens_d": 2.4775,
+        "delta_f": 41.1548,
+        "mean_masri": 45.6875,
+        "mean_msa": 4.5327,
+        "top_promoted": [
+          {
+            "token": " goodies",
+            "bw": ""
+          },
+          {
+            "token": " chunk",
+            "bw": ""
+          },
+          {
+            "token": " booming",
+            "bw": ""
+          },
+          {
+            "token": " dudes",
+            "bw": ""
+          },
+          {
+            "token": "ส์",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": " custodia",
+            "bw": ""
+          },
+          {
+            "token": " dãy",
+            "bw": ""
+          },
+          {
+            "token": "ไง",
+            "bw": ""
+          },
+          {
+            "token": " Eliza",
+            "bw": ""
+          },
+          {
+            "token": "čnog",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p30:masri",
+            "token": " دلوقتي",
+            "bw": "dlwqty",
+            "act": 283.18
+          },
+          {
+            "ref": "p28:masri",
+            "token": " دلوقتي",
+            "bw": "dlwqty",
+            "act": 249.3
+          },
+          {
+            "ref": "p25:masri",
+            "token": "جل",
+            "bw": "jl",
+            "act": 243.07
+          },
+          {
+            "ref": "p28:masri",
+            "token": " ماشي",
+            "bw": "mA$y",
+            "act": 235.24
+          },
+          {
+            "ref": "p11:masri",
+            "token": "عمل",
+            "bw": "Eml",
+            "act": 225.07
+          },
+          {
+            "ref": "p09:masri",
+            "token": "ز",
+            "bw": "z",
+            "act": 218.98
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w36",
+            "token": " الموجود",
+            "bw": "Almwjwd",
+            "act": 190.84
+          },
+          {
+            "ref": "ar_w5",
+            "token": " موجود",
+            "bw": "mwjwd",
+            "act": 189.86
+          },
+          {
+            "ref": "ar_w36",
+            "token": "ّة",
+            "bw": "~p",
+            "act": 180.06
+          },
+          {
+            "ref": "ar_w36",
+            "token": " سنة",
+            "bw": "snp",
+            "act": 170.74
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w25",
+            "token": " over",
+            "bw": "",
+            "act": 169.84
+          },
+          {
+            "ref": "en_w6",
+            "token": " wavy",
+            "bw": "",
+            "act": 106.74
+          },
+          {
+            "ref": "en_w35",
+            "token": " cooling",
+            "bw": "",
+            "act": 97.61
+          },
+          {
+            "ref": "en_w7",
+            "token": " interested",
+            "bw": "",
+            "act": 89.94
+          }
+        ]
+      },
+      {
+        "layer": 17,
+        "latent": 9522,
+        "sign": "masri",
+        "cohens_d": 1.965,
+        "delta_f": 64.7618,
+        "mean_masri": 79.0291,
+        "mean_msa": 14.2673,
+        "top_promoted": [
+          {
+            "token": " ওদের",
+            "bw": ""
+          },
+          {
+            "token": " kaka",
+            "bw": ""
+          },
+          {
+            "token": " baba",
+            "bw": ""
+          },
+          {
+            "token": " kaam",
+            "bw": ""
+          },
+          {
+            "token": " NRC",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": "株式会社",
+            "bw": ""
+          },
+          {
+            "token": " осуществ",
+            "bw": ""
+          },
+          {
+            "token": " $",
+            "bw": ""
+          },
+          {
+            "token": "ֶ",
+            "bw": ""
+          },
+          {
+            "token": " {@",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p25:masri",
+            "token": " ده",
+            "bw": "dh",
+            "act": 242.84
+          },
+          {
+            "ref": "p07:masri",
+            "token": "كرة",
+            "bw": "krp",
+            "act": 236.23
+          },
+          {
+            "ref": "p12:masri",
+            "token": "ح",
+            "bw": "H",
+            "act": 219.62
+          },
+          {
+            "ref": "p25:masri",
+            "token": "جل",
+            "bw": "jl",
+            "act": 214.27
+          },
+          {
+            "ref": "p28:masri",
+            "token": " ماشي",
+            "bw": "mA$y",
+            "act": 209.9
+          },
+          {
+            "ref": "p19:masri",
+            "token": "ى",
+            "bw": "Y",
+            "act": 208.86
+          }
+        ],
+        "top_ar_wiki_tokens": [],
+        "top_en_wiki_tokens": []
+      },
+      {
+        "layer": 17,
+        "latent": 5816,
+        "sign": "masri",
+        "cohens_d": 1.6887,
+        "delta_f": 90.9746,
+        "mean_masri": 135.3376,
+        "mean_msa": 44.363,
+        "top_promoted": [
+          {
+            "token": " sowas",
+            "bw": ""
+          },
+          {
+            "token": " thằng",
+            "bw": ""
+          },
+          {
+            "token": "😁",
+            "bw": ""
+          },
+          {
+            "token": "😅",
+            "bw": ""
+          },
+          {
+            "token": " tengo",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": " および",
+            "bw": ""
+          },
+          {
+            "token": "および",
+            "bw": ""
+          },
+          {
+            "token": " হ্রাস",
+            "bw": ""
+          },
+          {
+            "token": " —,",
+            "bw": ""
+          },
+          {
+            "token": " –,",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p13:masri",
+            "token": "يح",
+            "bw": "yH",
+            "act": 419.2
+          },
+          {
+            "ref": "p12:masri",
+            "token": "ح",
+            "bw": "H",
+            "act": 406.51
+          },
+          {
+            "ref": "p03:masri",
+            "token": " عارف",
+            "bw": "EArf",
+            "act": 388.57
+          },
+          {
+            "ref": "p09:masri",
+            "token": "ية",
+            "bw": "yp",
+            "act": 334.83
+          },
+          {
+            "ref": "p07:masri",
+            "token": "كرة",
+            "bw": "krp",
+            "act": 325.74
+          },
+          {
+            "ref": "p30:masri",
+            "token": "كر",
+            "bw": "kr",
+            "act": 317.19
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w24",
+            "token": " مو",
+            "bw": "mw",
+            "act": 163.02
+          }
+        ],
+        "top_en_wiki_tokens": []
+      },
+      {
+        "layer": 17,
+        "latent": 1067,
+        "sign": "masri",
+        "cohens_d": 1.4168,
+        "delta_f": 14.4163,
+        "mean_masri": 16.7161,
+        "mean_msa": 2.2998,
+        "top_promoted": [
+          {
+            "token": "�",
+            "bw": ""
+          },
+          {
+            "token": "<unused1077>",
+            "bw": ""
+          },
+          {
+            "token": " пр",
+            "bw": ""
+          },
+          {
+            "token": "<unused201>",
+            "bw": ""
+          },
+          {
+            "token": "<unused993>",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": "𒅤",
+            "bw": ""
+          },
+          {
+            "token": "𒂷",
+            "bw": ""
+          },
+          {
+            "token": "𒉶",
+            "bw": ""
+          },
+          {
+            "token": "ꗜ",
+            "bw": ""
+          },
+          {
+            "token": "טאטורק",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p02:masri",
+            "token": " بي",
+            "bw": "by",
+            "act": 248.48
+          },
+          {
+            "ref": "p05:masri",
+            "token": " هن",
+            "bw": "hn",
+            "act": 199.75
+          },
+          {
+            "ref": "p26:masri",
+            "token": " دي",
+            "bw": "dy",
+            "act": 195.52
+          },
+          {
+            "ref": "p10:masri",
+            "token": "ز",
+            "bw": "z",
+            "act": 194.28
+          },
+          {
+            "ref": "p09:masri",
+            "token": "ز",
+            "bw": "z",
+            "act": 194.28
+          },
+          {
+            "ref": "p29:masri",
+            "token": "ز",
+            "bw": "z",
+            "act": 193.02
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w11",
+            "token": "ّه",
+            "bw": "~h",
+            "act": 329.71
+          },
+          {
+            "ref": "ar_w8",
+            "token": "ّ",
+            "bw": "~",
+            "act": 305.33
+          },
+          {
+            "ref": "ar_w12",
+            "token": "ّ",
+            "bw": "~",
+            "act": 285.76
+          },
+          {
+            "ref": "ar_w3",
+            "token": "ّ",
+            "bw": "~",
+            "act": 280.19
+          }
+        ],
+        "top_en_wiki_tokens": []
+      },
+      {
+        "layer": 17,
+        "latent": 8212,
+        "sign": "masri",
+        "cohens_d": 1.3444,
+        "delta_f": 12.3195,
+        "mean_masri": 14.6528,
+        "mean_msa": 2.3333,
+        "top_promoted": [
+          {
+            "token": "‚",
+            "bw": ""
+          },
+          {
+            "token": " Blackhawks",
+            "bw": ""
+          },
+          {
+            "token": "wrs",
+            "bw": ""
+          },
+          {
+            "token": "Philippines",
+            "bw": ""
+          },
+          {
+            "token": " যাইতে",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": "𒉶",
+            "bw": ""
+          },
+          {
+            "token": " PLDNN",
+            "bw": ""
+          },
+          {
+            "token": "MalayMarks",
+            "bw": ""
+          },
+          {
+            "token": "ꗜ",
+            "bw": ""
+          },
+          {
+            "token": "DenovoMis",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p18:masri",
+            "token": "يه",
+            "bw": "yh",
+            "act": 265.65
+          },
+          {
+            "ref": "p02:masri",
+            "token": "كم",
+            "bw": "km",
+            "act": 241.67
+          },
+          {
+            "ref": "p16:masri",
+            "token": "ارد",
+            "bw": "Ard",
+            "act": 225.48
+          },
+          {
+            "ref": "p02:masri",
+            "token": " بي",
+            "bw": "by",
+            "act": 224.65
+          },
+          {
+            "ref": "p25:masri",
+            "token": "جل",
+            "bw": "jl",
+            "act": 198.24
+          },
+          {
+            "ref": "p14:masri",
+            "token": " سم",
+            "bw": "sm",
+            "act": 192.74
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w4",
+            "token": "ّة",
+            "bw": "~p",
+            "act": 203.81
+          },
+          {
+            "ref": "ar_w38",
+            "token": "ّة",
+            "bw": "~p",
+            "act": 201.54
+          },
+          {
+            "ref": "ar_w10",
+            "token": "ّ",
+            "bw": "~",
+            "act": 196.99
+          },
+          {
+            "ref": "ar_w30",
+            "token": "ّ",
+            "bw": "~",
+            "act": 193.79
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w23",
+            "token": " zenith",
+            "bw": "",
+            "act": 143.41
+          }
+        ]
+      },
+      {
+        "layer": 17,
+        "latent": 356,
+        "sign": "masri",
+        "cohens_d": 1.3331,
+        "delta_f": 63.1,
+        "mean_masri": 86.7899,
+        "mean_msa": 23.6899,
+        "top_promoted": [
+          {
+            "token": "<unused687>",
+            "bw": ""
+          },
+          {
+            "token": "<unused1166>",
+            "bw": ""
+          },
+          {
+            "token": "<unused1077>",
+            "bw": ""
+          },
+          {
+            "token": "�",
+            "bw": ""
+          },
+          {
+            "token": "<unused201>",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": "ꗜ",
+            "bw": ""
+          },
+          {
+            "token": "𒅤",
+            "bw": ""
+          },
+          {
+            "token": "𒉶",
+            "bw": ""
+          },
+          {
+            "token": "𒂷",
+            "bw": ""
+          },
+          {
+            "token": " PLDNN",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p02:masri",
+            "token": " بي",
+            "bw": "by",
+            "act": 640.66
+          },
+          {
+            "ref": "p24:masri",
+            "token": "ت",
+            "bw": "t",
+            "act": 625.88
+          },
+          {
+            "ref": "p04:masri",
+            "token": "اش",
+            "bw": "A$",
+            "act": 570.87
+          },
+          {
+            "ref": "p06:masri",
+            "token": " مش",
+            "bw": "m$",
+            "act": 558.21
+          },
+          {
+            "ref": "p16:masri",
+            "token": " حا",
+            "bw": "HA",
+            "act": 534.75
+          },
+          {
+            "ref": "p30:masri",
+            "token": " بت",
+            "bw": "bt",
+            "act": 492.4
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w24",
+            "token": "ّ",
+            "bw": "~",
+            "act": 730.43
+          },
+          {
+            "ref": "ar_w11",
+            "token": "يّ",
+            "bw": "y~",
+            "act": 686.2
+          },
+          {
+            "ref": "ar_w13",
+            "token": "ّ",
+            "bw": "~",
+            "act": 667.06
+          },
+          {
+            "ref": "ar_w30",
+            "token": " يَ",
+            "bw": "ya",
+            "act": 629.09
+          }
+        ],
+        "top_en_wiki_tokens": []
+      },
+      {
+        "layer": 17,
+        "latent": 416,
+        "sign": "masri",
+        "cohens_d": 1.1261,
+        "delta_f": 47.4296,
+        "mean_masri": 86.5957,
+        "mean_msa": 39.166,
+        "top_promoted": [
+          {
+            "token": "<unused1166>",
+            "bw": ""
+          },
+          {
+            "token": "<unused687>",
+            "bw": ""
+          },
+          {
+            "token": "<unused1077>",
+            "bw": ""
+          },
+          {
+            "token": "<unused366>",
+            "bw": ""
+          },
+          {
+            "token": "<unused1170>",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": "ꗜ",
+            "bw": ""
+          },
+          {
+            "token": "<unused338>",
+            "bw": ""
+          },
+          {
+            "token": "𒅤",
+            "bw": ""
+          },
+          {
+            "token": "𒉶",
+            "bw": ""
+          },
+          {
+            "token": "𒂷",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p14:masri",
+            "token": " سم",
+            "bw": "sm",
+            "act": 622.42
+          },
+          {
+            "ref": "p02:masri",
+            "token": " مرح",
+            "bw": "mrH",
+            "act": 547.37
+          },
+          {
+            "ref": "p02:masri",
+            "token": " بي",
+            "bw": "by",
+            "act": 529.25
+          },
+          {
+            "ref": "p06:masri",
+            "token": " مش",
+            "bw": "m$",
+            "act": 517.78
+          },
+          {
+            "ref": "p14:msa",
+            "token": " فض",
+            "bw": "fD",
+            "act": 483.16
+          },
+          {
+            "ref": "p19:masri",
+            "token": "مت",
+            "bw": "mt",
+            "act": 409.65
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w29",
+            "token": "َس",
+            "bw": "as",
+            "act": 560.77
+          },
+          {
+            "ref": "ar_w29",
+            "token": "ِر",
+            "bw": "ir",
+            "act": 492.38
+          },
+          {
+            "ref": "ar_w38",
+            "token": "يّ",
+            "bw": "y~",
+            "act": 389.63
+          },
+          {
+            "ref": "ar_w30",
+            "token": "س",
+            "bw": "s",
+            "act": 382.18
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w4",
+            "token": "isme",
+            "bw": "",
+            "act": 769.71
+          },
+          {
+            "ref": "en_w36",
+            "token": " F",
+            "bw": "",
+            "act": 509.52
+          },
+          {
+            "ref": "en_w4",
+            "token": " anarch",
+            "bw": "",
+            "act": 378.27
+          },
+          {
+            "ref": "en_w4",
+            "token": "5",
+            "bw": "",
+            "act": 293.82
+          }
+        ]
+      },
+      {
+        "layer": 17,
+        "latent": 3772,
+        "sign": "masri",
+        "cohens_d": 1.0583,
+        "delta_f": 20.8572,
+        "mean_masri": 26.6628,
+        "mean_msa": 5.8056,
+        "top_promoted": [
+          {
+            "token": " idk",
+            "bw": ""
+          },
+          {
+            "token": " tbh",
+            "bw": ""
+          },
+          {
+            "token": " lmao",
+            "bw": ""
+          },
+          {
+            "token": " cuz",
+            "bw": ""
+          },
+          {
+            "token": " aswell",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": " extol",
+            "bw": ""
+          },
+          {
+            "token": " dutiful",
+            "bw": ""
+          },
+          {
+            "token": " intermin",
+            "bw": ""
+          },
+          {
+            "token": " esche",
+            "bw": ""
+          },
+          {
+            "token": " postulated",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p22:masri",
+            "token": " على",
+            "bw": "ElY",
+            "act": 193.44
+          },
+          {
+            "ref": "p20:masri",
+            "token": " ليه",
+            "bw": "lyh",
+            "act": 189.45
+          },
+          {
+            "ref": "p03:masri",
+            "token": " عارف",
+            "bw": "EArf",
+            "act": 177.92
+          },
+          {
+            "ref": "p24:masri",
+            "token": "كلم",
+            "bw": "klm",
+            "act": 166.6
+          },
+          {
+            "ref": "p16:msa",
+            "token": " شي",
+            "bw": "$y",
+            "act": 165.2
+          },
+          {
+            "ref": "p30:masri",
+            "token": "كر",
+            "bw": "kr",
+            "act": 163.99
+          }
+        ],
+        "top_ar_wiki_tokens": [],
+        "top_en_wiki_tokens": []
+      },
+      {
+        "layer": 17,
+        "latent": 13360,
+        "sign": "msa",
+        "cohens_d": -0.7843,
+        "delta_f": -3.5573,
+        "mean_masri": 0.904,
+        "mean_msa": 4.4613,
+        "top_promoted": [
+          {
+            "token": "ه",
+            "bw": "h"
+          },
+          {
+            "token": "ে",
+            "bw": ""
+          },
+          {
+            "token": "𝐩",
+            "bw": ""
+          },
+          {
+            "token": "𝐏",
+            "bw": ""
+          },
+          {
+            "token": "o",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": "ส์",
+            "bw": ""
+          },
+          {
+            "token": "unghi",
+            "bw": ""
+          },
+          {
+            "token": "ल",
+            "bw": ""
+          },
+          {
+            "token": "ar",
+            "bw": ""
+          },
+          {
+            "token": "les",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p24:msa",
+            "token": "كلم",
+            "bw": "klm",
+            "act": 143.91
+          },
+          {
+            "ref": "p03:msa",
+            "token": "رف",
+            "bw": "rf",
+            "act": 121.61
+          },
+          {
+            "ref": "p24:msa",
+            "token": " العربية",
+            "bw": "AlErbyp",
+            "act": 115.35
+          },
+          {
+            "ref": "p04:msa",
+            "token": "أت",
+            "bw": ">t",
+            "act": 111.84
+          },
+          {
+            "ref": "p13:msa",
+            "token": "ذهب",
+            "bw": "*hb",
+            "act": 105.34
+          },
+          {
+            "ref": "p12:msa",
+            "token": " أمس",
+            "bw": ">ms",
+            "act": 92.83
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w36",
+            "token": "ّة",
+            "bw": "~p",
+            "act": 203.61
+          },
+          {
+            "ref": "ar_w26",
+            "token": " يتم",
+            "bw": "ytm",
+            "act": 197.65
+          },
+          {
+            "ref": "ar_w36",
+            "token": " في",
+            "bw": "fy",
+            "act": 184.66
+          },
+          {
+            "ref": "ar_w10",
+            "token": " ظهور",
+            "bw": "Zhwr",
+            "act": 184.35
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w4",
+            "token": " appears",
+            "bw": "",
+            "act": 526.22
+          },
+          {
+            "ref": "en_w39",
+            "token": " attempts",
+            "bw": "",
+            "act": 243.97
+          },
+          {
+            "ref": "en_w5",
+            "token": " obtained",
+            "bw": "",
+            "act": 155.37
+          },
+          {
+            "ref": "en_w33",
+            "token": " upon",
+            "bw": "",
+            "act": 118.46
+          }
+        ]
+      },
+      {
+        "layer": 17,
+        "latent": 2725,
+        "sign": "msa",
+        "cohens_d": -0.7495,
+        "delta_f": -8.0036,
+        "mean_masri": 3.5073,
+        "mean_msa": 11.511,
+        "top_promoted": [
+          {
+            "token": "ꗜ",
+            "bw": ""
+          },
+          {
+            "token": "\"/>",
+            "bw": ""
+          },
+          {
+            "token": "MalayMarks",
+            "bw": ""
+          },
+          {
+            "token": " PLDNN",
+            "bw": ""
+          },
+          {
+            "token": " transforma",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": "<unused366>",
+            "bw": ""
+          },
+          {
+            "token": "<unused108>",
+            "bw": ""
+          },
+          {
+            "token": "<unused687>",
+            "bw": ""
+          },
+          {
+            "token": " Crimson",
+            "bw": ""
+          },
+          {
+            "token": "<unused24>",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p20:msa",
+            "token": "خر",
+            "bw": "xr",
+            "act": 259.03
+          },
+          {
+            "ref": "p20:msa",
+            "token": "ذا",
+            "bw": "*A",
+            "act": 235.67
+          },
+          {
+            "ref": "p24:msa",
+            "token": "كلم",
+            "bw": "klm",
+            "act": 204.18
+          },
+          {
+            "ref": "p13:msa",
+            "token": "ذهب",
+            "bw": "*hb",
+            "act": 202.62
+          },
+          {
+            "ref": "p17:msa",
+            "token": " وصلت",
+            "bw": "wSlt",
+            "act": 197.51
+          },
+          {
+            "ref": "p11:msa",
+            "token": "عل",
+            "bw": "El",
+            "act": 177.79
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w32",
+            "token": "ضي",
+            "bw": "Dy",
+            "act": 415.12
+          },
+          {
+            "ref": "ar_w26",
+            "token": "ليل",
+            "bw": "lyl",
+            "act": 404.92
+          },
+          {
+            "ref": "ar_w12",
+            "token": " المواد",
+            "bw": "AlmwAd",
+            "act": 385.6
+          },
+          {
+            "ref": "ar_w2",
+            "token": "روف",
+            "bw": "rwf",
+            "act": 369.43
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w8",
+            "token": " arguments",
+            "bw": "",
+            "act": 424.72
+          },
+          {
+            "ref": "en_w23",
+            "token": "-",
+            "bw": "",
+            "act": 375.75
+          },
+          {
+            "ref": "en_w37",
+            "token": " various",
+            "bw": "",
+            "act": 359.39
+          },
+          {
+            "ref": "en_w10",
+            "token": " that",
+            "bw": "",
+            "act": 347.4
+          }
+        ]
+      },
+      {
+        "layer": 17,
+        "latent": 5256,
+        "sign": "msa",
+        "cohens_d": -0.733,
+        "delta_f": -2.8229,
+        "mean_masri": 0.5025,
+        "mean_msa": 3.3255,
+        "top_promoted": [
+          {
+            "token": "ю",
+            "bw": ""
+          },
+          {
+            "token": "цію",
+            "bw": ""
+          },
+          {
+            "token": "viously",
+            "bw": ""
+          },
+          {
+            "token": "于是",
+            "bw": ""
+          },
+          {
+            "token": "hetically",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": " तरह",
+            "bw": ""
+          },
+          {
+            "token": " conceito",
+            "bw": ""
+          },
+          {
+            "token": " solidaridad",
+            "bw": ""
+          },
+          {
+            "token": " innehåller",
+            "bw": ""
+          },
+          {
+            "token": " slags",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p23:msa",
+            "token": "من",
+            "bw": "mn",
+            "act": 178.06
+          },
+          {
+            "ref": "p14:masri",
+            "token": "الى",
+            "bw": "AlY",
+            "act": 146.63
+          },
+          {
+            "ref": "p12:msa",
+            "token": "يته",
+            "bw": "yth",
+            "act": 146.25
+          },
+          {
+            "ref": "p28:msa",
+            "token": " ذا",
+            "bw": "*A",
+            "act": 110.92
+          },
+          {
+            "ref": "p02:msa",
+            "token": "تم",
+            "bw": "tm",
+            "act": 109.11
+          },
+          {
+            "ref": "p26:msa",
+            "token": "ذه",
+            "bw": "*h",
+            "act": 100.78
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w16",
+            "token": " كافة",
+            "bw": "kAfp",
+            "act": 270.71
+          },
+          {
+            "ref": "ar_w23",
+            "token": "الي",
+            "bw": "Aly",
+            "act": 208.93
+          },
+          {
+            "ref": "ar_w25",
+            "token": "حصل",
+            "bw": "HSl",
+            "act": 199.42
+          },
+          {
+            "ref": "ar_w9",
+            "token": "لك",
+            "bw": "lk",
+            "act": 192.13
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w24",
+            "token": " hence",
+            "bw": "",
+            "act": 294.42
+          },
+          {
+            "ref": "en_w39",
+            "token": " impetus",
+            "bw": "",
+            "act": 292.2
+          },
+          {
+            "ref": "en_w7",
+            "token": " contemporary",
+            "bw": "",
+            "act": 290.21
+          },
+          {
+            "ref": "en_w0",
+            "token": "hetic",
+            "bw": "",
+            "act": 281.24
+          }
+        ]
+      },
+      {
+        "layer": 17,
+        "latent": 316,
+        "sign": "msa",
+        "cohens_d": -0.7193,
+        "delta_f": -10.322,
+        "mean_masri": 5.3512,
+        "mean_msa": 15.6733,
+        "top_promoted": [
+          {
+            "token": "ꗜ",
+            "bw": ""
+          },
+          {
+            "token": "𒅤",
+            "bw": ""
+          },
+          {
+            "token": "𒉶",
+            "bw": ""
+          },
+          {
+            "token": " PLDNN",
+            "bw": ""
+          },
+          {
+            "token": "<unused338>",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": "<unused687>",
+            "bw": ""
+          },
+          {
+            "token": "<unused1166>",
+            "bw": ""
+          },
+          {
+            "token": "<unused1077>",
+            "bw": ""
+          },
+          {
+            "token": "<unused366>",
+            "bw": ""
+          },
+          {
+            "token": "<unused201>",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p12:msa",
+            "token": "يته",
+            "bw": "yth",
+            "act": 415.38
+          },
+          {
+            "ref": "p30:msa",
+            "token": "درس",
+            "bw": "drs",
+            "act": 303.67
+          },
+          {
+            "ref": "p03:msa",
+            "token": "رف",
+            "bw": "rf",
+            "act": 278.82
+          },
+          {
+            "ref": "p12:masri",
+            "token": "ته",
+            "bw": "th",
+            "act": 194.52
+          },
+          {
+            "ref": "p11:masri",
+            "token": "عمل",
+            "bw": "Eml",
+            "act": 131.04
+          },
+          {
+            "ref": "p15:msa",
+            "token": "ني",
+            "bw": "ny",
+            "act": 107.55
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w10",
+            "token": "ّر",
+            "bw": "~r",
+            "act": 1312.82
+          },
+          {
+            "ref": "ar_w14",
+            "token": "لاً",
+            "bw": "lAF",
+            "act": 809.93
+          },
+          {
+            "ref": "ar_w30",
+            "token": "صف",
+            "bw": "Sf",
+            "act": 806.89
+          },
+          {
+            "ref": "ar_w4",
+            "token": " وجود",
+            "bw": "wjwd",
+            "act": 680.09
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w14",
+            "token": " address",
+            "bw": "",
+            "act": 2371.22
+          },
+          {
+            "ref": "en_w7",
+            "token": " emphasizes",
+            "bw": "",
+            "act": 2360.88
+          },
+          {
+            "ref": "en_w20",
+            "token": " reject",
+            "bw": "",
+            "act": 2317.34
+          },
+          {
+            "ref": "en_w24",
+            "token": " endorsing",
+            "bw": "",
+            "act": 2181.27
+          }
+        ]
+      }
+    ],
+    "19": [
+      {
+        "layer": 19,
+        "latent": 5621,
+        "sign": "masri",
+        "cohens_d": 2.8576,
+        "delta_f": 343.3203,
+        "mean_masri": 579.5285,
+        "mean_msa": 236.2082,
+        "top_promoted": [
+          {
+            "token": " đc",
+            "bw": ""
+          },
+          {
+            "token": " gitu",
+            "bw": ""
+          },
+          {
+            "token": "ってる",
+            "bw": ""
+          },
+          {
+            "token": " गाडी",
+            "bw": ""
+          },
+          {
+            "token": " nagyon",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": "ଣ୍",
+            "bw": ""
+          },
+          {
+            "token": " نخست",
+            "bw": "nxst"
+          },
+          {
+            "token": " నిర్",
+            "bw": ""
+          },
+          {
+            "token": " および",
+            "bw": ""
+          },
+          {
+            "token": " Quiz",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p07:masri",
+            "token": "كرة",
+            "bw": "krp",
+            "act": 1183.32
+          },
+          {
+            "ref": "p25:masri",
+            "token": " ده",
+            "bw": "dh",
+            "act": 1162.11
+          },
+          {
+            "ref": "p19:masri",
+            "token": "ى",
+            "bw": "Y",
+            "act": 1150.14
+          },
+          {
+            "ref": "p29:masri",
+            "token": "ز",
+            "bw": "z",
+            "act": 1127.45
+          },
+          {
+            "ref": "p09:masri",
+            "token": "ز",
+            "bw": "z",
+            "act": 1121.89
+          },
+          {
+            "ref": "p10:masri",
+            "token": "ز",
+            "bw": "z",
+            "act": 1121.89
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w39",
+            "token": " افت",
+            "bw": "Aft",
+            "act": 341.08
+          },
+          {
+            "ref": "ar_w14",
+            "token": " مثلا",
+            "bw": "mvlA",
+            "act": 337.63
+          },
+          {
+            "ref": "ar_w24",
+            "token": " مو",
+            "bw": "mw",
+            "act": 330.36
+          },
+          {
+            "ref": "ar_w39",
+            "token": "وجد",
+            "bw": "wjd",
+            "act": 265.91
+          }
+        ],
+        "top_en_wiki_tokens": []
+      },
+      {
+        "layer": 19,
+        "latent": 10759,
+        "sign": "masri",
+        "cohens_d": 2.4497,
+        "delta_f": 83.5422,
+        "mean_masri": 96.7962,
+        "mean_msa": 13.2541,
+        "top_promoted": [
+          {
+            "token": " pakai",
+            "bw": ""
+          },
+          {
+            "token": "不用",
+            "bw": ""
+          },
+          {
+            "token": "就不",
+            "bw": ""
+          },
+          {
+            "token": "เยอะ",
+            "bw": ""
+          },
+          {
+            "token": "唔",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": " և",
+            "bw": ""
+          },
+          {
+            "token": " あなた",
+            "bw": ""
+          },
+          {
+            "token": "有着",
+            "bw": ""
+          },
+          {
+            "token": "<unused1166>",
+            "bw": ""
+          },
+          {
+            "token": " तथा",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p25:masri",
+            "token": "جل",
+            "bw": "jl",
+            "act": 582.12
+          },
+          {
+            "ref": "p25:masri",
+            "token": " ده",
+            "bw": "dh",
+            "act": 547.22
+          },
+          {
+            "ref": "p07:masri",
+            "token": "كرة",
+            "bw": "krp",
+            "act": 498.45
+          },
+          {
+            "ref": "p25:masri",
+            "token": "بي",
+            "bw": "by",
+            "act": 497.5
+          },
+          {
+            "ref": "p26:masri",
+            "token": " جديدة",
+            "bw": "jdydp",
+            "act": 491.35
+          },
+          {
+            "ref": "p18:masri",
+            "token": "يه",
+            "bw": "yh",
+            "act": 464.49
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w22",
+            "token": " المواد",
+            "bw": "AlmwAd",
+            "act": 17.05
+          },
+          {
+            "ref": "ar_w21",
+            "token": "يد",
+            "bw": "yd",
+            "act": 10.37
+          }
+        ],
+        "top_en_wiki_tokens": []
+      },
+      {
+        "layer": 19,
+        "latent": 10384,
+        "sign": "masri",
+        "cohens_d": 2.1317,
+        "delta_f": 33.697,
+        "mean_masri": 39.1642,
+        "mean_msa": 5.4672,
+        "top_promoted": [
+          {
+            "token": " goodies",
+            "bw": ""
+          },
+          {
+            "token": "ꗜ",
+            "bw": ""
+          },
+          {
+            "token": " booming",
+            "bw": ""
+          },
+          {
+            "token": " PLDNN",
+            "bw": ""
+          },
+          {
+            "token": " vibe",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": "<unused147>",
+            "bw": ""
+          },
+          {
+            "token": " tomto",
+            "bw": ""
+          },
+          {
+            "token": "<unused1166>",
+            "bw": ""
+          },
+          {
+            "token": " Celine",
+            "bw": ""
+          },
+          {
+            "token": " downfall",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p10:masri",
+            "token": "ز",
+            "bw": "z",
+            "act": 301.23
+          },
+          {
+            "ref": "p09:masri",
+            "token": "ز",
+            "bw": "z",
+            "act": 301.23
+          },
+          {
+            "ref": "p29:masri",
+            "token": "ز",
+            "bw": "z",
+            "act": 300.3
+          },
+          {
+            "ref": "p25:masri",
+            "token": " ده",
+            "bw": "dh",
+            "act": 250.46
+          },
+          {
+            "ref": "p02:masri",
+            "token": "كم",
+            "bw": "km",
+            "act": 236.32
+          },
+          {
+            "ref": "p30:masri",
+            "token": " دلوقتي",
+            "bw": "dlwqty",
+            "act": 231.81
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w31",
+            "token": "ّة",
+            "bw": "~p",
+            "act": 301.43
+          },
+          {
+            "ref": "ar_w39",
+            "token": "ّة",
+            "bw": "~p",
+            "act": 191.04
+          },
+          {
+            "ref": "ar_w38",
+            "token": "ّة",
+            "bw": "~p",
+            "act": 185.41
+          },
+          {
+            "ref": "ar_w12",
+            "token": "ّة",
+            "bw": "~p",
+            "act": 183.89
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w35",
+            "token": " cooling",
+            "bw": "",
+            "act": 254.54
+          },
+          {
+            "ref": "en_w35",
+            "token": " the",
+            "bw": "",
+            "act": 128.15
+          },
+          {
+            "ref": "en_w34",
+            "token": " of",
+            "bw": "",
+            "act": 118.14
+          }
+        ]
+      },
+      {
+        "layer": 19,
+        "latent": 6107,
+        "sign": "masri",
+        "cohens_d": 1.9475,
+        "delta_f": 29.2615,
+        "mean_masri": 41.3054,
+        "mean_msa": 12.0439,
+        "top_promoted": [
+          {
+            "token": " británico",
+            "bw": ""
+          },
+          {
+            "token": "Britain",
+            "bw": ""
+          },
+          {
+            "token": " Inggris",
+            "bw": ""
+          },
+          {
+            "token": " британ",
+            "bw": ""
+          },
+          {
+            "token": " England",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": " Yangzhou",
+            "bw": ""
+          },
+          {
+            "token": " Minneapolis",
+            "bw": ""
+          },
+          {
+            "token": " Sinal",
+            "bw": ""
+          },
+          {
+            "token": " Cuban",
+            "bw": ""
+          },
+          {
+            "token": " Cuba",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p25:masri",
+            "token": " ده",
+            "bw": "dh",
+            "act": 233.32
+          },
+          {
+            "ref": "p19:masri",
+            "token": "ى",
+            "bw": "Y",
+            "act": 226.29
+          },
+          {
+            "ref": "p05:masri",
+            "token": " هن",
+            "bw": "hn",
+            "act": 221.43
+          },
+          {
+            "ref": "p16:masri",
+            "token": " النه",
+            "bw": "Alnh",
+            "act": 209.92
+          },
+          {
+            "ref": "p19:masri",
+            "token": "تر",
+            "bw": "tr",
+            "act": 197.8
+          },
+          {
+            "ref": "p30:masri",
+            "token": " بت",
+            "bw": "bt",
+            "act": 194.65
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w30",
+            "token": "حدة",
+            "bw": "Hdp",
+            "act": 572.57
+          },
+          {
+            "ref": "ar_w29",
+            "token": "ِر",
+            "bw": "ir",
+            "act": 211.03
+          },
+          {
+            "ref": "ar_w1",
+            "token": "ة",
+            "bw": "p",
+            "act": 209.0
+          },
+          {
+            "ref": "ar_w33",
+            "token": " حد",
+            "bw": "Hd",
+            "act": 195.65
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w4",
+            "token": " English",
+            "bw": "",
+            "act": 550.42
+          },
+          {
+            "ref": "en_w4",
+            "token": " English",
+            "bw": "",
+            "act": 485.97
+          },
+          {
+            "ref": "en_w4",
+            "token": "6",
+            "bw": "",
+            "act": 199.92
+          },
+          {
+            "ref": "en_w37",
+            "token": " Europe",
+            "bw": "",
+            "act": 181.71
+          }
+        ]
+      },
+      {
+        "layer": 19,
+        "latent": 15155,
+        "sign": "masri",
+        "cohens_d": 1.9306,
+        "delta_f": 58.4278,
+        "mean_masri": 78.9733,
+        "mean_msa": 20.5455,
+        "top_promoted": [
+          {
+            "token": " Igbo",
+            "bw": ""
+          },
+          {
+            "token": " Ibadan",
+            "bw": ""
+          },
+          {
+            "token": " bhai",
+            "bw": ""
+          },
+          {
+            "token": " হইবে",
+            "bw": ""
+          },
+          {
+            "token": " pata",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": "primarily",
+            "bw": ""
+          },
+          {
+            "token": " রুপ",
+            "bw": ""
+          },
+          {
+            "token": " primarily",
+            "bw": ""
+          },
+          {
+            "token": " chăm",
+            "bw": ""
+          },
+          {
+            "token": " Hiram",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p16:masri",
+            "token": "ة",
+            "bw": "p",
+            "act": 353.81
+          },
+          {
+            "ref": "p16:masri",
+            "token": "جة",
+            "bw": "jp",
+            "act": 318.01
+          },
+          {
+            "ref": "p25:masri",
+            "token": "جل",
+            "bw": "jl",
+            "act": 292.57
+          },
+          {
+            "ref": "p08:masri",
+            "token": "هر",
+            "bw": "hr",
+            "act": 264.4
+          },
+          {
+            "ref": "p20:masri",
+            "token": " ليه",
+            "bw": "lyh",
+            "act": 260.94
+          },
+          {
+            "ref": "p05:masri",
+            "token": "روح",
+            "bw": "rwH",
+            "act": 251.79
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w38",
+            "token": "ين",
+            "bw": "yn",
+            "act": 227.99
+          },
+          {
+            "ref": "ar_w7",
+            "token": "جين",
+            "bw": "jyn",
+            "act": 118.21
+          },
+          {
+            "ref": "ar_w38",
+            "token": "ائمة",
+            "bw": "A}mp",
+            "act": 113.13
+          },
+          {
+            "ref": "ar_w28",
+            "token": "ين",
+            "bw": "yn",
+            "act": 104.2
+          }
+        ],
+        "top_en_wiki_tokens": []
+      },
+      {
+        "layer": 19,
+        "latent": 13709,
+        "sign": "masri",
+        "cohens_d": 1.7197,
+        "delta_f": 28.8649,
+        "mean_masri": 34.936,
+        "mean_msa": 6.0711,
+        "top_promoted": [
+          {
+            "token": " goin",
+            "bw": ""
+          },
+          {
+            "token": " Ain",
+            "bw": ""
+          },
+          {
+            "token": " ain",
+            "bw": ""
+          },
+          {
+            "token": "Ain",
+            "bw": ""
+          },
+          {
+            "token": "goin",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": "🙉",
+            "bw": ""
+          },
+          {
+            "token": "ꗜ",
+            "bw": ""
+          },
+          {
+            "token": " endl",
+            "bw": ""
+          },
+          {
+            "token": "🐚",
+            "bw": ""
+          },
+          {
+            "token": "🦄",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p27:msa",
+            "token": " طيب",
+            "bw": "Tyb",
+            "act": 285.04
+          },
+          {
+            "ref": "p02:masri",
+            "token": "ب",
+            "bw": "b",
+            "act": 277.9
+          },
+          {
+            "ref": "p24:masri",
+            "token": "كلم",
+            "bw": "klm",
+            "act": 277.63
+          },
+          {
+            "ref": "p27:masri",
+            "token": " طيب",
+            "bw": "Tyb",
+            "act": 268.2
+          },
+          {
+            "ref": "p14:msa",
+            "token": "ال",
+            "bw": "Al",
+            "act": 257.45
+          },
+          {
+            "ref": "p02:masri",
+            "token": " بي",
+            "bw": "by",
+            "act": 256.64
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w1",
+            "token": "ّ",
+            "bw": "~",
+            "act": 186.08
+          },
+          {
+            "ref": "ar_w1",
+            "token": "أل",
+            "bw": ">l",
+            "act": 175.8
+          },
+          {
+            "ref": "ar_w30",
+            "token": "ّ",
+            "bw": "~",
+            "act": 145.45
+          },
+          {
+            "ref": "ar_w6",
+            "token": "ّل",
+            "bw": "~l",
+            "act": 140.17
+          }
+        ],
+        "top_en_wiki_tokens": []
+      },
+      {
+        "layer": 19,
+        "latent": 7387,
+        "sign": "masri",
+        "cohens_d": 1.5138,
+        "delta_f": 13.9612,
+        "mean_masri": 17.3611,
+        "mean_msa": 3.3999,
+        "top_promoted": [
+          {
+            "token": "Whilst",
+            "bw": ""
+          },
+          {
+            "token": " £",
+            "bw": ""
+          },
+          {
+            "token": " postcode",
+            "bw": ""
+          },
+          {
+            "token": " Whilst",
+            "bw": ""
+          },
+          {
+            "token": " specialises",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": " şi",
+            "bw": ""
+          },
+          {
+            "token": "および",
+            "bw": ""
+          },
+          {
+            "token": " flavorful",
+            "bw": ""
+          },
+          {
+            "token": " և",
+            "bw": ""
+          },
+          {
+            "token": "ज़ार",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p03:masri",
+            "token": " عارف",
+            "bw": "EArf",
+            "act": 202.82
+          },
+          {
+            "ref": "p09:masri",
+            "token": "ز",
+            "bw": "z",
+            "act": 183.48
+          },
+          {
+            "ref": "p10:masri",
+            "token": "ز",
+            "bw": "z",
+            "act": 183.48
+          },
+          {
+            "ref": "p29:masri",
+            "token": "ز",
+            "bw": "z",
+            "act": 181.86
+          },
+          {
+            "ref": "p26:masri",
+            "token": " دي",
+            "bw": "dy",
+            "act": 149.71
+          },
+          {
+            "ref": "p11:masri",
+            "token": "يه",
+            "bw": "yh",
+            "act": 131.28
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w22",
+            "token": " ذلك",
+            "bw": "*lk",
+            "act": 65.24
+          },
+          {
+            "ref": "ar_w16",
+            "token": "كما",
+            "bw": "kmA",
+            "act": 60.53
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w19",
+            "token": " had",
+            "bw": "",
+            "act": 95.44
+          },
+          {
+            "ref": "en_w24",
+            "token": " whilst",
+            "bw": "",
+            "act": 94.95
+          },
+          {
+            "ref": "en_w18",
+            "token": " as",
+            "bw": "",
+            "act": 94.93
+          },
+          {
+            "ref": "en_w0",
+            "token": " as",
+            "bw": "",
+            "act": 89.8
+          }
+        ]
+      },
+      {
+        "layer": 19,
+        "latent": 13335,
+        "sign": "masri",
+        "cohens_d": 1.4586,
+        "delta_f": 34.1176,
+        "mean_masri": 57.7377,
+        "mean_msa": 23.6201,
+        "top_promoted": [
+          {
+            "token": " Lukaku",
+            "bw": ""
+          },
+          {
+            "token": " bloke",
+            "bw": ""
+          },
+          {
+            "token": " lads",
+            "bw": ""
+          },
+          {
+            "token": " Colour",
+            "bw": ""
+          },
+          {
+            "token": "某",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": " emphasizing",
+            "bw": ""
+          },
+          {
+            "token": " eyeglasses",
+            "bw": ""
+          },
+          {
+            "token": " emphasizes",
+            "bw": ""
+          },
+          {
+            "token": " analyzed",
+            "bw": ""
+          },
+          {
+            "token": " trembling",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p27:masri",
+            "token": "ين",
+            "bw": "yn",
+            "act": 350.45
+          },
+          {
+            "ref": "p11:masri",
+            "token": "يه",
+            "bw": "yh",
+            "act": 349.02
+          },
+          {
+            "ref": "p10:masri",
+            "token": "يه",
+            "bw": "yh",
+            "act": 308.55
+          },
+          {
+            "ref": "p20:masri",
+            "token": " ليه",
+            "bw": "lyh",
+            "act": 304.96
+          },
+          {
+            "ref": "p16:masri",
+            "token": "جة",
+            "bw": "jp",
+            "act": 289.23
+          },
+          {
+            "ref": "p11:masri",
+            "token": "عمل",
+            "bw": "Eml",
+            "act": 263.98
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w0",
+            "token": "افة",
+            "bw": "Afp",
+            "act": 284.52
+          },
+          {
+            "ref": "ar_w27",
+            "token": "ّل",
+            "bw": "~l",
+            "act": 221.9
+          },
+          {
+            "ref": "ar_w2",
+            "token": "روف",
+            "bw": "rwf",
+            "act": 206.38
+          },
+          {
+            "ref": "ar_w12",
+            "token": "ان",
+            "bw": "An",
+            "act": 197.6
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w0",
+            "token": "hetic",
+            "bw": "",
+            "act": 199.05
+          },
+          {
+            "ref": "en_w14",
+            "token": " imposed",
+            "bw": "",
+            "act": 174.96
+          },
+          {
+            "ref": "en_w35",
+            "token": " effectively",
+            "bw": "",
+            "act": 156.49
+          },
+          {
+            "ref": "en_w17",
+            "token": "ened",
+            "bw": "",
+            "act": 153.74
+          }
+        ]
+      },
+      {
+        "layer": 19,
+        "latent": 4506,
+        "sign": "msa",
+        "cohens_d": -1.6282,
+        "delta_f": -95.9758,
+        "mean_masri": 147.7505,
+        "mean_msa": 243.7263,
+        "top_promoted": [
+          {
+            "token": "<unused1207>",
+            "bw": ""
+          },
+          {
+            "token": " افراد",
+            "bw": "AfrAd"
+          },
+          {
+            "token": " هذه",
+            "bw": "h*h"
+          },
+          {
+            "token": "<unused1191>",
+            "bw": ""
+          },
+          {
+            "token": "<unused366>",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": "\"/>",
+            "bw": ""
+          },
+          {
+            "token": "emphas",
+            "bw": ""
+          },
+          {
+            "token": " goodies",
+            "bw": ""
+          },
+          {
+            "token": " mite",
+            "bw": ""
+          },
+          {
+            "token": "<unused338>",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p04:msa",
+            "token": " ي",
+            "bw": "y",
+            "act": 911.63
+          },
+          {
+            "ref": "p13:msa",
+            "token": " أ",
+            "bw": ">",
+            "act": 874.5
+          },
+          {
+            "ref": "p15:msa",
+            "token": "ط",
+            "bw": "T",
+            "act": 872.29
+          },
+          {
+            "ref": "p08:msa",
+            "token": "صل",
+            "bw": "Sl",
+            "act": 850.71
+          },
+          {
+            "ref": "p13:msa",
+            "token": "لى",
+            "bw": "lY",
+            "act": 811.95
+          },
+          {
+            "ref": "p17:masri",
+            "token": "ت",
+            "bw": "t",
+            "act": 765.8
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w6",
+            "token": "ّل",
+            "bw": "~l",
+            "act": 1049.33
+          },
+          {
+            "ref": "ar_w14",
+            "token": " ي",
+            "bw": "y",
+            "act": 987.62
+          },
+          {
+            "ref": "ar_w11",
+            "token": "ّ",
+            "bw": "~",
+            "act": 948.18
+          },
+          {
+            "ref": "ar_w27",
+            "token": "ف",
+            "bw": "f",
+            "act": 928.34
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w23",
+            "token": "the",
+            "bw": "",
+            "act": 109.08
+          },
+          {
+            "ref": "en_w1",
+            "token": "In",
+            "bw": "",
+            "act": 108.27
+          },
+          {
+            "ref": "en_w37",
+            "token": "In",
+            "bw": "",
+            "act": 107.28
+          },
+          {
+            "ref": "en_w36",
+            "token": "In",
+            "bw": "",
+            "act": 107.28
+          }
+        ]
+      },
+      {
+        "layer": 19,
+        "latent": 5417,
+        "sign": "msa",
+        "cohens_d": -1.1287,
+        "delta_f": -25.3527,
+        "mean_masri": 14.8669,
+        "mean_msa": 40.2196,
+        "top_promoted": [
+          {
+            "token": "̆",
+            "bw": ""
+          },
+          {
+            "token": "̈",
+            "bw": ""
+          },
+          {
+            "token": "́",
+            "bw": ""
+          },
+          {
+            "token": "॔",
+            "bw": ""
+          },
+          {
+            "token": "̂",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": " إس",
+            "bw": "<s"
+          },
+          {
+            "token": "<unused1893>",
+            "bw": ""
+          },
+          {
+            "token": "ᵢ",
+            "bw": ""
+          },
+          {
+            "token": "𝐀",
+            "bw": ""
+          },
+          {
+            "token": "Δ",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p29:msa",
+            "token": "دا",
+            "bw": "dA",
+            "act": 312.94
+          },
+          {
+            "ref": "p23:msa",
+            "token": "من",
+            "bw": "mn",
+            "act": 189.01
+          },
+          {
+            "ref": "p07:msa",
+            "token": "دا",
+            "bw": "dA",
+            "act": 188.79
+          },
+          {
+            "ref": "p07:masri",
+            "token": "افر",
+            "bw": "Afr",
+            "act": 187.88
+          },
+          {
+            "ref": "p24:msa",
+            "token": " العربية",
+            "bw": "AlErbyp",
+            "act": 185.13
+          },
+          {
+            "ref": "p16:msa",
+            "token": "ئا",
+            "bw": "}A",
+            "act": 179.6
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w31",
+            "token": "ّة",
+            "bw": "~p",
+            "act": 339.47
+          },
+          {
+            "ref": "ar_w10",
+            "token": "ّة",
+            "bw": "~p",
+            "act": 283.42
+          },
+          {
+            "ref": "ar_w23",
+            "token": "ماً",
+            "bw": "mAF",
+            "act": 281.8
+          },
+          {
+            "ref": "ar_w10",
+            "token": "ّة",
+            "bw": "~p",
+            "act": 269.98
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w17",
+            "token": "ened",
+            "bw": "",
+            "act": 271.7
+          },
+          {
+            "ref": "en_w9",
+            "token": "os",
+            "bw": "",
+            "act": 198.6
+          },
+          {
+            "ref": "en_w18",
+            "token": " which",
+            "bw": "",
+            "act": 191.28
+          },
+          {
+            "ref": "en_w2",
+            "token": " organisational",
+            "bw": "",
+            "act": 188.29
+          }
+        ]
+      },
+      {
+        "layer": 19,
+        "latent": 2022,
+        "sign": "msa",
+        "cohens_d": -1.0584,
+        "delta_f": -11.4977,
+        "mean_masri": 6.2469,
+        "mean_msa": 17.7446,
+        "top_promoted": [
+          {
+            "token": "ꗜ",
+            "bw": ""
+          },
+          {
+            "token": "étrica",
+            "bw": ""
+          },
+          {
+            "token": "<unused338>",
+            "bw": ""
+          },
+          {
+            "token": "también",
+            "bw": ""
+          },
+          {
+            "token": " PLDNN",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": " tööt",
+            "bw": ""
+          },
+          {
+            "token": "ซ์",
+            "bw": ""
+          },
+          {
+            "token": "がない",
+            "bw": ""
+          },
+          {
+            "token": " クリーム",
+            "bw": ""
+          },
+          {
+            "token": " №",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p19:msa",
+            "token": " ست",
+            "bw": "st",
+            "act": 225.71
+          },
+          {
+            "ref": "p10:msa",
+            "token": " تريد",
+            "bw": "tryd",
+            "act": 198.71
+          },
+          {
+            "ref": "p13:msa",
+            "token": "ين",
+            "bw": "yn",
+            "act": 165.22
+          },
+          {
+            "ref": "p20:msa",
+            "token": "ذا",
+            "bw": "*A",
+            "act": 133.6
+          },
+          {
+            "ref": "p10:msa",
+            "token": "ذا",
+            "bw": "*A",
+            "act": 129.35
+          },
+          {
+            "ref": "p11:msa",
+            "token": "ذا",
+            "bw": "*A",
+            "act": 129.35
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w5",
+            "token": " حين",
+            "bw": "Hyn",
+            "act": 335.85
+          },
+          {
+            "ref": "ar_w23",
+            "token": "كون",
+            "bw": "kwn",
+            "act": 331.79
+          },
+          {
+            "ref": "ar_w30",
+            "token": " حسب",
+            "bw": "Hsb",
+            "act": 314.31
+          },
+          {
+            "ref": "ar_w17",
+            "token": " حين",
+            "bw": "Hyn",
+            "act": 306.63
+          }
+        ],
+        "top_en_wiki_tokens": []
+      },
+      {
+        "layer": 19,
+        "latent": 13632,
+        "sign": "msa",
+        "cohens_d": -1.0304,
+        "delta_f": -24.3659,
+        "mean_masri": 20.5407,
+        "mean_msa": 44.9066,
+        "top_promoted": [
+          {
+            "token": " fazer",
+            "bw": ""
+          },
+          {
+            "token": " зробити",
+            "bw": ""
+          },
+          {
+            "token": " hacer",
+            "bw": ""
+          },
+          {
+            "token": " использовать",
+            "bw": ""
+          },
+          {
+            "token": " être",
+            "bw": ""
+          }
+        ],
+        "top_demoted": [
+          {
+            "token": "<unused366>",
+            "bw": ""
+          },
+          {
+            "token": " rotates",
+            "bw": ""
+          },
+          {
+            "token": " slams",
+            "bw": ""
+          },
+          {
+            "token": " შეიძლება",
+            "bw": ""
+          },
+          {
+            "token": "<unused147>",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p05:msa",
+            "token": " ن",
+            "bw": "n",
+            "act": 368.93
+          },
+          {
+            "ref": "p05:masri",
+            "token": " هن",
+            "bw": "hn",
+            "act": 196.78
+          },
+          {
+            "ref": "p16:msa",
+            "token": " آ",
+            "bw": "|",
+            "act": 180.23
+          },
+          {
+            "ref": "p24:msa",
+            "token": " تت",
+            "bw": "tt",
+            "act": 175.82
+          },
+          {
+            "ref": "p04:msa",
+            "token": " ي",
+            "bw": "y",
+            "act": 173.17
+          },
+          {
+            "ref": "p07:msa",
+            "token": "أس",
+            "bw": ">s",
+            "act": 164.24
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w32",
+            "token": " أن",
+            "bw": ">n",
+            "act": 526.81
+          },
+          {
+            "ref": "ar_w32",
+            "token": " يمكن",
+            "bw": "ymkn",
+            "act": 525.97
+          },
+          {
+            "ref": "ar_w12",
+            "token": " بأن",
+            "bw": "b>n",
+            "act": 496.04
+          },
+          {
+            "ref": "ar_w27",
+            "token": " أن",
+            "bw": ">n",
+            "act": 465.33
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w12",
+            "token": " to",
+            "bw": "",
+            "act": 26.83
+          },
+          {
+            "ref": "en_w17",
+            "token": " Al",
+            "bw": "",
+            "act": 12.58
+          }
+        ]
+      }
+    ]
+  }
+}

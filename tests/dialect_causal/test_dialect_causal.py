@@ -484,3 +484,30 @@ def test_dla_bypass_identity_and_last_layer_zero_indirect(tiny_gemma2: Any) -> N
     s0 = dc._summarize_dla_pair(tot_l0_d, dir_d, base_d, 1.0)
     assert s0["delta_direct"] + s0["delta_indirect"] == pytest.approx(s0["delta_total"], abs=1e-5)
     assert abs(s0["delta_indirect"]) > 1e-3
+
+
+def test_sae_decompose_caa_exact_additivity() -> None:
+    torch.manual_seed(42)
+    d_model, n_lat = 12, 24
+    sae = dc.JumpReLUSAE(
+        w_enc=torch.randn(d_model, n_lat) * 0.3,
+        w_dec=torch.randn(n_lat, d_model) * 0.3,
+        b_enc=torch.zeros(n_lat),
+        b_dec=torch.randn(d_model) * 0.1,
+        threshold=torch.full((n_lat,), 0.1),
+    )
+    cnt_masri = [3, 4, 2, 5, 3, 4]
+    cnt_msa = [4, 3, 3, 2, 5, 4]
+    tok_masri = torch.randn(sum(cnt_masri), d_model) + 0.5
+    tok_msa = torch.randn(sum(cnt_msa), d_model) - 0.2
+    dec = dc.decompose_caa_with_sae(
+        sae, tok_masri, cnt_masri, tok_msa, cnt_msa, top_ks=(1, 4, 16, n_lat), batch_size=8
+    )
+    torch.testing.assert_close(
+        dec["v_sae_all"] + dec["v_sae_err"], dec["v_caa"], atol=1e-5, rtol=1e-5
+    )
+    torch.testing.assert_close(dec["top_k_vecs"][n_lat], dec["v_sae_all"], atol=1e-5, rtol=1e-5)
+    m = dec["metrics"]
+    assert m["proj_all"] + m["proj_err"] == pytest.approx(1.0, abs=1e-5)
+    assert m["fvu_masri"] + m["r2_masri"] == pytest.approx(1.0, abs=1e-5)
+    assert m["fvu_msa"] + m["r2_msa"] == pytest.approx(1.0, abs=1e-5)
