@@ -61,22 +61,26 @@ Python packages are required (`torch==2.5.1+rocm6.2`, `transformers==4.57.6`, `s
 
 | Role | Base model (cached snapshot) | Size / Shape (`bf16`) | JumpReLU SAE repo (`width_16k`) | Soft GPU cap |
 |---|---|---|---|---|
-| Primary candidate | `google/gemma-2-2b` (`c5ebcd40d208330abc697524c919956e692655cf`) | ~5.2 GB, 26 layers, `d=2304`, 256k vocab, `final_logit_softcapping=30.0` | `google/gemma-scope-2b-pt-res` (`layer_{L}/width_16k/canonical/params.npz`, ~75 MB/layer bf16, English-heavy) | 8 GiB |
-| Multilingual candidate / contrast | `google/gemma-3-4b-pt` (`cc012e0a6d0787b4adcc0fa2c4da74402494554d`) | ~7.8 GB text-only, 34 layers, `d=2560`, 262k vocab | `google/gemma-scope-2-4b-pt` (`resid_post/layer_{L}_width_16k_l0_medium/params.safetensors`, multilingual-trained) | 12 GiB **(my call)** |
+| **Primary** (promoted after Step 0) | `google/gemma-3-4b-pt` (`cc012e0a6d0787b4adcc0fa2c4da74402494554d`) | ~7.8 GB text-only, 34 layers, `d=2560`, 262k vocab | `google/gemma-scope-2-4b-pt` (`resid_post/layer_{L}_width_16k_l0_medium/params.safetensors` at anchors `L ∈ {9, 17, 22, 29}`; `resid_post_all` has `l0_small`/`l0_big` across all 34 layers) | 12 GiB |
+| Contrast (2-layer Scope 1 vs. 2) | `google/gemma-2-2b` (`c5ebcd40d208330abc697524c919956e692655cf`) | ~5.2 GB, 26 layers, `d=2304`, 256k vocab, `final_logit_softcapping=30.0` | `google/gemma-scope-2b-pt-res` (`layer_{L}/width_16k/average_l0_*/params.npz`, ~75 MB/layer bf16, English-heavy) | 8 GiB |
 
 - **Pure PyTorch loading:** load JumpReLU SAEs in ~25 lines via `hf_hub_download` + `np.load` /
   `safetensors.torch.load_file` (`relu(x @ W_enc + b_enc) * (pre > threshold)`). Use native PyTorch
   `register_forward_hook` on `model.model.layers[l]` rather than `TransformerLens` or `sae-lens` to avoid
   memory duplication and CUDA-only dependencies, and to share one code path across Gemma 2 and Gemma 3.
-- **Step-0 smoke test (before committing to the full run):** on 100 held-out `Dial2MSA` pairs + 100
-  English tweet/Wikipedia pairs, measure:
-  1. Arabic token fertility (tokens/word on MSA vs. Masri);
-  2. unsteered whole-word Masri-vs-MSA log-odds shift $\Delta_{\text{full}}$ across the 12 test pairs;
-  3. count of `16k` SAE latents with $|\text{Cohen's } d| > 0.5$ on Masri vs. MSA at mid-depth.
-- **Selection rule (my call):** if `gemma-2-2b` clears $\Delta_{\text{full}} \ge 1.0$ nats, run the full
-  suite on `gemma-2-2b` (for direct AxBench / SAEBench comparability) plus a 2-layer **Gemma Scope 1 vs.
-  Gemma Scope 2** contrast on `gemma-3-4b-pt` to test Al Ghussin et al. (2026). If `gemma-2-2b` sits near
-  the floor on Masri, log that negative honestly and run the full suite on `gemma-3-4b-pt` + Gemma Scope 2.
+- **Step-0 smoke test & outcome (2026-12-23):** run on 100 held-out `Dial2MSA` pairs + 100 English
+  tweet/Wikipedia pairs (per-token JumpReLU encoding before sentence pooling; `Dial2MSA` total = 3,328 →
+  `100 smoke / 200 setting / 3,028 verdict`).
+
+  | Model (SAE mid-depth) | Fertility (MSA / Masri) | `Δ_full` (95% CI) | Per-token `L0` | AR `\|d\| > 0.5` | EN `\|d\| > 0.5` | AR∩EN overlap | Time |
+  |---|---|---|---|---|---|---|---|
+  | `gemma-2-2b` (Scope 1, `L12`) | `1.873` / `1.960` | `+3.753` nats (`[3.40, 4.09]`) | `88.0–88.4` | `149` (`96` / `53`) | `998` | `44` (`29.5%`) | `52.0s` |
+  | **`gemma-3-4b-pt` (Scope 2, `L17`)** | **`1.795` / `1.798`** | **`+6.064` nats (`[5.56, 6.54]`)** | `63.0–64.3` | **`73`** (`44` / `29`) | `710` | **`25`** (`34.2%`; **`22/25` sign-aligned**) | `82.4s` |
+
+  Both models cleared `Δ_full >= 1.0` nats cleanly. Based on the stronger behavioral shift (`+6.06` vs.
+  `+3.75`, including `أين`/`فين`: `+4.25` vs. `+0.49`), balanced fertility (`0.003` gap), and sharper
+  multilingual SAE latents (`L10384`, `d = +2.32`), **`gemma-3-4b-pt` + Gemma Scope 2** is promoted to
+  primary, with `gemma-2-2b` + Gemma Scope 1 kept for the 2-layer cross-SAE contrast in Step 4.
 
 ## Data & Splits
 
@@ -138,23 +142,28 @@ Python packages are required (`torch==2.5.1+rocm6.2`, `transformers==4.57.6`, `s
   $$\Delta_{\text{direct}}(\ell) = \text{score}(\text{FinalNorm}(h_L + \Delta h_\ell) W_U) - \text{score}(\text{FinalNorm}(h_L) W_U), \qquad \Delta_{\text{indirect}}(\ell) = \Delta_{\text{total}}(\ell) - \Delta_{\text{direct}}(\ell).$$
   Plot both curves across depth so late-layer residual-skip bias (including layer $L-1$) cannot pass as
   downstream circuit computation.
-- **Step 4 — SAE clamping vs. CAA & "dark matter" decomposition.** At $\ell^*$ (and selected probe depths)
+- **Step 4 — SAE clamping vs. CAA & "dark matter" decomposition.** At $\ell^*$ and Gemma Scope 2's
+  deeper anchor layers (`L17`, `L22`, `L29`, plus `resid_post_all` if $\ell^*$ falls outside those anchors)
   on the exact same Shift-vs-Neutral-KL Pareto frontier, compare:
   - raw Gemma Scope `16k` top-$k$ clamping ($k \in \{1, 4, 16, 64\}$, reconstruction error preserved:
     $h \leftarrow h + \alpha \sum_{i \in S_k} \Delta f_i w_{\text{dec},i}$);
   - $v_{\text{SAE-all}} = \sum_i \Delta f_i w_{\text{dec},i}$ (full sparse projection of the mean
     difference);
   - $v_{\text{SAE-err}} = v_{\text{CAA}} - v_{\text{SAE-all}}$ (**SAE reconstruction error residual / "dark matter"**).
-  If both models pass Step 0, include a 2-layer **Gemma Scope 1 (English-heavy) vs. Gemma Scope 2
-  (multilingual)** contrast of the $v_{\text{SAE-all}}$ / $v_{\text{SAE-err}}$ split.
-- **Step 5 — Cross-lingual register vs. Masri dialect disentanglement.** Profile the top Masri SAE latents
-  on English tweets vs. English Wikipedia and Lebanese vs. Egyptian tweets. Partition $v_{\text{SAE-all}}$
-  into:
-  - $v_{\text{SAE-Masri-pure}}$: excluding latents with strong activation on English informality or shared
-    with Lebanese;
-  - $v_{\text{SAE-register}}$: the excluded cross-lingual informality latents alone.
-  Sweep both on the Pareto frontier, and apply the Masri CAA and SAE vectors to formal English prompts to
-  measure cross-lingual register leakage directly.
+  Include a 2-layer **Gemma Scope 1 (`gemma-2-2b`, English-heavy) vs. Gemma Scope 2 (`gemma-3-4b-pt`,
+  multilingual)** contrast of the $v_{\text{SAE-all}}$ / $v_{\text{SAE-err}}$ split.
+- **Step 5 — Three-way disentanglement: EN register vs. pan-colloquial vs. Egyptian-tilted.** The Step-0
+  Layer-17 microscope revealed three distinct populations among Masri-positive latents: cross-lingual
+  EN+AR slang (e.g., `L10384`, `L3772`, `L1067`, `L1564`), non-English / pan-Arabic colloquial firing
+  equally or higher on Lebanese (e.g., `L9522`, `L5816`, `L356`), and rare Egyptian-tilted candidates
+  (e.g., `L3461`). Profile Masri-positive SAE latents at $\ell^*$ and deeper anchors (`L17`, `L22`, `L29`)
+  on English tweets vs. English Wikipedia and Lebanese vs. Egyptian tweets, and partition $v_{\text{SAE-all}}$
+  into three disjoint buckets:
+  - $v_{\text{SAE-EN-register}}$: latents with $|d_{\text{EN}}| > 0.5$ and matching sign ($d_{\text{AR}} \cdot d_{\text{EN}} > 0$);
+  - $v_{\text{SAE-pan-colloq}}$: $|d_{\text{EN}}| \le 0.5$ and $d_{\text{EG vs. LB}} \le 0.3$ (pan-Arabic / non-English colloquial);
+  - $v_{\text{SAE-EG-specific}}$: $|d_{\text{EN}}| \le 0.5$ and $d_{\text{EG vs. LB}} > 0.3$ (**token-audited** to catch topic leaks before labeling as dialect).
+  Sweep all three on the Pareto frontier, and apply the Masri CAA and SAE vectors to formal English
+  prompts to measure cross-lingual register leakage directly.
 - **Step 6 — Causal necessity under Hydra self-repair.** On Masri openings, apply closed-form **LEACE**
   (Belrose et al. 2023) and **rank-1 directional orthogonalisation**
   ($h \leftarrow h - (\hat{v}_\ell^\top h)\hat{v}_\ell$, Arditi et al. 2024) at:
@@ -178,7 +187,7 @@ noisy wide CIs from passing on tiny point estimates), evaluated at a fixed neutr
 |---|---|---|---|
 | 1 | **CAA sufficiency (reproduction)** | Shift on `Dial2MSA`, OOD Youm7 log-odds, and `Sentence-ALDi` vs. **95th percentile** of antithetic MSA-split controls (MSA → Masri and Masri → MSA reported separately, plus worst-case leave-one-word-pair-out) | Reproduces distributed dialect steering if it clears the 95th percentile on both ID and OOD |
 | 2 | **Downstream circuit use (DLA bypass)** | Indirect fraction $\Delta_{\text{indirect}} / \Delta_{\text{total}}$ at $\ell^*$ (limit: `>= 0.25` **(my call)**) | Separates downstream computation from direct unembedding projection |
-| 3 | **SAE latents vs. dark matter & register** | Side-by-side Pareto shifts for $v_{\text{CAA}}$, raw SAE top-$k$, $v_{\text{SAE-all}}$, $v_{\text{SAE-err}}$, $v_{\text{SAE-Masri-pure}}$, and $v_{\text{SAE-register}}$ | Every outcome is informative: sparse wins, dark matter dominates, or register dominates |
+| 3 | **SAE latents vs. dark matter & 3-way register split** | Side-by-side Pareto shifts for $v_{\text{CAA}}$, raw SAE top-$k$, $v_{\text{SAE-all}}$, $v_{\text{SAE-err}}$, $v_{\text{SAE-EN-register}}$, $v_{\text{SAE-pan-colloq}}$, and $v_{\text{SAE-EG-specific}}$ | Every outcome is informative: sparse wins, dark matter dominates, EN register dominates, or pan-colloquial dominates |
 | 4 | **Causal necessity (Hydra audit)** | Drop in Masri log-odds and `Sentence-ALDi` under single-layer vs. window vs. multi-layer LEACE / orthogonalisation (neutral-text `KL <= 0.15` nats) | Exposes whether the linear subspace is necessary or repaired downstream |
 
 ### Unit-Tested Invariants (CPU, tiny random Gemma config, before any real score)
@@ -188,6 +197,9 @@ noisy wide CIs from passing on tiny point estimates), evaluated at a fixed neutr
   `RMSNorm` and `final_logit_softcapping=30.0`;
 - pure-PyTorch JumpReLU encode/decode matches reference math (`relu(x @ W_enc + b_enc) * (pre > threshold)`);
 - `<bos>` position 0 is excluded from all mean, covariance, and SAE statistics;
+- JumpReLU SAE encoding runs **per non-`<bos>` token before sentence pooling** (encoding sentence-averaged
+  residuals in Step 0 initially collapsed `L0` from `88` to `14.7` and hid all 44 AR∩EN overlapping
+  latents);
 - LEACE reduces linear-probe correlation on the training covariance to 0 (closed-form check);
 - antithetic control pairs have exact zero first-order mean drift.
 
@@ -198,6 +210,10 @@ noisy wide CIs from passing on tiny point estimates), evaluated at a fixed neutr
   $v_{\text{SAE-err}}$ and the Gemma Scope 2 multilingual contrast).
 - `Sentence-ALDi` measures general dialectness rather than Egyptian-only dialectness; it is paired with
   regional EG/LB word-pair and tweet diagnostics.
+- Unmatched `EG` vs. `LB` tweets still carry world/diaspora topic leaks even after `nb11`'s place-name
+  filter (in Step 0, `L4760` = `Britain`, `L11277` = `Jamaica`, `L12364` = `Massachusetts`, `L14881` =
+  `Bronx/NYPD`). Causal claims therefore rest strictly on meaning-matched `Dial2MSA` and single-newspaper
+  `Youm7`, and any `EG`-tilted latent is token-audited before labeling it dialect.
 - Linear/SAE subspace necessity does not rule out nonlinear multi-feature circuits (left for `nb13`).
 - One model family (Gemma 2 / 3), up to 4B parameters, parallel-tweet extraction.
 

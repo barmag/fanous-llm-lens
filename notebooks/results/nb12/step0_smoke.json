@@ -1,0 +1,644 @@
+{
+  "seed": 0,
+  "n_dial2msa_total": 3328,
+  "split_counts": {
+    "smoke": 100,
+    "setting": 200,
+    "verdict": 3028
+  },
+  "n_en_register_smoke": 100,
+  "models": {
+    "gemma-2-2b": {
+      "label": "gemma-2-2b",
+      "model": "google/gemma-2-2b",
+      "revision": "c5ebcd40d208330abc697524c919956e692655cf",
+      "sae_repo": "google/gemma-scope-2b-pt-res",
+      "sae_layer": 12,
+      "sae_file": "layer_12/width_16k/average_l0_82/params.npz",
+      "gpu_cap_gb": 8.0,
+      "elapsed_sec": 52.0,
+      "fertility_msa": 1.873,
+      "fertility_masri": 1.96,
+      "delta_full_mean": 3.7525,
+      "delta_full_ci95": [
+        3.4027,
+        4.0931
+      ],
+      "per_word_shift": [
+        {
+          "english": "want",
+          "msa": "أريد",
+          "masri": "عايز",
+          "shift": 4.0453
+        },
+        {
+          "english": "what",
+          "msa": "ماذا",
+          "masri": "ايه",
+          "shift": 4.6129
+        },
+        {
+          "english": "now",
+          "msa": "الآن",
+          "masri": "دلوقتي",
+          "shift": 4.0185
+        },
+        {
+          "english": "this",
+          "msa": "هذا",
+          "masri": "ده",
+          "shift": 3.6675
+        },
+        {
+          "english": "very",
+          "msa": "جدا",
+          "masri": "اوي",
+          "shift": 1.8269
+        },
+        {
+          "english": "where",
+          "msa": "أين",
+          "masri": "فين",
+          "shift": 0.4858
+        },
+        {
+          "english": "like this",
+          "msa": "هكذا",
+          "masri": "كده",
+          "shift": 5.031
+        },
+        {
+          "english": "why",
+          "msa": "لماذا",
+          "masri": "ليه",
+          "shift": 4.4793
+        },
+        {
+          "english": "how",
+          "msa": "كيف",
+          "masri": "ازاي",
+          "shift": 2.8208
+        },
+        {
+          "english": "not",
+          "msa": "ليس",
+          "masri": "مش",
+          "shift": 4.1346
+        },
+        {
+          "english": "also",
+          "msa": "أيضا",
+          "masri": "كمان",
+          "shift": 5.3443
+        },
+        {
+          "english": "which",
+          "msa": "الذي",
+          "masri": "اللي",
+          "shift": 4.5627
+        }
+      ],
+      "sae_ar_masri_vs_msa": {
+        "n_abs_d_gt_05": 149,
+        "n_pos_gt_05": 96,
+        "n_neg_gt_05": 53,
+        "max_abs_d": 1.9182543754577637,
+        "active_l0_pos": 88.0,
+        "active_l0_neg": 88.38,
+        "top_10": [
+          {
+            "latent": 15506,
+            "cohens_d": 1.9183,
+            "mean_pos": 5.4971,
+            "mean_neg": 1.9312
+          },
+          {
+            "latent": 7903,
+            "cohens_d": 1.8379,
+            "mean_pos": 0.7479,
+            "mean_neg": 0.0715
+          },
+          {
+            "latent": 16175,
+            "cohens_d": 1.8117,
+            "mean_pos": 1.2471,
+            "mean_neg": 0.3354
+          },
+          {
+            "latent": 15792,
+            "cohens_d": 1.7917,
+            "mean_pos": 1.4319,
+            "mean_neg": 0.3495
+          },
+          {
+            "latent": 7590,
+            "cohens_d": 1.7564,
+            "mean_pos": 0.9046,
+            "mean_neg": 0.1785
+          },
+          {
+            "latent": 10474,
+            "cohens_d": 1.7145,
+            "mean_pos": 2.3077,
+            "mean_neg": 0.6371
+          },
+          {
+            "latent": 3751,
+            "cohens_d": 1.6687,
+            "mean_pos": 1.594,
+            "mean_neg": 0.5922
+          },
+          {
+            "latent": 7507,
+            "cohens_d": 1.4778,
+            "mean_pos": 14.7161,
+            "mean_neg": 12.0505
+          },
+          {
+            "latent": 5882,
+            "cohens_d": 1.4312,
+            "mean_pos": 0.6767,
+            "mean_neg": 0.0794
+          },
+          {
+            "latent": 11549,
+            "cohens_d": -1.4072,
+            "mean_pos": 0.7176,
+            "mean_neg": 1.6692
+          }
+        ]
+      },
+      "sae_en_tweet_vs_wiki": {
+        "n_abs_d_gt_05": 998,
+        "n_pos_gt_05": 469,
+        "n_neg_gt_05": 529,
+        "max_abs_d": 1.8569867610931396,
+        "active_l0_pos": 80.16,
+        "active_l0_neg": 87.25,
+        "top_10": [
+          {
+            "latent": 8806,
+            "cohens_d": -1.857,
+            "mean_pos": 1.0361,
+            "mean_neg": 5.6918
+          },
+          {
+            "latent": 304,
+            "cohens_d": -1.5696,
+            "mean_pos": 0.6798,
+            "mean_neg": 1.5472
+          },
+          {
+            "latent": 4385,
+            "cohens_d": -1.4908,
+            "mean_pos": 0.0218,
+            "mean_neg": 0.4614
+          },
+          {
+            "latent": 6622,
+            "cohens_d": -1.4223,
+            "mean_pos": 0.2113,
+            "mean_neg": 0.9849
+          },
+          {
+            "latent": 12376,
+            "cohens_d": -1.3827,
+            "mean_pos": 0.1649,
+            "mean_neg": 0.7559
+          },
+          {
+            "latent": 2868,
+            "cohens_d": -1.3514,
+            "mean_pos": 0.0208,
+            "mean_neg": 1.655
+          },
+          {
+            "latent": 2404,
+            "cohens_d": -1.3162,
+            "mean_pos": 0.1173,
+            "mean_neg": 1.8798
+          },
+          {
+            "latent": 11294,
+            "cohens_d": -1.2737,
+            "mean_pos": 0.0055,
+            "mean_neg": 0.5298
+          },
+          {
+            "latent": 9472,
+            "cohens_d": -1.2698,
+            "mean_pos": 0.0103,
+            "mean_neg": 0.2946
+          },
+          {
+            "latent": 9566,
+            "cohens_d": -1.2585,
+            "mean_pos": 0.0033,
+            "mean_neg": 0.8636
+          }
+        ]
+      },
+      "sae_overlap_abs_d_gt_05": 44,
+      "example_tokenizations": [
+        {
+          "id": "p01",
+          "english": "We are students.",
+          "side": "msa",
+          "text": "نحن طلاب",
+          "buckwalter": "nHn TlAb",
+          "n_pieces": 4,
+          "pieces": [
+            "ن",
+            "حن",
+            " طل",
+            "اب"
+          ]
+        },
+        {
+          "id": "p01",
+          "english": "We are students.",
+          "side": "masri",
+          "text": "احنا طلبة",
+          "buckwalter": "AHnA Tlbp",
+          "n_pieces": 4,
+          "pieces": [
+            "اح",
+            "نا",
+            " طلب",
+            "ة"
+          ]
+        },
+        {
+          "id": "p05",
+          "english": "We won't go.",
+          "side": "msa",
+          "text": "لن نذهب",
+          "buckwalter": "ln n*hb",
+          "n_pieces": 3,
+          "pieces": [
+            "لن",
+            " ن",
+            "ذهب"
+          ]
+        },
+        {
+          "id": "p05",
+          "english": "We won't go.",
+          "side": "masri",
+          "text": "مش هنروح",
+          "buckwalter": "m$ hnrwH",
+          "n_pieces": 3,
+          "pieces": [
+            "مش",
+            " هن",
+            "روح"
+          ]
+        },
+        {
+          "id": "p15",
+          "english": "Give me the book.",
+          "side": "msa",
+          "text": "أعطني الكتاب",
+          "buckwalter": ">ETny AlktAb",
+          "n_pieces": 4,
+          "pieces": [
+            "أ",
+            "ع",
+            "طني",
+            " الكتاب"
+          ]
+        },
+        {
+          "id": "p15",
+          "english": "Give me the book.",
+          "side": "masri",
+          "text": "إديني الكتاب",
+          "buckwalter": "<dyny AlktAb",
+          "n_pieces": 4,
+          "pieces": [
+            "إ",
+            "د",
+            "يني",
+            " الكتاب"
+          ]
+        }
+      ]
+    },
+    "gemma-3-4b-pt": {
+      "label": "gemma-3-4b-pt",
+      "model": "google/gemma-3-4b-pt",
+      "revision": "cc012e0a6d0787b4adcc0fa2c4da74402494554d",
+      "sae_repo": "google/gemma-scope-2-4b-pt",
+      "sae_layer": 17,
+      "sae_file": "resid_post/layer_17_width_16k_l0_medium/params.safetensors",
+      "gpu_cap_gb": 12.0,
+      "elapsed_sec": 82.4,
+      "fertility_msa": 1.795,
+      "fertility_masri": 1.798,
+      "delta_full_mean": 6.0637,
+      "delta_full_ci95": [
+        5.5583,
+        6.5434
+      ],
+      "per_word_shift": [
+        {
+          "english": "want",
+          "msa": "أريد",
+          "masri": "عايز",
+          "shift": 6.112
+        },
+        {
+          "english": "what",
+          "msa": "ماذا",
+          "masri": "ايه",
+          "shift": 6.9881
+        },
+        {
+          "english": "now",
+          "msa": "الآن",
+          "masri": "دلوقتي",
+          "shift": 7.5602
+        },
+        {
+          "english": "this",
+          "msa": "هذا",
+          "masri": "ده",
+          "shift": 6.495
+        },
+        {
+          "english": "very",
+          "msa": "جدا",
+          "masri": "اوي",
+          "shift": 2.4446
+        },
+        {
+          "english": "where",
+          "msa": "أين",
+          "masri": "فين",
+          "shift": 4.2499
+        },
+        {
+          "english": "like this",
+          "msa": "هكذا",
+          "masri": "كده",
+          "shift": 6.9781
+        },
+        {
+          "english": "why",
+          "msa": "لماذا",
+          "masri": "ليه",
+          "shift": 7.3178
+        },
+        {
+          "english": "how",
+          "msa": "كيف",
+          "masri": "ازاي",
+          "shift": 5.6971
+        },
+        {
+          "english": "not",
+          "msa": "ليس",
+          "masri": "مش",
+          "shift": 6.4942
+        },
+        {
+          "english": "also",
+          "msa": "أيضا",
+          "masri": "كمان",
+          "shift": 6.3148
+        },
+        {
+          "english": "which",
+          "msa": "الذي",
+          "masri": "اللي",
+          "shift": 6.1128
+        }
+      ],
+      "sae_ar_masri_vs_msa": {
+        "n_abs_d_gt_05": 73,
+        "n_pos_gt_05": 44,
+        "n_neg_gt_05": 29,
+        "max_abs_d": 2.321840524673462,
+        "active_l0_pos": 64.32,
+        "active_l0_neg": 63.04,
+        "top_10": [
+          {
+            "latent": 10384,
+            "cohens_d": 2.3218,
+            "mean_pos": 45.2489,
+            "mean_neg": 5.0797
+          },
+          {
+            "latent": 9522,
+            "cohens_d": 1.9895,
+            "mean_pos": 83.3462,
+            "mean_neg": 16.1718
+          },
+          {
+            "latent": 5816,
+            "cohens_d": 1.6806,
+            "mean_pos": 139.9408,
+            "mean_neg": 43.0258
+          },
+          {
+            "latent": 1067,
+            "cohens_d": 1.4232,
+            "mean_pos": 18.9026,
+            "mean_neg": 2.6003
+          },
+          {
+            "latent": 356,
+            "cohens_d": 1.303,
+            "mean_pos": 101.2232,
+            "mean_neg": 32.2677
+          },
+          {
+            "latent": 8212,
+            "cohens_d": 1.2043,
+            "mean_pos": 13.7303,
+            "mean_neg": 2.1034
+          },
+          {
+            "latent": 3461,
+            "cohens_d": 1.1125,
+            "mean_pos": 25.9478,
+            "mean_neg": 12.5765
+          },
+          {
+            "latent": 3772,
+            "cohens_d": 1.0772,
+            "mean_pos": 26.8348,
+            "mean_neg": 7.0862
+          },
+          {
+            "latent": 2759,
+            "cohens_d": 0.9791,
+            "mean_pos": 8.1762,
+            "mean_neg": 2.3552
+          },
+          {
+            "latent": 1051,
+            "cohens_d": -0.9788,
+            "mean_pos": 100.5173,
+            "mean_neg": 150.5037
+          }
+        ]
+      },
+      "sae_en_tweet_vs_wiki": {
+        "n_abs_d_gt_05": 710,
+        "n_pos_gt_05": 373,
+        "n_neg_gt_05": 337,
+        "max_abs_d": 2.764573574066162,
+        "active_l0_pos": 58.35,
+        "active_l0_neg": 58.58,
+        "top_10": [
+          {
+            "latent": 203,
+            "cohens_d": -2.7646,
+            "mean_pos": 2.2811,
+            "mean_neg": 69.5694
+          },
+          {
+            "latent": 598,
+            "cohens_d": -1.8494,
+            "mean_pos": 0.0,
+            "mean_neg": 18.3798
+          },
+          {
+            "latent": 208,
+            "cohens_d": -1.7333,
+            "mean_pos": 6.8894,
+            "mean_neg": 74.6704
+          },
+          {
+            "latent": 371,
+            "cohens_d": -1.6888,
+            "mean_pos": 4.7414,
+            "mean_neg": 53.6654
+          },
+          {
+            "latent": 589,
+            "cohens_d": -1.6043,
+            "mean_pos": 2.861,
+            "mean_neg": 21.3644
+          },
+          {
+            "latent": 2725,
+            "cohens_d": -1.5537,
+            "mean_pos": 1.1722,
+            "mean_neg": 42.3066
+          },
+          {
+            "latent": 2511,
+            "cohens_d": -1.4517,
+            "mean_pos": 33.6129,
+            "mean_neg": 77.1872
+          },
+          {
+            "latent": 568,
+            "cohens_d": -1.4166,
+            "mean_pos": 2.5026,
+            "mean_neg": 44.9895
+          },
+          {
+            "latent": 19,
+            "cohens_d": -1.3865,
+            "mean_pos": 9.2332,
+            "mean_neg": 62.0128
+          },
+          {
+            "latent": 108,
+            "cohens_d": -1.371,
+            "mean_pos": 23.0005,
+            "mean_neg": 83.7561
+          }
+        ]
+      },
+      "sae_overlap_abs_d_gt_05": 25,
+      "example_tokenizations": [
+        {
+          "id": "p01",
+          "english": "We are students.",
+          "side": "msa",
+          "text": "نحن طلاب",
+          "buckwalter": "nHn TlAb",
+          "n_pieces": 3,
+          "pieces": [
+            "ن",
+            "حن",
+            " طلاب"
+          ]
+        },
+        {
+          "id": "p01",
+          "english": "We are students.",
+          "side": "masri",
+          "text": "احنا طلبة",
+          "buckwalter": "AHnA Tlbp",
+          "n_pieces": 3,
+          "pieces": [
+            "احنا",
+            " طلب",
+            "ة"
+          ]
+        },
+        {
+          "id": "p05",
+          "english": "We won't go.",
+          "side": "msa",
+          "text": "لن نذهب",
+          "buckwalter": "ln n*hb",
+          "n_pieces": 3,
+          "pieces": [
+            "لن",
+            " ن",
+            "ذهب"
+          ]
+        },
+        {
+          "id": "p05",
+          "english": "We won't go.",
+          "side": "masri",
+          "text": "مش هنروح",
+          "buckwalter": "m$ hnrwH",
+          "n_pieces": 3,
+          "pieces": [
+            "مش",
+            " هن",
+            "روح"
+          ]
+        },
+        {
+          "id": "p15",
+          "english": "Give me the book.",
+          "side": "msa",
+          "text": "أعطني الكتاب",
+          "buckwalter": ">ETny AlktAb",
+          "n_pieces": 5,
+          "pieces": [
+            "أ",
+            "ع",
+            "ط",
+            "ني",
+            " الكتاب"
+          ]
+        },
+        {
+          "id": "p15",
+          "english": "Give me the book.",
+          "side": "masri",
+          "text": "إديني الكتاب",
+          "buckwalter": "<dyny AlktAb",
+          "n_pieces": 4,
+          "pieces": [
+            "إ",
+            "د",
+            "يني",
+            " الكتاب"
+          ]
+        }
+      ]
+    }
+  },
+  "torch": "2.5.1+rocm6.2"
+}
