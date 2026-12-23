@@ -21,7 +21,8 @@ The goal is twofold:
 ## Scope (what's in)
 
 - Probing, circuit discovery, and SAE-style feature analysis on **small** models
-  (Pythia-70m through ~1.5B params; GPT-2 family; TinyStories-class models)
+  (Pythia-70m through ~4B params for fast interactive runs, up to ~12B bf16 for targeted checks;
+  GPT-2, Gemma 2/3, Tiny Aya, TinyStories-class models)
 - Comparative experiments: how does a model handle MSA vs Masri inputs? Where does
   the dialect signal live in the residual stream?
 - Tooling: notebooks, CLI commands, and (eventually) a small Streamlit/Gradio UI
@@ -39,11 +40,12 @@ The goal is twofold:
 
 ## Substrate constraints
 
-- AMD Strix Halo iGPU. ROCm 6.4 nightly. **No CUDA-only libraries.**
-- ~24-32GB unified memory. Plan for memory-tight experiments.
-- Throughput reference: 70M-1.5B fp16 runs cleanly; 7B fp16 is interactive ceiling;
-  larger needs quantisation. Mech interp norms (small models for tractability) are
-  the *natural* fit here, not a compromise.
+- AMD Strix Halo iGPU (Radeon 8060S). ROCm (torch 2.5.1+rocm6.2 / ROCm 6.4). **No CUDA-only libraries.**
+- 128 GB unified memory (~124 GiB Linux / ~121 GiB GPU-addressable). Plenty of headroom for bf16/fp16
+  models up to 12B; keeping experiments fast (<10 min) favours small models (70M–4B).
+- Throughput reference: 70M–4B bf16/fp16 runs comfortably and interactively; 12B bf16 fits cleanly in
+  unified memory for targeted checks; larger models need quantisation. Mech interp norms (small models
+  for tractability) are a deliberate choice here, not a memory constraint.
 
 ## Conventions
 

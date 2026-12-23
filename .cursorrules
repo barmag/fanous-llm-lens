@@ -10,10 +10,10 @@ Two distinct audiences — design choices should serve both:
 - Egyptian Arabic users / linguists (need plain-language explanations, Arabic-script-aware UIs)
 
 ## Substrate
-- AMD Strix Halo iGPU (Radeon 8060S, ~24-32GB unified memory)
-- ROCm 6.4 nightly (NOT CUDA — torch sees ROCm via the CUDA API, but assume no NVIDIA-only libs)
+- AMD Strix Halo iGPU (Radeon 8060S, 128 GB unified memory — ~124 GiB Linux / ~121 GiB GPU-addressable)
+- ROCm (torch 2.5.1+rocm6.2 / ROCm 6.4; NOT CUDA — torch sees ROCm via the CUDA API, no NVIDIA-only libs)
 - Linux Fedora 43, Python 3.11+
-- Throughput baseline: 70M-1.5B param models run cleanly; 7B fp16 is the practical ceiling for interactive work
+- Throughput baseline: 70M–4B param models run fast interactively; 12B bf16 fits cleanly in unified memory for targeted checks
 
 ## Stack
 - Package manager: `uv` (not pip directly)
