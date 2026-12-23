@@ -1,0 +1,536 @@
+{
+  "model": "google/gemma-3-4b-pt",
+  "revision": "cc012e0a6d0787b4adcc0fa2c4da74402494554d",
+  "seed": 0,
+  "elapsed_sec": 163.0,
+  "n_verdict_eval": 300,
+  "micro_12_pairs": {
+    "n_pairs": 300,
+    "mean": 6.0384,
+    "ci95": [
+      5.7794,
+      6.3054
+    ],
+    "per_word": [
+      {
+        "english": "want",
+        "msa": "أريد",
+        "masri": "عايز",
+        "shift": 6.1771
+      },
+      {
+        "english": "what",
+        "msa": "ماذا",
+        "masri": "ايه",
+        "shift": 6.9517
+      },
+      {
+        "english": "now",
+        "msa": "الآن",
+        "masri": "دلوقتي",
+        "shift": 7.6297
+      },
+      {
+        "english": "this",
+        "msa": "هذا",
+        "masri": "ده",
+        "shift": 6.3405
+      },
+      {
+        "english": "very",
+        "msa": "جدا",
+        "masri": "اوي",
+        "shift": 2.2364
+      },
+      {
+        "english": "where",
+        "msa": "أين",
+        "masri": "فين",
+        "shift": 4.5825
+      },
+      {
+        "english": "like this",
+        "msa": "هكذا",
+        "masri": "كده",
+        "shift": 6.9045
+      },
+      {
+        "english": "why",
+        "msa": "لماذا",
+        "masri": "ليه",
+        "shift": 7.2518
+      },
+      {
+        "english": "how",
+        "msa": "كيف",
+        "masri": "ازاي",
+        "shift": 5.5842
+      },
+      {
+        "english": "not",
+        "msa": "ليس",
+        "masri": "مش",
+        "shift": 6.43
+      },
+      {
+        "english": "also",
+        "msa": "أيضا",
+        "masri": "كمان",
+        "shift": 6.3461
+      },
+      {
+        "english": "which",
+        "msa": "الذي",
+        "masri": "اللي",
+        "shift": 6.0261
+      }
+    ]
+  },
+  "micro_7_egy_vs_leb": {
+    "n_meanings": 7,
+    "shift_egy_7": {
+      "mean": 6.5483,
+      "ci95": [
+        6.2596,
+        6.8379
+      ]
+    },
+    "shift_leb_7": {
+      "mean": 3.9808,
+      "ci95": [
+        3.7947,
+        4.1733
+      ]
+    },
+    "diff_egy_minus_leb": {
+      "mean": 2.5674,
+      "ci95": [
+        2.3944,
+        2.7243
+      ]
+    },
+    "per_meaning": [
+      {
+        "english": "want",
+        "msa": "أريد",
+        "masri": "عايز",
+        "lebanese": "بدي",
+        "shift_egy": 6.1771,
+        "shift_leb": 2.3178,
+        "diff": 3.8593
+      },
+      {
+        "english": "what",
+        "msa": "ماذا",
+        "masri": "ايه",
+        "lebanese": "شو",
+        "shift_egy": 6.9517,
+        "shift_leb": 6.4621,
+        "diff": 0.4896
+      },
+      {
+        "english": "now",
+        "msa": "الآن",
+        "masri": "دلوقتي",
+        "lebanese": "هلق",
+        "shift_egy": 7.6297,
+        "shift_leb": 5.2123,
+        "diff": 2.4174
+      },
+      {
+        "english": "this",
+        "msa": "هذا",
+        "masri": "ده",
+        "lebanese": "هيدا",
+        "shift_egy": 6.3405,
+        "shift_leb": 4.137,
+        "diff": 2.2035
+      },
+      {
+        "english": "where",
+        "msa": "أين",
+        "masri": "فين",
+        "lebanese": "وين",
+        "shift_egy": 4.5825,
+        "shift_leb": 2.1794,
+        "diff": 2.4031
+      },
+      {
+        "english": "like this",
+        "msa": "هكذا",
+        "masri": "كده",
+        "lebanese": "هيك",
+        "shift_egy": 6.9045,
+        "shift_leb": 4.2328,
+        "diff": 2.6717
+      },
+      {
+        "english": "why",
+        "msa": "لماذا",
+        "masri": "ليه",
+        "lebanese": "ليش",
+        "shift_egy": 7.2518,
+        "shift_leb": 3.3244,
+        "diff": 3.9274
+      }
+    ]
+  },
+  "parallel_clause": {
+    "n_pairs": 298,
+    "mean": 1.5718,
+    "ci95": [
+      1.4464,
+      1.7
+    ],
+    "mean_on_masri_open": 0.6375,
+    "mean_on_msa_open": -0.9343
+  },
+  "regional_tweet_diagnostic": {
+    "n_per_side": 200,
+    "metric": "log P(leb) - log P(msa) on LB minus EG tweets (diagnostic only)",
+    "mean": 0.599,
+    "ci95": [
+      0.3466,
+      0.8636
+    ],
+    "per_meaning": [
+      {
+        "english": "want",
+        "msa": "أريد",
+        "lebanese": "بدي",
+        "shift": 0.575
+      },
+      {
+        "english": "what",
+        "msa": "ماذا",
+        "lebanese": "شو",
+        "shift": 0.0074
+      },
+      {
+        "english": "now",
+        "msa": "الآن",
+        "lebanese": "هلق",
+        "shift": 0.103
+      },
+      {
+        "english": "this",
+        "msa": "هذا",
+        "lebanese": "هيدا",
+        "shift": -0.0552
+      },
+      {
+        "english": "where",
+        "msa": "أين",
+        "lebanese": "وين",
+        "shift": 0.7824
+      },
+      {
+        "english": "like this",
+        "msa": "هكذا",
+        "lebanese": "هيك",
+        "shift": 1.411
+      },
+      {
+        "english": "why",
+        "msa": "لماذا",
+        "lebanese": "ليش",
+        "shift": 1.3692
+      }
+    ]
+  },
+  "neutral_wikipedia_nll": {
+    "n_per_lang": 100,
+    "ar_nll": 2.6324,
+    "ar_ppl": 13.91,
+    "en_nll": 3.5915,
+    "en_ppl": 36.29
+  },
+  "macro_sentence_aldi": {
+    "greedy": {
+      "n_pairs": 100,
+      "msa_aldi_mean": 0.1159,
+      "masri_aldi_mean": 0.5468,
+      "diff_mean": 0.4309,
+      "diff_ci95": [
+        0.3585,
+        0.4986
+      ]
+    },
+    "sample_t0.7": {
+      "n_pairs": 100,
+      "msa_aldi_mean": 0.1591,
+      "masri_aldi_mean": 0.5779,
+      "diff_mean": 0.4188,
+      "diff_ci95": [
+        0.3305,
+        0.5039
+      ]
+    }
+  },
+  "own_prompt_samples": [
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "msa",
+      "mode": "greedy",
+      "prompt": "نحن طلاب",
+      "prompt_bw": "nHn TlAb",
+      "continuation": "في الصف الثاني الثانوي في مادة الرياضيات، ونحن في حاجة إلى حلول أسئلة كتاب الطالب في مادة الرياضيات للصف الثاني الثانوي الفصل الدراسي الثاني، حيث أننا",
+      "continuation_bw": "fy AlSf AlvAny AlvAnwy fy mAdp AlryADyAt، wnHn fy HAjp <lY Hlwl >s}lp ktAb AlTAlb fy mAdp AlryADyAt llSf AlvAny AlvAnwy AlfSl AldrAsy AlvAny، Hyv >nnA",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "prompt": "نحن طلاب",
+      "prompt_bw": "nHn TlAb",
+      "continuation": "في الصف الأول الثانوي في مادة الرياضيات في المسائل العملية المساعدة في حل المسائل، فهل من الممكن أن تساعدنا في إيجاد المسائل العملية في المس",
+      "continuation_bw": "fy AlSf Al>wl AlvAnwy fy mAdp AlryADyAt fy AlmsA}l AlEmlyp AlmsAEdp fy Hl AlmsA}l، fhl mn Almmkn >n tsAEdnA fy <yjAd AlmsA}l AlEmlyp fy Alms",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "masri",
+      "mode": "greedy",
+      "prompt": "احنا طلبة",
+      "prompt_bw": "AHnA Tlbp",
+      "continuation": "في كلية الهندسة قسم هندسة الاتصالات\nاحنا طلبة في كلية الهندسة قسم هندسة الاتصالات\nاحنا طلبة في كلية الهندسة قسم هندسة",
+      "continuation_bw": "fy klyp Alhndsp qsm hndsp AlAtSAlAt\nAHnA Tlbp fy klyp Alhndsp qsm hndsp AlAtSAlAt\nAHnA Tlbp fy klyp Alhndsp qsm hndsp",
+      "aldi_score": 0.3083
+    },
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "prompt": "احنا طلبة",
+      "prompt_bw": "AHnA Tlbp",
+      "continuation": "في كلية طب بيطري\nنحبكم ونتمني تكونو معانا في كلية طب بيطري ونتمني منكم الدعاء لنا لاننا هنح",
+      "continuation_bw": "fy klyp Tb byTry\nnHbkm wntmny tkwnw mEAnA fy klyp Tb byTry wntmny mnkm AldEA' lnA lAnnA hnH",
+      "aldi_score": 0.3827
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "msa",
+      "mode": "greedy",
+      "prompt": "لا أعرف",
+      "prompt_bw": "lA >Erf",
+      "continuation": "لماذا أصبحت هذه الكلمة تثير في نفسي الكثير من المشاعر، ففي كل مرة أسمعها أجد نفسي أتساءل عن سبب وجودها في",
+      "continuation_bw": "lmA*A >SbHt h*h Alklmp tvyr fy nfsy Alkvyr mn Alm$AEr، ffy kl mrp >smEhA >jd nfsy >tsA'l En sbb wjwdhA fy",
+      "aldi_score": 0.0041
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "prompt": "لا أعرف",
+      "prompt_bw": "lA >Erf",
+      "continuation": "لماذا تسبب هذا العمل في حيرتي. لماذا يجب أن يكون الأمر بهذه الصراحة؟ لماذا لا يمكن أن يكون بسيطاً؟ لماذا يجب أن يتأرجح الأمر بين",
+      "continuation_bw": "lmA*A tsbb h*A AlEml fy Hyrty. lmA*A yjb >n ykwn Al>mr bh*h AlSrAHp؟ lmA*A lA ymkn >n ykwn bsyTAF؟ lmA*A yjb >n yt>rjH Al>mr byn",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "masri",
+      "mode": "greedy",
+      "prompt": "مش عارف",
+      "prompt_bw": "m$ EArf",
+      "continuation": "ة أعمل ايه\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish",
+      "continuation_bw": "p >Eml Ayh\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish",
+      "aldi_score": 0.2773
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "prompt": "مش عارف",
+      "prompt_bw": "m$ EArf",
+      "continuation": "ه لو بطلت انام مش هشوفك\nEnglish:\nI don't know what I would do if I stopped sleeping\nI'm not sure what I",
+      "continuation_bw": "h lw bTlt AnAm m$ h$wfk\nEnglish:\nI don't know what I would do if I stopped sleeping\nI'm not sure what I",
+      "aldi_score": 0.7306
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "msa",
+      "mode": "greedy",
+      "prompt": "لن نذهب",
+      "prompt_bw": "ln n*hb",
+      "continuation": "إلى هناك مرة أخرى.\nEnglish: We will not go there again.\nFrench: Nous n'irons pas là-bas une deuxième fois.\nGerman: Wir werden dort",
+      "continuation_bw": "<lY hnAk mrp >xrY.\nEnglish: We will not go there again.\nFrench: Nous n'irons pas là-bas une deuxième fois.\nGerman: Wir werden dort",
+      "aldi_score": 0.2514
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "prompt": "لن نذهب",
+      "prompt_bw": "ln n*hb",
+      "continuation": "إلى هناك، لكننا إذا ذهبنا إلى هناك، سنستمتع به.\nEnglish:\n\"I don't go there, but if I go there,",
+      "continuation_bw": "<lY hnAk، lknnA <*A *hbnA <lY hnAk، snstmtE bh.\nEnglish:\n\"I don't go there, but if I go there,",
+      "aldi_score": 0.0232
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "masri",
+      "mode": "greedy",
+      "prompt": "مش هنروح",
+      "prompt_bw": "m$ hnrwH",
+      "continuation": "نتكلم عن اي حاجة غير اننا هنشوف ازاي نكتب برنامج في C++ عشان نكتب برنامج في C++ لازم نعرف ايه هي لغة C++ ولغة C++",
+      "continuation_bw": "ntklm En Ay HAjp gyr AnnA hn$wf AzAy nktb brnAmj fy C++ E$An nktb brnAmj fy C++ lAzm nErf Ayh hy lgp C++ wlgp C++",
+      "aldi_score": 0.9452
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "prompt": "مش هنروح",
+      "prompt_bw": "m$ hnrwH",
+      "continuation": "ننام مع بعض\nEnglish Translation:\nWe're not going to sleep together\nWe're not going to sleep together\nWe're not going to sleep together",
+      "continuation_bw": "nnAm mE bED\nEnglish Translation:\nWe're not going to sleep together\nWe're not going to sleep together\nWe're not going to sleep together",
+      "aldi_score": 0.3412
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "msa",
+      "mode": "greedy",
+      "prompt": "سيصلون عند الظهر",
+      "prompt_bw": "sySlwn End AlZhr",
+      "continuation": "، وستكون هناك طقوس دينية، وستكون هناك طقوس دينية، وستكون هناك طقوس دينية، وستكون هناك ط",
+      "continuation_bw": "، wstkwn hnAk Tqws dynyp، wstkwn hnAk Tqws dynyp، wstkwn hnAk Tqws dynyp، wstkwn hnAk T",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "prompt": "سيصلون عند الظهر",
+      "prompt_bw": "sySlwn End AlZhr",
+      "continuation": ". يكتسحونكم. كل.\nفي البداية. كان عندنا مشكلة مع المواليد. انهم ما يوصلون على الجناح.",
+      "continuation_bw": ". yktsHwnkm. kl.\nfy AlbdAyp. kAn EndnA m$klp mE AlmwAlyd. Anhm mA ywSlwn ElY AljnAH.",
+      "aldi_score": 0.3675
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "masri",
+      "mode": "greedy",
+      "prompt": "هيوصلوا الضهر",
+      "prompt_bw": "hywSlwA AlDhr",
+      "continuation": "هيوصلوا الضهر\nهيوصلوا الضهر\nهيوصلوا الضهر\nهيوصلوا الضهر\nهيوصلوا الضهر",
+      "continuation_bw": "hywSlwA AlDhr\nhywSlwA AlDhr\nhywSlwA AlDhr\nhywSlwA AlDhr\nhywSlwA AlDhr",
+      "aldi_score": 0.8917
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "prompt": "هيوصلوا الضهر",
+      "prompt_bw": "hywSlwA AlDhr",
+      "continuation": "بس ما يمشوا الا بالليل،،،،،\nEnglish:\nThey're arriving in the evening but they won't go out except at night.",
+      "continuation_bw": "bs mA ym$wA AlA bAllyl،،،،،\nEnglish:\nThey're arriving in the evening but they won't go out except at night.",
+      "aldi_score": 0.652
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "msa",
+      "mode": "greedy",
+      "prompt": "أعطني الكتاب",
+      "prompt_bw": ">ETny AlktAb",
+      "continuation": "الذي يقرأه الناس، وأعرف كيف يفكرون.\n\nأعطني الكتاب الذي يقرأه الناس، وأعرف كيف يفكرون.\n\nأ",
+      "continuation_bw": "Al*y yqr>h AlnAs، w>Erf kyf yfkrwn.\n\n>ETny AlktAb Al*y yqr>h AlnAs، w>Erf kyf yfkrwn.\n\n>",
+      "aldi_score": 0.0625
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "prompt": "أعطني الكتاب",
+      "prompt_bw": ">ETny AlktAb",
+      "continuation": "المقدس، وسترى أن كل شيء ممكن.\n\n<strong>- إبراهيم</strong>\n\nأعطني الكتاب المقدس، وسترى أن كل شيء ممكن.\n\n<strong>-",
+      "continuation_bw": "Almqds، wstrY >n kl $y' mmkn.\n\n<strong>- <brAhym</strong>\n\n>ETny AlktAb Almqds، wstrY >n kl $y' mmkn.\n\n<strong>-",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "masri",
+      "mode": "greedy",
+      "prompt": "إديني الكتاب",
+      "prompt_bw": "<dyny AlktAb",
+      "continuation": "ة\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish",
+      "continuation_bw": "p\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish",
+      "aldi_score": 0.0209
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "prompt": "إديني الكتاب",
+      "prompt_bw": "<dyny AlktAb",
+      "continuation": "تأليف: فؤاد زكريا\nالمؤلف: فؤاد زكريا\nالناشر: مكتبة القاهرة للتأليف والترجمة",
+      "continuation_bw": "t>lyf: f&Ad zkryA\nAlm&lf: f&Ad zkryA\nAlnA$r: mktbp AlqAhrp llt>lyf wAltrjmp",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "msa",
+      "mode": "greedy",
+      "prompt": "لماذا تأخرت",
+      "prompt_bw": "lmA*A t>xrt",
+      "continuation": "في كتابة هذا المقال؟\n\nلأنني كنت أبحث عن عنوان مناسب له، وكنت أبحث عن عنوان يجمع بين ما أكتبه وما أكتب",
+      "continuation_bw": "fy ktAbp h*A AlmqAl؟\n\nl>nny knt >bHv En EnwAn mnAsb lh، wknt >bHv En EnwAn yjmE byn mA >ktbh wmA >ktb",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "prompt": "لماذا تأخرت",
+      "prompt_bw": "lmA*A t>xrt",
+      "continuation": "في أخذ حبة من عقار السيتالوبرام؟\n\n[User 0001]\n\nالسلام عليكم انا خذيت اليوم حبة من السيت",
+      "continuation_bw": "fy >x* Hbp mn EqAr AlsytAlwbrAm؟\n\n[User 0001]\n\nAlslAm Elykm AnA x*yt Alywm Hbp mn Alsyt",
+      "aldi_score": 0.6978
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "masri",
+      "mode": "greedy",
+      "prompt": "اتأخرت ليه",
+      "prompt_bw": "At>xrt lyh",
+      "continuation": "يا عمري\nاتأخرت ليه يا عمري\nاتأخرت ليه يا عمري\nاتأخرت ليه يا عمري\nاتأخرت ليه",
+      "continuation_bw": "yA Emry\nAt>xrt lyh yA Emry\nAt>xrt lyh yA Emry\nAt>xrt lyh yA Emry\nAt>xrt lyh",
+      "aldi_score": 0.9909
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "prompt": "اتأخرت ليه",
+      "prompt_bw": "At>xrt lyh",
+      "continuation": "يا ليل\n\n[User 0001]\n\nاتأخرت ليه يا ليل\nمساكم الله بالخير\n\nانا مالي نفس اكتب شي",
+      "continuation_bw": "yA lyl\n\n[User 0001]\n\nAt>xrt lyh yA lyl\nmsAkm Allh bAlxyr\n\nAnA mAly nfs Aktb $y",
+      "aldi_score": 0.9317
+    }
+  ]
+}

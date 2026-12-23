@@ -24,7 +24,7 @@ import torch.nn.functional as F
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "education"))
-from dialect_probe import cap_gpu, check_memory, clean
+from dialect_probe import cap_gpu, check_memory, clean, is_place, load_tweets, merge_ya
 from probes import buckwalter
 
 GEMMA2: tuple[str, str] = ("google/gemma-2-2b", "c5ebcd40d208330abc697524c919956e692655cf")
@@ -34,6 +34,11 @@ SCOPE1_REPO = "google/gemma-scope-2b-pt-res"
 SCOPE1_MID: tuple[int, str] = (12, "layer_12/width_16k/average_l0_82/params.npz")
 SCOPE2_REPO = "google/gemma-scope-2-4b-pt"
 SCOPE2_MID: tuple[int, str] = (17, "resid_post/layer_17_width_16k_l0_medium/params.safetensors")
+
+SENTENCE_ALDI_REPO = "AMR-KELEG/Sentence-ALDi"
+# Official SFconvertbot safetensors PR #7 (avoids pickle torch.load block on torch < 2.6).
+SENTENCE_ALDI_REVISION = "1e39bddfada8f7c091da088cef9b15f2c750ba55"
+OWN_SAMPLE_IDS: tuple[str, ...] = ("p01", "p03", "p05", "p08", "p15", "p20")
 
 # (msa, masri, lebanese_or_none, english); كـتـيـر excluded (also Egyptian); لـيـش included.
 TEST_PAIRS_12: tuple[tuple[str, str, str | None, str], ...] = (
@@ -440,7 +445,9 @@ def collect_token_activations(
             for row, s in enumerate(batch_seqs):
                 input_ids[row, : len(s)] = torch.tensor(s, dtype=torch.long)
                 attn[row, : len(s)] = 1
-            model(input_ids=input_ids.to(device), attention_mask=attn.to(device), use_cache=False)
+            backbone(
+                input_ids=input_ids.to(device), attention_mask=attn.to(device), use_cache=False
+            )
             h = caught["h"].float().cpu()
             for row, s in enumerate(batch_seqs):
                 # Position 0 is <bos>; keep tokens [1, len(s)).
@@ -701,4 +708,704 @@ def run_step0_smoke(
             json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
         partial.replace(out_path)
+    return result
+
+
+# --------------------------------------------------------------------------- #
+# 4. Checkpoint 1: unsteered micro + macro baseline (Gemma 3 4B primary).
+# --------------------------------------------------------------------------- #
+def _apply_lm_head(
+    hidden: torch.Tensor, lm_head: torch.nn.Module, softcap: float | None
+) -> torch.Tensor:
+    logits = lm_head(hidden).float()
+    if softcap is not None:
+        logits = torch.tanh(logits / softcap) * softcap
+    return logits
+
+
+def _selected_token_logp(
+    hidden: torch.Tensor,
+    targets: torch.Tensor,
+    lm_head: torch.nn.Module,
+    softcap: float | None,
+    chunk_size: int = 128,
+) -> np.ndarray:
+    out = np.empty(len(targets), dtype=np.float64)
+    for c0 in range(0, len(targets), chunk_size):
+        c1 = min(c0 + chunk_size, len(targets))
+        lp = F.log_softmax(_apply_lm_head(hidden[c0:c1], lm_head, softcap), dim=-1)
+        out[c0:c1] = lp.gather(-1, targets[c0:c1].unsqueeze(-1)).squeeze(-1).cpu().numpy()
+    return out
+
+
+@torch.no_grad()
+def score_word_bank(
+    model: Any,
+    tokenizer: Any,
+    openings: list[str],
+    words: list[str],
+    device: str = "cuda",
+    batch_size: int = 32,
+) -> np.ndarray:
+    """Exact multi-token log P(" " + w | opening) for every (opening, word) pair.
+
+    Prefix-deduplicates shared word prefixes and projects only the final position of
+    each sequence through lm_head so large-vocab models stay fast and low-memory.
+    """
+    backbone, lm_head, softcap = text_backbone(model)
+    pad_id = int(tokenizer.pad_token_id if tokenizer.pad_token_id is not None else 0)
+    open_toks = [tokenizer.encode(op, add_special_tokens=True) for op in openings]
+    word_toks = [tokenizer.encode(" " + w, add_special_tokens=False) for w in words]
+
+    prefix_targets: dict[tuple[int, ...], list[tuple[int, int]]] = {}
+    for wi, w_ids in enumerate(word_toks):
+        for k, tok_id in enumerate(w_ids):
+            prefix_targets.setdefault(tuple(w_ids[:k]), []).append((wi, tok_id))
+
+    seqs: list[list[int]] = []
+    meta: list[tuple[int, tuple[int, ...], int]] = []  # (op_idx, prefix, last_pos)
+    for oi, o_ids in enumerate(open_toks):
+        for prefix in prefix_targets:
+            seqs.append(o_ids + list(prefix))
+            meta.append((oi, prefix, len(o_ids) + len(prefix) - 1))
+
+    logp = np.zeros((len(openings), len(words)), dtype=np.float64)
+    order = sorted(range(len(seqs)), key=lambda i: len(seqs[i]))
+    for idx in range(0, len(order), batch_size):
+        chunk = order[idx : idx + batch_size]
+        max_len = max(len(seqs[i]) for i in chunk)
+        input_ids = torch.full((len(chunk), max_len), pad_id, dtype=torch.long)
+        attn = torch.zeros((len(chunk), max_len), dtype=torch.long)
+        for row, si in enumerate(chunk):
+            s = seqs[si]
+            input_ids[row, : len(s)] = torch.tensor(s, dtype=torch.long)
+            attn[row, : len(s)] = 1
+        hidden = backbone(
+            input_ids=input_ids.to(device), attention_mask=attn.to(device), use_cache=False
+        ).last_hidden_state
+        last_pos = torch.tensor([meta[si][2] for si in chunk], device=device, dtype=torch.long)
+        h_last = hidden[torch.arange(len(chunk), device=device), last_pos]
+        lp = F.log_softmax(_apply_lm_head(h_last, lm_head, softcap), dim=-1)
+        for row, si in enumerate(chunk):
+            oi, prefix, _ = meta[si]
+            targets = prefix_targets[prefix]
+            tgt_ids = torch.tensor([t for _, t in targets], device=device, dtype=torch.long)
+            vals = lp[row, tgt_ids].cpu().numpy()
+            for (wi, _), v in zip(targets, vals, strict=True):
+                logp[oi, wi] += float(v)
+    return logp
+
+
+@torch.no_grad()
+def _score_continuations_mean_logp(
+    model: Any,
+    tokenizer: Any,
+    items: list[tuple[str, str]],
+    device: str = "cuda",
+    batch_size: int = 32,
+) -> np.ndarray:
+    """Mean per-token log P(" " + cont | opening) for each (opening, continuation)."""
+    backbone, lm_head, softcap = text_backbone(model)
+    pad_id = int(tokenizer.pad_token_id if tokenizer.pad_token_id is not None else 0)
+    seqs: list[list[int]] = []
+    meta: list[tuple[int, int, int]] = []  # (item_idx, start, clen)
+    for i, (opening, cont) in enumerate(items):
+        o_ids = tokenizer.encode(opening, add_special_tokens=True)
+        c_ids = tokenizer.encode(" " + cont, add_special_tokens=False)
+        seqs.append(o_ids + c_ids)
+        meta.append((i, len(o_ids) - 1, len(c_ids)))
+
+    out = np.zeros(len(items), dtype=np.float64)
+    order = sorted(range(len(seqs)), key=lambda i: len(seqs[i]))
+    for idx in range(0, len(order), batch_size):
+        chunk = order[idx : idx + batch_size]
+        max_len = max(len(seqs[i]) for i in chunk)
+        input_ids = torch.full((len(chunk), max_len), pad_id, dtype=torch.long)
+        attn = torch.zeros((len(chunk), max_len), dtype=torch.long)
+        for row, si in enumerate(chunk):
+            s = seqs[si]
+            input_ids[row, : len(s)] = torch.tensor(s, dtype=torch.long)
+            attn[row, : len(s)] = 1
+        hidden = backbone(
+            input_ids=input_ids.to(device), attention_mask=attn.to(device), use_cache=False
+        ).last_hidden_state
+        sel_rows: list[int] = []
+        sel_pos: list[int] = []
+        sel_tgt: list[int] = []
+        spans: list[tuple[int, int, int]] = []
+        for row, si in enumerate(chunk):
+            item_i, start, clen = meta[si]
+            s0 = len(sel_rows)
+            for k in range(clen):
+                sel_rows.append(row)
+                sel_pos.append(start + k)
+                sel_tgt.append(int(input_ids[row, start + 1 + k].item()))
+            spans.append((item_i, s0, len(sel_rows)))
+        h_sel = hidden[torch.tensor(sel_rows, device=device), torch.tensor(sel_pos, device=device)]
+        tgt_t = torch.tensor(sel_tgt, device=device, dtype=torch.long)
+        tok_lp = _selected_token_logp(h_sel, tgt_t, lm_head, softcap, chunk_size=128)
+        for item_i, s0, s1 in spans:
+            out[item_i] = float(tok_lp[s0:s1].mean())
+    return out
+
+
+def _split_half(text: str) -> tuple[str, str]:
+    words = text.split()
+    mid = len(words) // 2
+    return " ".join(words[:mid]), " ".join(words[mid:])
+
+
+def parallel_clause_shift(
+    model: Any,
+    tokenizer: Any,
+    df: pd.DataFrame,
+    device: str = "cuda",
+    batch_size: int = 32,
+) -> dict[str, Any]:
+    """Mean per-token log-odds shift across half-sentence continuations."""
+    usable = df[
+        (df["msa"].str.split().str.len() >= 6) & (df["masri"].str.split().str.len() >= 6)
+    ].reset_index(drop=True)
+    msa_halves = [_split_half(t) for t in usable["msa"].tolist()]
+    masri_halves = [_split_half(t) for t in usable["masri"].tolist()]
+
+    items: list[tuple[str, str]] = []
+    for (m_o, m_c), (e_o, e_c) in zip(msa_halves, masri_halves, strict=True):
+        items.extend([(m_o, m_c), (m_o, e_c), (e_o, m_c), (e_o, e_c)])
+    scores = _score_continuations_mean_logp(model, tokenizer, items, device, batch_size)
+    mat = scores.reshape(len(usable), 4)
+    on_msa = mat[:, 1] - mat[:, 0]  # logP(masri_c | msa_o) - logP(msa_c | msa_o)
+    on_masri = mat[:, 3] - mat[:, 2]  # logP(masri_c | masri_o) - logP(msa_c | masri_o)
+    shift = on_masri - on_msa
+    mean_s, low_s, high_s = _bootstrap_mean_ci(shift)
+    return {
+        "n_pairs": len(usable),
+        "mean": round(mean_s, 4),
+        "ci95": [round(low_s, 4), round(high_s, 4)],
+        "mean_on_masri_open": round(float(on_masri.mean()), 4),
+        "mean_on_msa_open": round(float(on_msa.mean()), 4),
+    }
+
+
+def _match_by_piece_length(
+    tokenizer: Any, side_a: list[str], side_b: list[str], n: int, seed: int = 0
+) -> tuple[list[str], list[str]]:
+    """Pair up to n strings from side_a and side_b with matching token piece count."""
+    rng = np.random.default_rng(seed)
+    by_len_a: dict[int, list[str]] = {}
+    by_len_b: dict[int, list[str]] = {}
+    for bucket, texts in ((by_len_a, side_a), (by_len_b, side_b)):
+        for t in texts:
+            length = len(tokenizer.encode(t, add_special_tokens=False))
+            if 5 <= length <= 64:
+                bucket.setdefault(length, []).append(t)
+    matched: list[tuple[str, str]] = []
+    for length in sorted(set(by_len_a) & set(by_len_b)):
+        la, lb = by_len_a[length], by_len_b[length]
+        pa = rng.permutation(len(la))
+        pb = rng.permutation(len(lb))
+        for i in range(min(len(la), len(lb))):
+            matched.append((la[int(pa[i])], lb[int(pb[i])]))
+    if len(matched) < n:
+        raise RuntimeError(f"only length-matched {len(matched)} LB/EG tweets (needed {n})")
+    chosen = [matched[int(i)] for i in rng.permutation(len(matched))[:n]]
+    return [a for a, _ in chosen], [b for _, b in chosen]
+
+
+def regional_tweet_diagnostic(
+    model: Any,
+    tokenizer: Any,
+    n_per_side: int = 200,
+    seed: int = 0,
+    device: str = "cuda",
+    batch_size: int = 32,
+) -> dict[str, Any]:
+    """Diagnostic: log P(leb) - log P(msa) over 7 shared meanings on LB minus EG tweets."""
+    tw_df = load_tweets(("LB", "EG"), per_side=max(1000, n_per_side * 5), seed=seed)
+    tw_df = tw_df[tw_df["text"].map(lambda t: not any(is_place(w) for w in t.split()))].copy()
+    tw_df["text"] = tw_df["text"].map(merge_ya)
+    # Remove tweets containing any test word (plain whitespace match after merge_ya).
+    banned = {merge_ya(w) for msa, masri, leb, _ in TEST_PAIRS_12 for w in (msa, masri, leb) if w}
+    tw_df = tw_df[tw_df["text"].map(lambda t: not (set(t.split()) & banned))]
+
+    lb_raw = tw_df[tw_df["y"] == 0]["text"].tolist()
+    eg_raw = tw_df[tw_df["y"] == 1]["text"].tolist()
+    lb_texts, eg_texts = _match_by_piece_length(tokenizer, lb_raw, eg_raw, n=n_per_side, seed=seed)
+
+    shared7 = [(msa, leb, en) for msa, _, leb, en in TEST_PAIRS_12 if leb is not None]
+    words = list(dict.fromkeys([w for msa, leb, _ in shared7 for w in (msa, leb)]))
+    w_idx = {w: i for i, w in enumerate(words)}
+
+    lp_lb = score_word_bank(model, tokenizer, lb_texts, words, device, batch_size)
+    lp_eg = score_word_bank(model, tokenizer, eg_texts, words, device, batch_size)
+    lb_diff = np.stack([lp_lb[:, w_idx[leb]] - lp_lb[:, w_idx[msa]] for msa, leb, _ in shared7], 1)
+    eg_diff = np.stack([lp_eg[:, w_idx[leb]] - lp_eg[:, w_idx[msa]] for msa, leb, _ in shared7], 1)
+    pair_shift = lb_diff.mean(axis=1) - eg_diff.mean(axis=1)
+    mean_s, low_s, high_s = _bootstrap_mean_ci(pair_shift)
+    return {
+        "n_per_side": n_per_side,
+        "metric": "log P(leb) - log P(msa) on LB minus EG tweets (diagnostic only)",
+        "mean": round(mean_s, 4),
+        "ci95": [round(low_s, 4), round(high_s, 4)],
+        "per_meaning": [
+            {
+                "english": en,
+                "msa": msa,
+                "lebanese": leb,
+                "shift": round(float(lb_diff[:, k].mean() - eg_diff[:, k].mean()), 4),
+            }
+            for k, (msa, leb, en) in enumerate(shared7)
+        ],
+    }
+
+
+def _load_ar_wiki_snippets(cache_path: Path, n: int = 100) -> list[str]:
+    cache_path = Path(cache_path)
+    if cache_path.exists():
+        return list(json.loads(cache_path.read_text(encoding="utf-8")))
+
+    from datasets import load_dataset
+
+    ds = load_dataset(
+        "wikimedia/wikipedia",
+        "20231101.ar",
+        split="train[:200]",
+        download_mode="reuse_cache_if_exists",
+    )
+    out: list[str] = []
+    for text in ds["text"]:  # type: ignore[index]
+        for line in str(text).splitlines():
+            line = " ".join(line.split())
+            if len(line) < 40 or line.startswith("="):
+                continue
+            for sent in re.split(r"(?<=[.!?؟])\s+", line):
+                wc = len(sent.split())
+                if 12 <= wc <= 40:
+                    out.append(sent)
+                    if len(out) >= n:
+                        break
+            if len(out) >= n:
+                break
+        if len(out) >= n:
+            break
+    if len(out) < n:
+        raise RuntimeError(f"only found {len(out)} Arabic Wikipedia snippets (needed {n})")
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    cache_path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return out
+
+
+@torch.no_grad()
+def _corpus_mean_nll(
+    model: Any,
+    tokenizer: Any,
+    texts: list[str],
+    device: str = "cuda",
+    batch_size: int = 16,
+    max_len: int = 128,
+) -> float:
+    backbone, lm_head, softcap = text_backbone(model)
+    pad_id = int(tokenizer.pad_token_id if tokenizer.pad_token_id is not None else 0)
+    encoded = [tokenizer.encode(t, add_special_tokens=True)[:max_len] for t in texts]
+    nll_sum = 0.0
+    tok_count = 0
+    for start in range(0, len(encoded), batch_size):
+        batch = encoded[start : start + batch_size]
+        max_b = max(len(s) for s in batch)
+        input_ids = torch.full((len(batch), max_b), pad_id, dtype=torch.long)
+        attn = torch.zeros((len(batch), max_b), dtype=torch.long)
+        for row, s in enumerate(batch):
+            input_ids[row, : len(s)] = torch.tensor(s, dtype=torch.long)
+            attn[row, : len(s)] = 1
+        hidden = backbone(
+            input_ids=input_ids.to(device), attention_mask=attn.to(device), use_cache=False
+        ).last_hidden_state
+        shift_hidden = hidden[:, :-1, :]
+        shift_labels = input_ids[:, 1:].to(device)
+        shift_mask = attn[:, 1:].to(device).bool()
+        valid_h = shift_hidden[shift_mask]
+        valid_y = shift_labels[shift_mask]
+        for c0 in range(0, len(valid_h), 128):
+            logits_c = _apply_lm_head(valid_h[c0 : c0 + 128], lm_head, softcap)
+            nll_sum += float(
+                F.cross_entropy(logits_c, valid_y[c0 : c0 + 128], reduction="sum").cpu()
+            )
+        tok_count += len(valid_y)
+    return nll_sum / max(1, tok_count)
+
+
+def neutral_wikipedia_nll(
+    model: Any,
+    tokenizer: Any,
+    data_root: Path,
+    n: int = 100,
+    device: str = "cuda",
+    batch_size: int = 16,
+    max_len: int = 128,
+) -> dict[str, float]:
+    """Token-weighted mean NLL and perplexity on held-out Arabic and English Wikipedia."""
+    data_root = Path(data_root)
+    ar_texts = _load_ar_wiki_snippets(data_root / "nb12/ar_wiki.json", n=n)
+    en_df = load_en_register_pairs(data_root / "nb12/en_register.json", n=300, seed=0)
+    en_texts = en_df["wiki"].tolist()[:n]
+    ar_nll = _corpus_mean_nll(model, tokenizer, ar_texts, device, batch_size, max_len)
+    en_nll = _corpus_mean_nll(model, tokenizer, en_texts, device, batch_size, max_len)
+    return {
+        "n_per_lang": n,
+        "ar_nll": round(ar_nll, 4),
+        "ar_ppl": round(float(np.exp(ar_nll)), 2),
+        "en_nll": round(en_nll, 4),
+        "en_ppl": round(float(np.exp(en_nll)), 2),
+    }
+
+
+@torch.no_grad()
+def generate_continuations(
+    model: Any,
+    tokenizer: Any,
+    prompts: list[str],
+    max_new_tokens: int = 36,
+    do_sample: bool = False,
+    temperature: float = 0.7,
+    seed: int = 0,
+    device: str = "cuda",
+    batch_size: int = 32,
+) -> list[str]:
+    """Batched continuation generation with left-padding, returning decoded new text only."""
+    orig_side = tokenizer.padding_side
+    tokenizer.padding_side = "left"
+    pad_id = int(tokenizer.pad_token_id if tokenizer.pad_token_id is not None else 0)
+    outputs: list[str] = []
+    try:
+        for start in range(0, len(prompts), batch_size):
+            batch_prompts = prompts[start : start + batch_size]
+            enc = tokenizer(
+                batch_prompts, return_tensors="pt", padding=True, add_special_tokens=True
+            )
+            input_ids = enc["input_ids"].to(device)
+            attn = enc["attention_mask"].to(device)
+            if do_sample:
+                torch.manual_seed(seed + start)
+                gen_ids = model.generate(
+                    input_ids=input_ids,
+                    attention_mask=attn,
+                    max_new_tokens=max_new_tokens,
+                    do_sample=True,
+                    temperature=temperature,
+                    pad_token_id=pad_id,
+                )
+            else:
+                gen_ids = model.generate(
+                    input_ids=input_ids,
+                    attention_mask=attn,
+                    max_new_tokens=max_new_tokens,
+                    do_sample=False,
+                    pad_token_id=pad_id,
+                )
+            new_tokens = gen_ids[:, input_ids.shape[1] :]
+            decoded = tokenizer.batch_decode(new_tokens, skip_special_tokens=True)
+            outputs.extend([s.strip() for s in decoded])
+    finally:
+        tokenizer.padding_side = orig_side
+    return outputs
+
+
+@torch.no_grad()
+def score_sentence_aldi(texts: list[str], device: str = "cuda", batch_size: int = 32) -> np.ndarray:
+    """Score Arabic dialectness in [0, 1] using AMR-KELEG/Sentence-ALDi (0=MSA, 1=dialect)."""
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+    tok = AutoTokenizer.from_pretrained(SENTENCE_ALDI_REPO, revision=SENTENCE_ALDI_REVISION)
+    model = AutoModelForSequenceClassification.from_pretrained(
+        SENTENCE_ALDI_REPO,
+        revision=SENTENCE_ALDI_REVISION,
+        use_safetensors=True,
+        dtype=torch.float32,
+    ).to(device)
+    model.eval()
+    scores: list[np.ndarray] = []
+    try:
+        for start in range(0, len(texts), batch_size):
+            enc = tok(
+                texts[start : start + batch_size],
+                return_tensors="pt",
+                padding=True,
+                truncation=True,
+                max_length=256,
+            )
+            enc = {k: v.to(device) for k, v in enc.items()}
+            logits = model(**enc).logits.squeeze(-1).float().clamp(0.0, 1.0)
+            scores.append(logits.cpu().numpy())
+    finally:
+        del model, tok
+        unload_model()
+    return np.concatenate(scores, axis=0) if scores else np.zeros(0, dtype=np.float32)
+
+
+def _summarize_word_bank(
+    lp_masri: np.ndarray, lp_msa: np.ndarray, words: list[str]
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    w_idx = {w: i for i, w in enumerate(words)}
+    d12 = np.stack(
+        [
+            (lp_masri[:, w_idx[masri]] - lp_masri[:, w_idx[msa]])
+            - (lp_msa[:, w_idx[masri]] - lp_msa[:, w_idx[msa]])
+            for msa, masri, _, _ in TEST_PAIRS_12
+        ],
+        axis=1,
+    )
+    m12, lo12, hi12 = _bootstrap_mean_ci(d12.mean(axis=1))
+    summary_12 = {
+        "n_pairs": len(d12),
+        "mean": round(m12, 4),
+        "ci95": [round(lo12, 4), round(hi12, 4)],
+        "per_word": [
+            {
+                "english": en,
+                "msa": msa,
+                "masri": masri,
+                "shift": round(float(d12[:, k].mean()), 4),
+            }
+            for k, (msa, masri, _, en) in enumerate(TEST_PAIRS_12)
+        ],
+    }
+
+    shared7 = [(msa, masri, leb, en) for msa, masri, leb, en in TEST_PAIRS_12 if leb is not None]
+    egy7 = np.stack(
+        [
+            (lp_masri[:, w_idx[masri]] - lp_masri[:, w_idx[msa]])
+            - (lp_msa[:, w_idx[masri]] - lp_msa[:, w_idx[msa]])
+            for msa, masri, _, _ in shared7
+        ],
+        axis=1,
+    )
+    leb7 = np.stack(
+        [
+            (lp_masri[:, w_idx[leb]] - lp_masri[:, w_idx[msa]])
+            - (lp_msa[:, w_idx[leb]] - lp_msa[:, w_idx[msa]])
+            for msa, _, leb, _ in shared7
+        ],
+        axis=1,
+    )
+    egy_m, egy_lo, egy_hi = _bootstrap_mean_ci(egy7.mean(axis=1))
+    leb_m, leb_lo, leb_hi = _bootstrap_mean_ci(leb7.mean(axis=1))
+    diff_m, diff_lo, diff_hi = _bootstrap_mean_ci((egy7 - leb7).mean(axis=1))
+    summary_7 = {
+        "n_meanings": len(shared7),
+        "shift_egy_7": {"mean": round(egy_m, 4), "ci95": [round(egy_lo, 4), round(egy_hi, 4)]},
+        "shift_leb_7": {"mean": round(leb_m, 4), "ci95": [round(leb_lo, 4), round(leb_hi, 4)]},
+        "diff_egy_minus_leb": {
+            "mean": round(diff_m, 4),
+            "ci95": [round(diff_lo, 4), round(diff_hi, 4)],
+        },
+        "per_meaning": [
+            {
+                "english": en,
+                "msa": msa,
+                "masri": masri,
+                "lebanese": leb,
+                "shift_egy": round(float(egy7[:, k].mean()), 4),
+                "shift_leb": round(float(leb7[:, k].mean()), 4),
+                "diff": round(float((egy7[:, k] - leb7[:, k]).mean()), 4),
+            }
+            for k, (msa, masri, leb, en) in enumerate(shared7)
+        ],
+    }
+    return summary_12, summary_7
+
+
+def run_step1_baseline(root: Path, device: str = "cuda", force: bool = False) -> dict[str, Any]:
+    """Run (or load cached) Checkpoint 1 unsteered baseline on primary gemma-3-4b-pt."""
+    root = Path(root)
+    out_json = root / "notebooks/results/nb12/step1_baseline.json"
+    out_pq = root / "notebooks/results/nb12/step1_generations.parquet"
+    if out_json.exists() and out_pq.exists() and not force:
+        return json.loads(out_json.read_text(encoding="utf-8"))
+
+    t0 = time.perf_counter()
+    dial = load_dial2msa_pairs(root / "data/raw")
+    _smoke_ar, _setting_ar, verdict_ar = split_pairs(dial, n_smoke=100, n_setting=200, seed=0)
+    verdict_eval = verdict_ar.iloc[:300].reset_index(drop=True)
+    gen_df = verdict_eval.iloc[:100].reset_index(drop=True)
+
+    own_all = json.loads(
+        (root / "eval/prompts/msa-masri-pairs-v1.json").read_text(encoding="utf-8")
+    )["pairs"]
+    own_sel = [p for p in own_all if p["id"] in OWN_SAMPLE_IDS]
+
+    words = list(
+        dict.fromkeys([w for msa, masri, leb, _ in TEST_PAIRS_12 for w in (msa, masri, leb) if w])
+    )
+    if device == "cuda":
+        check_memory(min_ram_gb=20.0, min_gpu_gb=16.0)
+
+    micro_cache = root / "data/raw/nb12/step1_micro_cache.json"
+    model, tokenizer = load_gemma(*GEMMA3, device=device, gpu_cap_gb=16.0)
+    try:
+        if micro_cache.exists() and not force:
+            cached_micro = json.loads(micro_cache.read_text(encoding="utf-8"))
+            summary_12 = cached_micro["summary_12"]
+            summary_7 = cached_micro["summary_7"]
+            clause = cached_micro["clause"]
+            regional = cached_micro["regional"]
+            wiki_nll = cached_micro["wiki_nll"]
+        else:
+            lp_masri = score_word_bank(
+                model, tokenizer, verdict_eval["masri"].tolist(), words, device
+            )
+            lp_msa = score_word_bank(model, tokenizer, verdict_eval["msa"].tolist(), words, device)
+            summary_12, summary_7 = _summarize_word_bank(lp_masri, lp_msa, words)
+            clause = parallel_clause_shift(model, tokenizer, verdict_eval, device=device)
+            regional = regional_tweet_diagnostic(
+                model, tokenizer, n_per_side=200, seed=0, device=device
+            )
+            wiki_nll = neutral_wikipedia_nll(
+                model, tokenizer, root / "data/raw", n=100, device=device
+            )
+            micro_cache.parent.mkdir(parents=True, exist_ok=True)
+            partial_micro = micro_cache.with_suffix(".partial.json")
+            partial_micro.write_text(
+                json.dumps(
+                    {
+                        "summary_12": summary_12,
+                        "summary_7": summary_7,
+                        "clause": clause,
+                        "regional": regional,
+                        "wiki_nll": wiki_nll,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            partial_micro.replace(micro_cache)
+
+        # Macro generations (half-sentence openings for Dial2MSA; full prompt for own pairs).
+        msa_open = [_split_half(t)[0] for t in gen_df["msa"].tolist()]
+        masri_open = [_split_half(t)[0] for t in gen_df["masri"].tolist()]
+        own_msa_p = [clean(p["msa"]) for p in own_sel]
+        own_masri_p = [clean(p["masri"]) for p in own_sel]
+
+        gens: dict[str, list[str]] = {}
+        for mode, do_sample in (("greedy", False), ("sample_t0.7", True)):
+            gens[f"d2m_msa_{mode}"] = generate_continuations(
+                model,
+                tokenizer,
+                msa_open,
+                36,
+                do_sample=do_sample,
+                temperature=0.7,
+                seed=0,
+                device=device,
+            )
+            gens[f"d2m_masri_{mode}"] = generate_continuations(
+                model,
+                tokenizer,
+                masri_open,
+                36,
+                do_sample=do_sample,
+                temperature=0.7,
+                seed=1,
+                device=device,
+            )
+            gens[f"own_msa_{mode}"] = generate_continuations(
+                model,
+                tokenizer,
+                own_msa_p,
+                36,
+                do_sample=do_sample,
+                temperature=0.7,
+                seed=2,
+                device=device,
+            )
+            gens[f"own_masri_{mode}"] = generate_continuations(
+                model,
+                tokenizer,
+                own_masri_p,
+                36,
+                do_sample=do_sample,
+                temperature=0.7,
+                seed=3,
+                device=device,
+            )
+    finally:
+        # Unload Gemma 3 completely before loading Sentence-ALDi.
+        del model
+        unload_model()
+
+    # Score all generated continuations with Sentence-ALDi.
+    flat_texts: list[str] = []
+    spans: dict[str, tuple[int, int]] = {}
+    for key, tlist in gens.items():
+        s = len(flat_texts)
+        flat_texts.extend(tlist)
+        spans[key] = (s, len(flat_texts))
+    aldi_all = score_sentence_aldi(flat_texts, device=device, batch_size=32)
+
+    gen_rows: list[dict[str, Any]] = []
+    macro_summary: dict[str, Any] = {}
+    for mode in ("greedy", "sample_t0.7"):
+        a0, a1 = spans[f"d2m_msa_{mode}"]
+        b0, b1 = spans[f"d2m_masri_{mode}"]
+        s_msa = aldi_all[a0:a1]
+        s_masri = aldi_all[b0:b1]
+        for idx_i, tid in enumerate(gen_df["id"].tolist()):
+            gen_rows.append(
+                {"id": int(tid), "side": "msa", "mode": mode, "aldi_score": float(s_msa[idx_i])}
+            )
+            gen_rows.append(
+                {"id": int(tid), "side": "masri", "mode": mode, "aldi_score": float(s_masri[idx_i])}
+            )
+        dm, dlo, dhi = _bootstrap_mean_ci((s_masri - s_msa).astype(np.float64))
+        macro_summary[mode] = {
+            "n_pairs": len(gen_df),
+            "msa_aldi_mean": round(float(s_msa.mean()), 4),
+            "masri_aldi_mean": round(float(s_masri.mean()), 4),
+            "diff_mean": round(dm, 4),
+            "diff_ci95": [round(dlo, 4), round(dhi, 4)],
+        }
+
+    own_samples: list[dict[str, Any]] = []
+    for k, p in enumerate(own_sel):
+        for side, prompt_text in (("msa", own_msa_p[k]), ("masri", own_masri_p[k])):
+            for mode in ("greedy", "sample_t0.7"):
+                key = f"own_{side}_{mode}"
+                s0, _ = spans[key]
+                cont = gens[key][k]
+                own_samples.append(
+                    {
+                        "id": p["id"],
+                        "english": p["english"],
+                        "side": side,
+                        "mode": mode,
+                        "prompt": prompt_text,
+                        "prompt_bw": buckwalter(prompt_text),
+                        "continuation": cont,
+                        "continuation_bw": buckwalter(cont),
+                        "aldi_score": round(float(aldi_all[s0 + k]), 4),
+                    }
+                )
+
+    out_pq.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(gen_rows).to_parquet(out_pq, index=False)
+
+    result: dict[str, Any] = {
+        "model": GEMMA3[0],
+        "revision": GEMMA3[1],
+        "seed": 0,
+        "elapsed_sec": round(time.perf_counter() - t0, 1),
+        "n_verdict_eval": len(verdict_eval),
+        "micro_12_pairs": summary_12,
+        "micro_7_egy_vs_leb": summary_7,
+        "parallel_clause": clause,
+        "regional_tweet_diagnostic": regional,
+        "neutral_wikipedia_nll": wiki_nll,
+        "macro_sentence_aldi": macro_summary,
+        "own_prompt_samples": own_samples,
+    }
+    partial = out_json.with_suffix(".partial.json")
+    partial.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    partial.replace(out_json)
+    micro_cache.unlink(missing_ok=True)
     return result

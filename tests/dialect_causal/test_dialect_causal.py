@@ -185,3 +185,137 @@ def test_sae_cohens_d_detects_planted_feature_and_per_token_l0() -> None:
     assert stats["n_abs_d_gt_05"] >= 1
     assert stats["top_10"][0]["latent"] == 4
     assert stats["top_10"][0]["cohens_d"] > 3.0
+
+
+def test_score_word_bank_matches_whole_word_log_odds(tiny_gemma2: Any) -> None:
+    tok = CharTokenizer()
+    openings = ["ab", "cdef"]
+    pairs = (("xy", "zwv", None, "p1"), ("m", "no", None, "p2"))
+    words = ["xy", "zwv", "m", "no"]
+    bank = dc.score_word_bank(tiny_gemma2, tok, openings, words, device="cpu", batch_size=3)
+    per_open, per_pair = dc.whole_word_log_odds(
+        tiny_gemma2, tok, openings, pairs=pairs, device="cpu", batch_size=3
+    )
+    diff = np.stack([bank[:, 1] - bank[:, 0], bank[:, 3] - bank[:, 2]], axis=1)
+    np.testing.assert_allclose(diff.mean(axis=1), per_open, atol=1e-4)
+    np.testing.assert_allclose(diff.mean(axis=0), per_pair, atol=1e-4)
+
+
+def test_parallel_clause_shift_matches_manual_per_token_nll(tiny_gemma2: Any) -> None:
+    tok = CharTokenizer()
+    df = pd.DataFrame(
+        {
+            "id": [1, 2],
+            "msa": ["aa bb cc dd ee ff", "gg hh ii jj kk ll"],
+            "masri": ["mm nn oo pp qq rr", "ss tt uu vv ww xx"],
+        }
+    )
+    res = dc.parallel_clause_shift(tiny_gemma2, tok, df, device="cpu", batch_size=4)
+    assert res["n_pairs"] == 2
+
+    def mean_logp(opening: str, cont: str) -> float:
+        o_ids = tok.encode(opening, add_special_tokens=True)
+        c_ids = tok.encode(" " + cont, add_special_tokens=False)
+        ids = torch.tensor([o_ids + c_ids], dtype=torch.long)
+        with torch.no_grad():
+            logits = tiny_gemma2(input_ids=ids, use_cache=False).logits[0].float()
+        vals = [
+            float(F.log_softmax(logits[len(o_ids) - 1 + k], dim=-1)[wid].item())
+            for k, wid in enumerate(c_ids)
+        ]
+        return float(np.mean(vals))
+
+    shifts = []
+    for r in df.itertuples():
+        mo, mc = dc._split_half(str(r.msa))
+        eo, ec = dc._split_half(str(r.masri))
+        shifts.append(
+            (mean_logp(eo, ec) - mean_logp(eo, mc)) - (mean_logp(mo, ec) - mean_logp(mo, mc))
+        )
+    assert res["mean"] == pytest.approx(float(np.mean(shifts)), abs=1e-3)
+
+
+def test_score_sentence_aldi_clamps_to_unit_interval(monkeypatch: pytest.MonkeyPatch) -> None:
+    import types
+
+    import transformers
+
+    class DummyTok:
+        @classmethod
+        def from_pretrained(cls, _name: str, **_kw: Any) -> DummyTok:
+            return cls()
+
+        def __call__(self, texts: list[str], **_kw: Any) -> dict[str, torch.Tensor]:
+            return {"input_ids": torch.zeros((len(texts), 4), dtype=torch.long)}
+
+    class DummyModel(torch.nn.Module):
+        @classmethod
+        def from_pretrained(cls, _name: str, **_kw: Any) -> DummyModel:
+            return cls()
+
+        def forward(self, input_ids: torch.Tensor) -> Any:
+            vals = torch.tensor([[-0.3], [0.5], [1.4]], dtype=torch.float32)[: len(input_ids)]
+            return types.SimpleNamespace(logits=vals)
+
+    monkeypatch.setattr(transformers, "AutoTokenizer", DummyTok)
+    monkeypatch.setattr(transformers, "AutoModelForSequenceClassification", DummyModel)
+    got = dc.score_sentence_aldi(["a", "b", "c"], device="cpu", batch_size=3)
+    np.testing.assert_allclose(got, np.array([0.0, 0.5, 1.0], dtype=np.float32))
+
+
+def test_score_word_bank_mixed_single_and_multi_token_words(tiny_gemma2: Any) -> None:
+    class MixedWordTokenizer:
+        pad_token_id = 0
+        bos_token_id = 1
+
+        def __init__(self) -> None:
+            self._vocab = {
+                " a": [10],
+                " b": [11],
+                " pa": [20, 21],
+                " pb": [20, 22],
+                " xyz": [30, 31, 32],
+            }
+
+        def encode(self, text: str, add_special_tokens: bool = False) -> list[int]:
+            if text in self._vocab:
+                return list(self._vocab[text])
+            ids = [ord(c) % 80 + 40 for c in text]
+            return [self.bos_token_id, *ids] if add_special_tokens else ids
+
+    tok = MixedWordTokenizer()
+    openings = ["hi", "hello"]
+    words = ["a", "b", "pa", "pb", "xyz", "pa"]
+    got = dc.score_word_bank(tiny_gemma2, tok, openings, words, device="cpu", batch_size=4)
+
+    want = np.zeros((len(openings), len(words)), dtype=np.float64)
+    for oi, op in enumerate(openings):
+        o_ids = tok.encode(op, add_special_tokens=True)
+        for wi, w in enumerate(words):
+            w_ids = tok.encode(" " + w, add_special_tokens=False)
+            ids = torch.tensor([o_ids + w_ids], dtype=torch.long)
+            with torch.no_grad():
+                logits = tiny_gemma2(input_ids=ids, use_cache=False).logits[0].float()
+            want[oi, wi] = sum(
+                float(F.log_softmax(logits[len(o_ids) - 1 + k], dim=-1)[wid].item())
+                for k, wid in enumerate(w_ids)
+            )
+    np.testing.assert_allclose(got, want, atol=1e-4)
+
+
+def test_corpus_mean_nll_matches_full_logits_with_softcap(tiny_gemma2: Any) -> None:
+    tok = CharTokenizer()
+    texts = ["ab", "abcdef", "abcdefghijklm"]
+    max_len = 8
+    got = dc._corpus_mean_nll(tiny_gemma2, tok, texts, device="cpu", batch_size=2, max_len=max_len)
+
+    nll_sum = 0.0
+    tok_count = 0
+    for t in texts:
+        ids_list = tok.encode(t, add_special_tokens=True)[:max_len]
+        ids = torch.tensor([ids_list], dtype=torch.long)
+        with torch.no_grad():
+            logits = tiny_gemma2(input_ids=ids, use_cache=False).logits.float()
+        nll_sum += float(F.cross_entropy(logits[0, :-1], ids[0, 1:], reduction="sum").item())
+        tok_count += len(ids_list) - 1
+    assert got == pytest.approx(nll_sum / tok_count, abs=1e-4)
