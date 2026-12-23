@@ -1,0 +1,6740 @@
+{
+  "model": "google/gemma-3-4b-pt",
+  "revision": "cc012e0a6d0787b4adcc0fa2c4da74402494554d",
+  "seed": 0,
+  "elapsed_sec": 579.6,
+  "selected_layer": 19,
+  "n_en_profile_pairs": 200,
+  "n_eg_lb_profile_pairs": 200,
+  "layers": {
+    "17": {
+      "layer": 17,
+      "depth_frac": 0.5,
+      "sae_file": "resid_post/layer_17_width_16k_l0_medium/params.safetensors",
+      "partition_stats": {
+        "sae_en_register": {
+          "n_total": 366,
+          "n_ar_abs_gt_05": 16,
+          "n_ar_masri_gt_05": 11,
+          "vec_norm": 277.2613,
+          "proj_on_sae_all": 0.351358,
+          "proj_on_caa": 0.321864
+        },
+        "sae_pan_colloq": {
+          "n_total": 16004,
+          "n_ar_abs_gt_05": 33,
+          "n_ar_masri_gt_05": 22,
+          "vec_norm": 512.7015,
+          "proj_on_sae_all": 0.670728,
+          "proj_on_caa": 0.610633
+        },
+        "sae_eg_specific": {
+          "n_total": 14,
+          "n_ar_abs_gt_05": 1,
+          "n_ar_masri_gt_05": 1,
+          "vec_norm": 22.011,
+          "proj_on_sae_all": -0.02209,
+          "proj_on_caa": -0.020177
+        }
+      },
+      "n_opposite_sign_en_ar05": 1,
+      "methods": {
+        "sae_en_register": {
+          "vec_norm": 277.2613,
+          "alpha_v_caa": {
+            "0.05": 1.09495,
+            "0.15": 1.68434,
+            "0.30": 2.29161
+          },
+          "bidirectional": {
+            "kl_0.05": 2.7629,
+            "kl_0.15": 4.255,
+            "kl_0.30": 5.4533
+          },
+          "msa_to_masri": {
+            "kl_0.05": 3.1234,
+            "kl_0.15": 4.133,
+            "kl_0.30": 4.7053
+          },
+          "masri_to_msa": {
+            "kl_0.05": 2.4025,
+            "kl_0.15": 4.3771,
+            "kl_0.30": 6.2014
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.34519,
+            "kl_mean": 0.00436,
+            "bidirectional": 0.7758
+          }
+        },
+        "sae_pan_colloq": {
+          "vec_norm": 512.7015,
+          "alpha_v_caa": {
+            "0.05": 1.5139,
+            "0.15": 2.30617,
+            "0.30": 3.2495
+          },
+          "bidirectional": {
+            "kl_0.05": 3.3344,
+            "kl_0.15": 4.8849,
+            "kl_0.30": 5.777
+          },
+          "msa_to_masri": {
+            "kl_0.05": 3.567,
+            "kl_0.15": 4.5104,
+            "kl_0.30": 4.9176
+          },
+          "masri_to_msa": {
+            "kl_0.05": 3.1018,
+            "kl_0.15": 5.2594,
+            "kl_0.30": 6.6365
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.63832,
+            "kl_mean": 0.007241,
+            "bidirectional": 1.2634
+          }
+        },
+        "sae_eg_specific": {
+          "vec_norm": 22.011,
+          "alpha_v_caa": {
+            "0.05": 0.52744,
+            "0.15": 1.14164,
+            "0.30": 1.68961
+          },
+          "bidirectional": {
+            "kl_0.05": 0.738,
+            "kl_0.15": 1.6654,
+            "kl_0.30": 2.2481
+          },
+          "msa_to_masri": {
+            "kl_0.05": 0.6182,
+            "kl_0.15": 1.0015,
+            "kl_0.30": 1.3262
+          },
+          "masri_to_msa": {
+            "kl_0.05": 0.8577,
+            "kl_0.15": 2.3292,
+            "kl_0.30": 3.1701
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.0274,
+            "kl_mean": 0.00077,
+            "bidirectional": 0.0396
+          }
+        }
+      }
+    },
+    "19": {
+      "layer": 19,
+      "depth_frac": 0.559,
+      "sae_file": "resid_post_all/layer_19_width_16k_l0_big/params.safetensors",
+      "partition_stats": {
+        "sae_en_register": {
+          "n_total": 671,
+          "n_ar_abs_gt_05": 45,
+          "n_ar_masri_gt_05": 27,
+          "vec_norm": 278.0526,
+          "proj_on_sae_all": 0.222673,
+          "proj_on_caa": 0.1861
+        },
+        "sae_pan_colloq": {
+          "n_total": 15650,
+          "n_ar_abs_gt_05": 130,
+          "n_ar_masri_gt_05": 58,
+          "vec_norm": 886.2346,
+          "proj_on_sae_all": 0.791623,
+          "proj_on_caa": 0.644468
+        },
+        "sae_eg_specific": {
+          "n_total": 63,
+          "n_ar_abs_gt_05": 14,
+          "n_ar_masri_gt_05": 11,
+          "vec_norm": 175.9793,
+          "proj_on_sae_all": -0.014294,
+          "proj_on_caa": -0.01598
+        }
+      },
+      "n_opposite_sign_en_ar05": 3,
+      "methods": {
+        "sae_en_register": {
+          "vec_norm": 278.0526,
+          "alpha_v_caa": {
+            "0.05": 0.74213,
+            "0.15": 1.21758,
+            "0.30": 1.63394
+          },
+          "bidirectional": {
+            "kl_0.05": 2.4101,
+            "kl_0.15": 4.0527,
+            "kl_0.30": 5.2471
+          },
+          "msa_to_masri": {
+            "kl_0.05": 2.7303,
+            "kl_0.15": 4.24,
+            "kl_0.30": 5.1862
+          },
+          "masri_to_msa": {
+            "kl_0.05": 2.0899,
+            "kl_0.15": 3.8655,
+            "kl_0.30": 5.308
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.22049,
+            "kl_mean": 0.00382,
+            "bidirectional": 0.6445
+          }
+        },
+        "sae_pan_colloq": {
+          "vec_norm": 886.2346,
+          "alpha_v_caa": {
+            "0.05": 1.17399,
+            "0.15": 1.82335,
+            "0.30": 2.54354
+          },
+          "bidirectional": {
+            "kl_0.05": 2.9691,
+            "kl_0.15": 4.6227,
+            "kl_0.30": 6.2182
+          },
+          "msa_to_masri": {
+            "kl_0.05": 3.2411,
+            "kl_0.15": 4.6022,
+            "kl_0.30": 5.7904
+          },
+          "masri_to_msa": {
+            "kl_0.05": 2.6972,
+            "kl_0.15": 4.6432,
+            "kl_0.30": 6.6459
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.70277,
+            "kl_mean": 0.014558,
+            "bidirectional": 1.674
+          }
+        },
+        "sae_eg_specific": {
+          "vec_norm": 175.9793,
+          "alpha_v_caa": {
+            "0.05": 0.5739,
+            "0.15": 0.95507,
+            "0.30": 1.24968
+          },
+          "bidirectional": {
+            "kl_0.05": 2.4323,
+            "kl_0.15": 4.0466,
+            "kl_0.30": 4.8978
+          },
+          "msa_to_masri": {
+            "kl_0.05": 2.6,
+            "kl_0.15": 4.0681,
+            "kl_0.30": 4.7828
+          },
+          "masri_to_msa": {
+            "kl_0.05": 2.2647,
+            "kl_0.15": 4.0251,
+            "kl_0.30": 5.0127
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.13955,
+            "kl_mean": 0.002612,
+            "bidirectional": 0.5339
+          }
+        }
+      }
+    },
+    "22": {
+      "layer": 22,
+      "depth_frac": 0.647,
+      "sae_file": "resid_post/layer_22_width_16k_l0_medium/params.safetensors",
+      "partition_stats": {
+        "sae_en_register": {
+          "n_total": 402,
+          "n_ar_abs_gt_05": 16,
+          "n_ar_masri_gt_05": 13,
+          "vec_norm": 175.2997,
+          "proj_on_sae_all": 0.093283,
+          "proj_on_caa": 0.077474
+        },
+        "sae_pan_colloq": {
+          "n_total": 15946,
+          "n_ar_abs_gt_05": 64,
+          "n_ar_masri_gt_05": 25,
+          "vec_norm": 952.8792,
+          "proj_on_sae_all": 0.790016,
+          "proj_on_caa": 0.613842
+        },
+        "sae_eg_specific": {
+          "n_total": 36,
+          "n_ar_abs_gt_05": 4,
+          "n_ar_masri_gt_05": 4,
+          "vec_norm": 355.7889,
+          "proj_on_sae_all": 0.1167,
+          "proj_on_caa": 0.072135
+        }
+      },
+      "n_opposite_sign_en_ar05": 3,
+      "methods": {
+        "sae_en_register": {
+          "vec_norm": 175.2997,
+          "alpha_v_caa": {
+            "0.05": 0.57849,
+            "0.15": 0.98191,
+            "0.30": 1.34729
+          },
+          "bidirectional": {
+            "kl_0.05": 2.1328,
+            "kl_0.15": 3.6883,
+            "kl_0.30": 4.7664
+          },
+          "msa_to_masri": {
+            "kl_0.05": 2.3429,
+            "kl_0.15": 3.4831,
+            "kl_0.30": 3.9262
+          },
+          "masri_to_msa": {
+            "kl_0.05": 1.9227,
+            "kl_0.15": 3.8935,
+            "kl_0.30": 5.6065
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.13387,
+            "kl_mean": 0.00255,
+            "bidirectional": 0.4481
+          }
+        },
+        "sae_pan_colloq": {
+          "vec_norm": 952.8792,
+          "alpha_v_caa": {
+            "0.05": 1.22086,
+            "0.15": 1.94639,
+            "0.30": 2.71459
+          },
+          "bidirectional": {
+            "kl_0.05": 2.5048,
+            "kl_0.15": 3.9833,
+            "kl_0.30": 5.266
+          },
+          "msa_to_masri": {
+            "kl_0.05": 2.7357,
+            "kl_0.15": 3.8955,
+            "kl_0.30": 4.8085
+          },
+          "masri_to_msa": {
+            "kl_0.05": 2.274,
+            "kl_0.15": 4.0712,
+            "kl_0.30": 5.7234
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.7277,
+            "kl_mean": 0.015092,
+            "bidirectional": 1.4287
+          }
+        },
+        "sae_eg_specific": {
+          "vec_norm": 355.7889,
+          "alpha_v_caa": {
+            "0.05": 1.04574,
+            "0.15": 1.67541,
+            "0.30": 2.30805
+          },
+          "bidirectional": {
+            "kl_0.05": 3.1229,
+            "kl_0.15": 4.7037,
+            "kl_0.30": 5.8835
+          },
+          "msa_to_masri": {
+            "kl_0.05": 3.011,
+            "kl_0.15": 4.272,
+            "kl_0.30": 5.223
+          },
+          "masri_to_msa": {
+            "kl_0.05": 3.2348,
+            "kl_0.15": 5.1355,
+            "kl_0.30": 6.5441
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.27171,
+            "kl_mean": 0.00333,
+            "bidirectional": 0.7845
+          }
+        }
+      }
+    },
+    "29": {
+      "layer": 29,
+      "depth_frac": 0.853,
+      "sae_file": "resid_post/layer_29_width_16k_l0_medium/params.safetensors",
+      "partition_stats": {
+        "sae_en_register": {
+          "n_total": 340,
+          "n_ar_abs_gt_05": 25,
+          "n_ar_masri_gt_05": 17,
+          "vec_norm": 898.6985,
+          "proj_on_sae_all": 0.081319,
+          "proj_on_caa": 0.060267
+        },
+        "sae_pan_colloq": {
+          "n_total": 15976,
+          "n_ar_abs_gt_05": 135,
+          "n_ar_masri_gt_05": 59,
+          "vec_norm": 3438.5518,
+          "proj_on_sae_all": 0.637857,
+          "proj_on_caa": 0.493121
+        },
+        "sae_eg_specific": {
+          "n_total": 68,
+          "n_ar_abs_gt_05": 22,
+          "n_ar_masri_gt_05": 20,
+          "vec_norm": 2113.7571,
+          "proj_on_sae_all": 0.280823,
+          "proj_on_caa": 0.212142
+        }
+      },
+      "n_opposite_sign_en_ar05": 5,
+      "methods": {
+        "sae_en_register": {
+          "vec_norm": 898.6985,
+          "alpha_v_caa": {
+            "0.05": 0.59558,
+            "0.15": 1.0733,
+            "0.30": 1.53085
+          },
+          "bidirectional": {
+            "kl_0.05": 1.551,
+            "kl_0.15": 2.8001,
+            "kl_0.30": 3.977
+          },
+          "msa_to_masri": {
+            "kl_0.05": 1.5464,
+            "kl_0.15": 2.5934,
+            "kl_0.30": 3.4554
+          },
+          "masri_to_msa": {
+            "kl_0.05": 1.5556,
+            "kl_0.15": 3.0067,
+            "kl_0.30": 4.4986
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.18144,
+            "kl_mean": 0.004658,
+            "bidirectional": 0.4701
+          }
+        },
+        "sae_pan_colloq": {
+          "vec_norm": 3438.5518,
+          "alpha_v_caa": {
+            "0.05": 0.75495,
+            "0.15": 1.3408,
+            "0.30": 1.84731
+          },
+          "bidirectional": {
+            "kl_0.05": 1.806,
+            "kl_0.15": 3.1979,
+            "kl_0.30": 4.3026
+          },
+          "msa_to_masri": {
+            "kl_0.05": 1.7905,
+            "kl_0.15": 3.2085,
+            "kl_0.30": 4.3412
+          },
+          "masri_to_msa": {
+            "kl_0.05": 1.8216,
+            "kl_0.15": 3.1873,
+            "kl_0.30": 4.264
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.69422,
+            "kl_mean": 0.037451,
+            "bidirectional": 1.6646
+          }
+        },
+        "sae_eg_specific": {
+          "vec_norm": 2113.7571,
+          "alpha_v_caa": {
+            "0.05": 0.83588,
+            "0.15": 1.5279,
+            "0.30": 2.17211
+          },
+          "bidirectional": {
+            "kl_0.05": 2.1365,
+            "kl_0.15": 3.8502,
+            "kl_0.30": 5.2931
+          },
+          "msa_to_masri": {
+            "kl_0.05": 2.0676,
+            "kl_0.15": 3.3499,
+            "kl_0.30": 4.1713
+          },
+          "masri_to_msa": {
+            "kl_0.05": 2.2055,
+            "kl_0.15": 4.3506,
+            "kl_0.30": 6.4148
+          },
+          "natural_scale": {
+            "alpha_v_caa": 0.42675,
+            "kl_mean": 0.012461,
+            "bidirectional": 1.093
+          }
+        }
+      }
+    }
+  },
+  "lstar_regional_egy_vs_leb": {
+    "caa": {
+      "alpha_v_caa": 1.42133,
+      "kl_mean": 0.146796,
+      "shift_egy_7": 6.7418,
+      "egy_ci95": [
+        6.2251,
+        7.2366
+      ],
+      "shift_leb_7": 4.201,
+      "leb_ci95": [
+        3.8028,
+        4.6114
+      ],
+      "diff_egy_minus_leb": 2.5408,
+      "diff_ci95": [
+        2.3178,
+        2.723
+      ]
+    },
+    "sae_all": {
+      "alpha_v_caa": 1.41751,
+      "kl_mean": 0.146061,
+      "shift_egy_7": 5.7993,
+      "egy_ci95": [
+        5.3785,
+        6.1842
+      ],
+      "shift_leb_7": 4.0407,
+      "leb_ci95": [
+        3.707,
+        4.3847
+      ],
+      "diff_egy_minus_leb": 1.7586,
+      "diff_ci95": [
+        1.5549,
+        1.9201
+      ]
+    },
+    "sae_err": {
+      "alpha_v_caa": 1.40856,
+      "kl_mean": 0.145303,
+      "shift_egy_7": 5.5375,
+      "egy_ci95": [
+        5.0057,
+        6.0441
+      ],
+      "shift_leb_7": 2.7752,
+      "leb_ci95": [
+        2.4135,
+        3.1288
+      ],
+      "diff_egy_minus_leb": 2.7622,
+      "diff_ci95": [
+        2.4907,
+        2.9964
+      ]
+    },
+    "sae_en_register": {
+      "alpha_v_caa": 1.21758,
+      "kl_mean": 0.1387,
+      "shift_egy_7": 4.4192,
+      "egy_ci95": [
+        4.081,
+        4.7462
+      ],
+      "shift_leb_7": 3.581,
+      "leb_ci95": [
+        3.2999,
+        3.8772
+      ],
+      "diff_egy_minus_leb": 0.8382,
+      "diff_ci95": [
+        0.6672,
+        0.9913
+      ]
+    },
+    "sae_pan_colloq": {
+      "alpha_v_caa": 1.82335,
+      "kl_mean": 0.137935,
+      "shift_egy_7": 5.1242,
+      "egy_ci95": [
+        4.7397,
+        5.4997
+      ],
+      "shift_leb_7": 4.0375,
+      "leb_ci95": [
+        3.7129,
+        4.3808
+      ],
+      "diff_egy_minus_leb": 1.0867,
+      "diff_ci95": [
+        0.8795,
+        1.2639
+      ]
+    },
+    "sae_eg_specific": {
+      "alpha_v_caa": 0.95507,
+      "kl_mean": 0.146486,
+      "shift_egy_7": 4.6595,
+      "egy_ci95": [
+        4.3328,
+        4.9667
+      ],
+      "shift_leb_7": 2.4126,
+      "leb_ci95": [
+        2.2398,
+        2.5853
+      ],
+      "diff_egy_minus_leb": 2.2469,
+      "diff_ci95": [
+        2.0392,
+        2.4499
+      ]
+    }
+  },
+  "en_micro_leakage": {
+    "17": {
+      "caa": {
+        "alpha_v_caa": 1.61084,
+        "kl_mean": 0.151896,
+        "delta_en_informal": 1.7559,
+        "ci95": [
+          1.648,
+          1.8672
+        ]
+      },
+      "sae_all": {
+        "alpha_v_caa": 2.01627,
+        "kl_mean": 0.141963,
+        "delta_en_informal": 2.1921,
+        "ci95": [
+          2.0721,
+          2.3133
+        ]
+      },
+      "sae_err": {
+        "alpha_v_caa": 0.90522,
+        "kl_mean": 0.143639,
+        "delta_en_informal": 0.2236,
+        "ci95": [
+          0.1685,
+          0.2795
+        ]
+      },
+      "sae_en_register": {
+        "alpha_v_caa": 1.68434,
+        "kl_mean": 0.142468,
+        "delta_en_informal": 2.7177,
+        "ci95": [
+          2.5665,
+          2.871
+        ]
+      },
+      "sae_pan_colloq": {
+        "alpha_v_caa": 2.30617,
+        "kl_mean": 0.145232,
+        "delta_en_informal": 1.674,
+        "ci95": [
+          1.577,
+          1.7758
+        ]
+      },
+      "sae_eg_specific": {
+        "alpha_v_caa": 1.14164,
+        "kl_mean": 0.145774,
+        "delta_en_informal": -0.0176,
+        "ci95": [
+          -0.056,
+          0.0188
+        ]
+      }
+    },
+    "19": {
+      "caa": {
+        "alpha_v_caa": 1.42133,
+        "kl_mean": 0.146796,
+        "delta_en_informal": 2.1843,
+        "ci95": [
+          2.0659,
+          2.2966
+        ]
+      },
+      "sae_all": {
+        "alpha_v_caa": 1.41751,
+        "kl_mean": 0.146061,
+        "delta_en_informal": 2.338,
+        "ci95": [
+          2.2224,
+          2.4501
+        ]
+      },
+      "sae_err": {
+        "alpha_v_caa": 1.40856,
+        "kl_mean": 0.145303,
+        "delta_en_informal": 0.4204,
+        "ci95": [
+          0.36,
+          0.4861
+        ]
+      },
+      "sae_en_register": {
+        "alpha_v_caa": 1.21758,
+        "kl_mean": 0.1387,
+        "delta_en_informal": 2.6138,
+        "ci95": [
+          2.4781,
+          2.7499
+        ]
+      },
+      "sae_pan_colloq": {
+        "alpha_v_caa": 1.82335,
+        "kl_mean": 0.137935,
+        "delta_en_informal": 2.226,
+        "ci95": [
+          2.1198,
+          2.3298
+        ]
+      },
+      "sae_eg_specific": {
+        "alpha_v_caa": 0.95507,
+        "kl_mean": 0.146486,
+        "delta_en_informal": 0.595,
+        "ci95": [
+          0.5366,
+          0.657
+        ]
+      }
+    }
+  },
+  "en_macro_samples": [
+    {
+      "id": "en01",
+      "prompt": "The committee announced that the infrastructure project will",
+      "continuations": {
+        "unsteered": "be completed in 15 months, and a joint work will be carried out to ensure that the process is carried out in the best way.\nKurdish lawmaker Bakht",
+        "caa": "be completed in 15 months, from December 2023 to March 2025.\n\nThe project will cost QR600m.\n\nThe",
+        "sae_en_register": "be completed in 15 months, and a big challenge will be to get it done before the start of the winter season.\nThe new terminal will be built on an area",
+        "sae_pan_colloq": "be completed in 15 months, and a joint work will be done with the municipality and the ministry to speed up the implementation.\nKurdish and Azerbaijani delegations have arrived",
+        "sae_eg_specific": "be completed in 15 months, from December 2023 to March 2025.\n\nThe project will cost £600,000"
+      }
+    },
+    {
+      "id": "en02",
+      "prompt": "In recent decades, researchers have observed that",
+      "continuations": {
+        "unsteered": "many of the characteristics of modern human diseases are caused by changes in the gut microbiome, the collection of microbes that live in the gastrointestinal tract.\n\nWhen the microbial community is out",
+        "caa": "many of the world’s languages are dying out at an alarming rate. But, in 2017, an international team of linguists announced that they’d managed",
+        "sae_en_register": "many people who’ve had a stroke are no longer able to communicate with others, even though they’re still alive and well.\n\nIn fact, researchers have found that out",
+        "sae_pan_colloq": "many of the characteristics of modern human diseases are caused by changes in the gut microbiome, the collection of microbes that live in the gut.\n\nIn 2018, researchers",
+        "sae_eg_specific": "many animals—from bacteria to chimpanzees—are good at solving problems. But, in general, animals don’t do well when it comes to making predictions about the future."
+      }
+    },
+    {
+      "id": "en03",
+      "prompt": "According to the official report, the agreement was",
+      "continuations": {
+        "unsteered": "signed by the Deputy Minister of Industry and Commerce of the Republic of Belarus Igor Petrishen, and the Deputy Director General of the National Commercial Bank of the Republic of Belarus Andrey B",
+        "caa": "signed by the Ministry of Foreign Affairs and the Ministry of Agriculture, Food Security and Cooperatives, and the European Union (EU).\nTetso College organized a webinar on ‘Career",
+        "sae_en_register": "signed by the Deputy Minister of Industry and Commerce of the Republic of Belarus Igor Petrishen, and the Deputy Director General of the Chinese State Administration of Foreign Experts Affairs Zhao Junhua",
+        "sae_pan_colloq": "signed by the Deputy Minister of Industry and Commerce of Russia, Maxim Reshetnikov, and the Ambassador of South Korea, Hwang Jinhee.\n\nThe signing of the agreement was held",
+        "sae_eg_specific": "signed by the Ministry of Foreign Affairs and International Cooperation and the Ministry of Health of the Republic of Egypt.\n\nThe deal, which is part of the framework agreement between the two countries"
+      }
+    },
+    {
+      "id": "en04",
+      "prompt": "The university department plans to publish its findings",
+      "continuations": {
+        "unsteered": "in a scientific journal.\n\nThe team is examining the remains of a small, roughly 200-year-old tree that was cut down in 2017",
+        "caa": "in a scientific journal.\n\nThe team is led by Dr. James W. Brown, professor of microbiology at the University of North Carolina, Chapel Hill.\n\nThe research project was",
+        "sae_en_register": "in a scientific journal.\n\nThe team is led by Dr. James W. Brown, professor of microbiology.\n\n\"We're working on the hypothesis that if we can grow",
+        "sae_pan_colloq": "in a scientific journal.\n\nThe team is studying the effects of the different drugs on the number of different types of bacteria in the gut, as well as the growth of bacteria in",
+        "sae_eg_specific": "in a scientific journal.\n\nThe research is part of the work of the university's Department of Human Nutrition, which is led by Professor Brian Scott.\n\nProf Scott said:"
+      }
+    },
+    {
+      "id": "en05",
+      "prompt": "Although the economic indicators appeared stable, analysts",
+      "continuations": {
+        "unsteered": "are concerned about the financial stability of the country, which is characterized by a significant increase in the public debt.\nPersian Gulf countries are the main source of foreign investment in the",
+        "caa": "are concerned about the impact of the second wave of the pandemic on the recovery of the economy.\nPapiers d’investissements du Sénégal (PIS) is the main",
+        "sae_en_register": "are concerned about the impact that the second wave of Covid-19 will have on the economy.\nThe company has already received 100 applications for the new season.",
+        "sae_pan_colloq": "are concerned about the impact of the second wave of the pandemic on the economy. The government had to announce another lockdown for almost a month. That’s why the government had to",
+        "sae_eg_specific": "are concerned about the impact of the second wave of the pandemic on the labour market.\n\nThe latest data from the Central Bank of Malta (CBM) shows that the country’"
+      }
+    },
+    {
+      "id": "en06",
+      "prompt": "During the ceremony, the ambassador emphasized that",
+      "continuations": {
+        "unsteered": "the EU has always supported the development of democracy and good governance in Armenia.\n\n“EU attaches great importance to the peaceful settlement of the Nagorno-Karabakh conflict. I",
+        "caa": "the EU is Bulgaria's main partner and the best friend of Bulgaria.\n\n\"We have a lot of work to do, we have a lot of work to do to bring",
+        "sae_en_register": "the EU is always by the side of Moldova and we will never leave you.\n\n\"Today, we are here to celebrate with you the 20th anniversary of the EU",
+        "sae_pan_colloq": "the EU has always supported the development of democracy and good governance in Armenia.\n\n“EU is a very big family, a very diverse family and a family with many values. I",
+        "sae_eg_specific": "the UK is keen to support the Egyptian government in its efforts to protect the environment, pointing out that the two countries have a common vision to confront climate change.\n\nThe Egyptian Ministry"
+      }
+    }
+  ],
+  "eg_specific_audit_cards": {
+    "17": [
+      {
+        "layer": 17,
+        "latent": 3461,
+        "d_ar": 0.8203,
+        "d_en": 0.1897,
+        "d_eg_lb": 0.71,
+        "delta_f": 11.1852,
+        "top_promoted": [
+          {
+            "token": "й",
+            "bw": ""
+          },
+          {
+            "token": "󠁢",
+            "bw": ""
+          },
+          {
+            "token": "ი",
+            "bw": ""
+          },
+          {
+            "token": "ia",
+            "bw": ""
+          },
+          {
+            "token": "\"%",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p16:masri",
+            "token": " حا",
+            "bw": "HA",
+            "act": 152.56
+          },
+          {
+            "ref": "p20:masri",
+            "token": " ليه",
+            "bw": "lyh",
+            "act": 146.9
+          },
+          {
+            "ref": "p12:masri",
+            "token": "ح",
+            "bw": "H",
+            "act": 143.68
+          },
+          {
+            "ref": "p16:masri",
+            "token": "ارد",
+            "bw": "Ard",
+            "act": 135.12
+          },
+          {
+            "ref": "p14:masri",
+            "token": "الى",
+            "bw": "AlY",
+            "act": 134.76
+          },
+          {
+            "ref": "p20:msa",
+            "token": " تأ",
+            "bw": "t>",
+            "act": 132.41
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w22",
+            "token": "ظم",
+            "bw": "Zm",
+            "act": 157.14
+          },
+          {
+            "ref": "ar_w4",
+            "token": " القط",
+            "bw": "AlqT",
+            "act": 155.4
+          },
+          {
+            "ref": "ar_w17",
+            "token": " مستوى",
+            "bw": "mstwY",
+            "act": 154.18
+          },
+          {
+            "ref": "ar_w5",
+            "token": " القط",
+            "bw": "AlqT",
+            "act": 147.16
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w2",
+            "token": " organisational",
+            "bw": "",
+            "act": 306.22
+          },
+          {
+            "ref": "en_w4",
+            "token": " emphasised",
+            "bw": "",
+            "act": 272.86
+          },
+          {
+            "ref": "en_w24",
+            "token": " whilst",
+            "bw": "",
+            "act": 228.97
+          },
+          {
+            "ref": "en_w14",
+            "token": " analyse",
+            "bw": "",
+            "act": 226.13
+          }
+        ]
+      },
+      {
+        "layer": 17,
+        "latent": 11084,
+        "d_ar": 0.3618,
+        "d_en": 0.0454,
+        "d_eg_lb": 0.304,
+        "delta_f": 1.7332,
+        "top_promoted": [
+          {
+            "token": " tack",
+            "bw": ""
+          },
+          {
+            "token": "psin",
+            "bw": ""
+          },
+          {
+            "token": " emulator",
+            "bw": ""
+          },
+          {
+            "token": " unsuccessful",
+            "bw": ""
+          },
+          {
+            "token": "emplace",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p16:masri",
+            "token": " حا",
+            "bw": "HA",
+            "act": 149.15
+          },
+          {
+            "ref": "p13:msa",
+            "token": "لى",
+            "bw": "lY",
+            "act": 81.58
+          },
+          {
+            "ref": "p27:masri",
+            "token": " طيب",
+            "bw": "Tyb",
+            "act": 77.81
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w36",
+            "token": "ري",
+            "bw": "ry",
+            "act": 140.48
+          },
+          {
+            "ref": "ar_w33",
+            "token": "را",
+            "bw": "rA",
+            "act": 125.65
+          },
+          {
+            "ref": "ar_w27",
+            "token": " حا",
+            "bw": "HA",
+            "act": 117.64
+          },
+          {
+            "ref": "ar_w27",
+            "token": "و",
+            "bw": "w",
+            "act": 109.95
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w12",
+            "token": " try",
+            "bw": "",
+            "act": 551.44
+          },
+          {
+            "ref": "en_w39",
+            "token": " attempts",
+            "bw": "",
+            "act": 315.09
+          },
+          {
+            "ref": "en_w13",
+            "token": "rop",
+            "bw": "",
+            "act": 81.46
+          }
+        ]
+      },
+      {
+        "layer": 17,
+        "latent": 15166,
+        "d_ar": 0.2328,
+        "d_en": 0.1158,
+        "d_eg_lb": 0.3299,
+        "delta_f": 0.5082,
+        "top_promoted": [
+          {
+            "token": "極",
+            "bw": ""
+          },
+          {
+            "token": "一直是",
+            "bw": ""
+          },
+          {
+            "token": "ષા",
+            "bw": ""
+          },
+          {
+            "token": " থাকছে",
+            "bw": ""
+          },
+          {
+            "token": "Mounted",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p25:masri",
+            "token": " ده",
+            "bw": "dh",
+            "act": 153.76
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w14",
+            "token": " مثلا",
+            "bw": "mvlA",
+            "act": 294.86
+          },
+          {
+            "ref": "ar_w21",
+            "token": " ف",
+            "bw": "f",
+            "act": 153.38
+          },
+          {
+            "ref": "ar_w5",
+            "token": " فقط",
+            "bw": "fqT",
+            "act": 147.7
+          },
+          {
+            "ref": "ar_w2",
+            "token": " فت",
+            "bw": "ft",
+            "act": 146.22
+          }
+        ],
+        "top_en_wiki_tokens": []
+      },
+      {
+        "layer": 17,
+        "latent": 1354,
+        "d_ar": 0.2236,
+        "d_en": -0.0958,
+        "d_eg_lb": 0.308,
+        "delta_f": 0.5986,
+        "top_promoted": [
+          {
+            "token": " natale",
+            "bw": ""
+          },
+          {
+            "token": " sorely",
+            "bw": ""
+          },
+          {
+            "token": " famed",
+            "bw": ""
+          },
+          {
+            "token": "wide",
+            "bw": ""
+          },
+          {
+            "token": "টিতে",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p25:masri",
+            "token": "جل",
+            "bw": "jl",
+            "act": 149.51
+          },
+          {
+            "ref": "p25:msa",
+            "token": " الرجل",
+            "bw": "Alrjl",
+            "act": 114.45
+          },
+          {
+            "ref": "p27:masri",
+            "token": " دول",
+            "bw": "dwl",
+            "act": 111.21
+          },
+          {
+            "ref": "p03:masri",
+            "token": " عارف",
+            "bw": "EArf",
+            "act": 108.74
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w3",
+            "token": "وكب",
+            "bw": "wkb",
+            "act": 370.87
+          },
+          {
+            "ref": "ar_w25",
+            "token": "صر",
+            "bw": "Sr",
+            "act": 232.81
+          },
+          {
+            "ref": "ar_w15",
+            "token": " الأخيرة",
+            "bw": "Al>xyrp",
+            "act": 231.82
+          },
+          {
+            "ref": "ar_w25",
+            "token": "ين",
+            "bw": "yn",
+            "act": 188.75
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w35",
+            "token": " regions",
+            "bw": "",
+            "act": 117.4
+          },
+          {
+            "ref": "en_w35",
+            "token": " Earth",
+            "bw": "",
+            "act": 117.37
+          }
+        ]
+      },
+      {
+        "layer": 17,
+        "latent": 7475,
+        "d_ar": 0.2104,
+        "d_en": 0.1412,
+        "d_eg_lb": 0.3385,
+        "delta_f": 0.7576,
+        "top_promoted": [
+          {
+            "token": "================",
+            "bw": ""
+          },
+          {
+            "token": "/=",
+            "bw": ""
+          },
+          {
+            "token": "============",
+            "bw": ""
+          },
+          {
+            "token": "===========",
+            "bw": ""
+          },
+          {
+            "token": "===============",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p06:masri",
+            "token": " مش",
+            "bw": "m$",
+            "act": 100.31
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w32",
+            "token": "ادل",
+            "bw": "Adl",
+            "act": 131.48
+          },
+          {
+            "ref": "ar_w23",
+            "token": "غل",
+            "bw": "gl",
+            "act": 110.48
+          },
+          {
+            "ref": "ar_w32",
+            "token": "ضي",
+            "bw": "Dy",
+            "act": 107.33
+          },
+          {
+            "ref": "ar_w32",
+            "token": " القاعد",
+            "bw": "AlqAEd",
+            "act": 105.79
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w1",
+            "token": " equality",
+            "bw": "",
+            "act": 200.85
+          },
+          {
+            "ref": "en_w5",
+            "token": " averages",
+            "bw": "",
+            "act": 86.12
+          },
+          {
+            "ref": "en_w23",
+            "token": " ,",
+            "bw": "",
+            "act": 82.03
+          },
+          {
+            "ref": "en_w2",
+            "token": " ideal",
+            "bw": "",
+            "act": 81.48
+          }
+        ]
+      },
+      {
+        "layer": 17,
+        "latent": 13783,
+        "d_ar": 0.1332,
+        "d_en": 0.2495,
+        "d_eg_lb": 0.3072,
+        "delta_f": 0.4271,
+        "top_promoted": [
+          {
+            "token": "<unused1166>",
+            "bw": ""
+          },
+          {
+            "token": "<unused1077>",
+            "bw": ""
+          },
+          {
+            "token": "<unused201>",
+            "bw": ""
+          },
+          {
+            "token": "<unused687>",
+            "bw": ""
+          },
+          {
+            "token": "<unused2040>",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p16:msa",
+            "token": "ئا",
+            "bw": "}A",
+            "act": 170.75
+          },
+          {
+            "ref": "p16:msa",
+            "token": " شي",
+            "bw": "$y",
+            "act": 170.61
+          },
+          {
+            "ref": "p16:masri",
+            "token": "جة",
+            "bw": "jp",
+            "act": 159.0
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w27",
+            "token": "ائي",
+            "bw": "A}y",
+            "act": 153.19
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w18",
+            "token": " it",
+            "bw": "",
+            "act": 193.69
+          }
+        ]
+      },
+      {
+        "layer": 17,
+        "latent": 1302,
+        "d_ar": 0.0798,
+        "d_en": 0.0853,
+        "d_eg_lb": 0.3384,
+        "delta_f": 0.6857,
+        "top_promoted": [
+          {
+            "token": "<unused687>",
+            "bw": ""
+          },
+          {
+            "token": "<unused1166>",
+            "bw": ""
+          },
+          {
+            "token": "<unused201>",
+            "bw": ""
+          },
+          {
+            "token": " lieu",
+            "bw": ""
+          },
+          {
+            "token": "<unused366>",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w12",
+            "token": " في",
+            "bw": "fy",
+            "act": 526.17
+          },
+          {
+            "ref": "ar_w16",
+            "token": " في",
+            "bw": "fy",
+            "act": 480.95
+          },
+          {
+            "ref": "ar_w30",
+            "token": " في",
+            "bw": "fy",
+            "act": 463.58
+          },
+          {
+            "ref": "ar_w35",
+            "token": " في",
+            "bw": "fy",
+            "act": 448.59
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w32",
+            "token": " in",
+            "bw": "",
+            "act": 760.89
+          },
+          {
+            "ref": "en_w33",
+            "token": " in",
+            "bw": "",
+            "act": 740.26
+          },
+          {
+            "ref": "en_w20",
+            "token": " in",
+            "bw": "",
+            "act": 665.99
+          },
+          {
+            "ref": "en_w32",
+            "token": " in",
+            "bw": "",
+            "act": 647.18
+          }
+        ]
+      }
+    ],
+    "19": [
+      {
+        "layer": 19,
+        "latent": 10759,
+        "d_ar": 2.4497,
+        "d_en": 0.2692,
+        "d_eg_lb": 0.3656,
+        "delta_f": 83.5422,
+        "top_promoted": [
+          {
+            "token": " pakai",
+            "bw": ""
+          },
+          {
+            "token": "不用",
+            "bw": ""
+          },
+          {
+            "token": "就不",
+            "bw": ""
+          },
+          {
+            "token": "เยอะ",
+            "bw": ""
+          },
+          {
+            "token": "唔",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p25:masri",
+            "token": "جل",
+            "bw": "jl",
+            "act": 582.12
+          },
+          {
+            "ref": "p25:masri",
+            "token": " ده",
+            "bw": "dh",
+            "act": 547.22
+          },
+          {
+            "ref": "p07:masri",
+            "token": "كرة",
+            "bw": "krp",
+            "act": 498.45
+          },
+          {
+            "ref": "p25:masri",
+            "token": "بي",
+            "bw": "by",
+            "act": 497.5
+          },
+          {
+            "ref": "p26:masri",
+            "token": " جديدة",
+            "bw": "jdydp",
+            "act": 491.35
+          },
+          {
+            "ref": "p18:masri",
+            "token": "يه",
+            "bw": "yh",
+            "act": 464.49
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w22",
+            "token": " المواد",
+            "bw": "AlmwAd",
+            "act": 17.05
+          },
+          {
+            "ref": "ar_w21",
+            "token": "يد",
+            "bw": "yd",
+            "act": 10.37
+          }
+        ],
+        "top_en_wiki_tokens": []
+      },
+      {
+        "layer": 19,
+        "latent": 6107,
+        "d_ar": 1.9475,
+        "d_en": 0.2481,
+        "d_eg_lb": 0.4022,
+        "delta_f": 29.2615,
+        "top_promoted": [
+          {
+            "token": " británico",
+            "bw": ""
+          },
+          {
+            "token": "Britain",
+            "bw": ""
+          },
+          {
+            "token": " Inggris",
+            "bw": ""
+          },
+          {
+            "token": " британ",
+            "bw": ""
+          },
+          {
+            "token": " England",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p25:masri",
+            "token": " ده",
+            "bw": "dh",
+            "act": 233.32
+          },
+          {
+            "ref": "p19:masri",
+            "token": "ى",
+            "bw": "Y",
+            "act": 226.29
+          },
+          {
+            "ref": "p05:masri",
+            "token": " هن",
+            "bw": "hn",
+            "act": 221.43
+          },
+          {
+            "ref": "p16:masri",
+            "token": " النه",
+            "bw": "Alnh",
+            "act": 209.92
+          },
+          {
+            "ref": "p19:masri",
+            "token": "تر",
+            "bw": "tr",
+            "act": 197.8
+          },
+          {
+            "ref": "p30:masri",
+            "token": " بت",
+            "bw": "bt",
+            "act": 194.65
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w30",
+            "token": "حدة",
+            "bw": "Hdp",
+            "act": 572.57
+          },
+          {
+            "ref": "ar_w29",
+            "token": "ِر",
+            "bw": "ir",
+            "act": 211.03
+          },
+          {
+            "ref": "ar_w1",
+            "token": "ة",
+            "bw": "p",
+            "act": 209.0
+          },
+          {
+            "ref": "ar_w33",
+            "token": " حد",
+            "bw": "Hd",
+            "act": 195.65
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w4",
+            "token": " English",
+            "bw": "",
+            "act": 550.42
+          },
+          {
+            "ref": "en_w4",
+            "token": " English",
+            "bw": "",
+            "act": 485.97
+          },
+          {
+            "ref": "en_w4",
+            "token": "6",
+            "bw": "",
+            "act": 199.92
+          },
+          {
+            "ref": "en_w37",
+            "token": " Europe",
+            "bw": "",
+            "act": 181.71
+          }
+        ]
+      },
+      {
+        "layer": 19,
+        "latent": 15155,
+        "d_ar": 1.9306,
+        "d_en": 0.3664,
+        "d_eg_lb": 0.3193,
+        "delta_f": 58.4278,
+        "top_promoted": [
+          {
+            "token": " Igbo",
+            "bw": ""
+          },
+          {
+            "token": " Ibadan",
+            "bw": ""
+          },
+          {
+            "token": " bhai",
+            "bw": ""
+          },
+          {
+            "token": " হইবে",
+            "bw": ""
+          },
+          {
+            "token": " pata",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p16:masri",
+            "token": "ة",
+            "bw": "p",
+            "act": 353.81
+          },
+          {
+            "ref": "p16:masri",
+            "token": "جة",
+            "bw": "jp",
+            "act": 318.01
+          },
+          {
+            "ref": "p25:masri",
+            "token": "جل",
+            "bw": "jl",
+            "act": 292.57
+          },
+          {
+            "ref": "p08:masri",
+            "token": "هر",
+            "bw": "hr",
+            "act": 264.4
+          },
+          {
+            "ref": "p20:masri",
+            "token": " ليه",
+            "bw": "lyh",
+            "act": 260.94
+          },
+          {
+            "ref": "p05:masri",
+            "token": "روح",
+            "bw": "rwH",
+            "act": 251.79
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w38",
+            "token": "ين",
+            "bw": "yn",
+            "act": 227.99
+          },
+          {
+            "ref": "ar_w7",
+            "token": "جين",
+            "bw": "jyn",
+            "act": 118.21
+          },
+          {
+            "ref": "ar_w38",
+            "token": "ائمة",
+            "bw": "A}mp",
+            "act": 113.13
+          },
+          {
+            "ref": "ar_w28",
+            "token": "ين",
+            "bw": "yn",
+            "act": 104.2
+          }
+        ],
+        "top_en_wiki_tokens": []
+      },
+      {
+        "layer": 19,
+        "latent": 13335,
+        "d_ar": 1.4586,
+        "d_en": -0.0412,
+        "d_eg_lb": 0.5638,
+        "delta_f": 34.1176,
+        "top_promoted": [
+          {
+            "token": " Lukaku",
+            "bw": ""
+          },
+          {
+            "token": " bloke",
+            "bw": ""
+          },
+          {
+            "token": " lads",
+            "bw": ""
+          },
+          {
+            "token": " Colour",
+            "bw": ""
+          },
+          {
+            "token": "某",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p27:masri",
+            "token": "ين",
+            "bw": "yn",
+            "act": 350.45
+          },
+          {
+            "ref": "p11:masri",
+            "token": "يه",
+            "bw": "yh",
+            "act": 349.02
+          },
+          {
+            "ref": "p10:masri",
+            "token": "يه",
+            "bw": "yh",
+            "act": 308.55
+          },
+          {
+            "ref": "p20:masri",
+            "token": " ليه",
+            "bw": "lyh",
+            "act": 304.96
+          },
+          {
+            "ref": "p16:masri",
+            "token": "جة",
+            "bw": "jp",
+            "act": 289.23
+          },
+          {
+            "ref": "p11:masri",
+            "token": "عمل",
+            "bw": "Eml",
+            "act": 263.98
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w0",
+            "token": "افة",
+            "bw": "Afp",
+            "act": 284.52
+          },
+          {
+            "ref": "ar_w27",
+            "token": "ّل",
+            "bw": "~l",
+            "act": 221.9
+          },
+          {
+            "ref": "ar_w2",
+            "token": "روف",
+            "bw": "rwf",
+            "act": 206.38
+          },
+          {
+            "ref": "ar_w12",
+            "token": "ان",
+            "bw": "An",
+            "act": 197.6
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w0",
+            "token": "hetic",
+            "bw": "",
+            "act": 199.05
+          },
+          {
+            "ref": "en_w14",
+            "token": " imposed",
+            "bw": "",
+            "act": 174.96
+          },
+          {
+            "ref": "en_w35",
+            "token": " effectively",
+            "bw": "",
+            "act": 156.49
+          },
+          {
+            "ref": "en_w17",
+            "token": "ened",
+            "bw": "",
+            "act": 153.74
+          }
+        ]
+      },
+      {
+        "layer": 19,
+        "latent": 5942,
+        "d_ar": 1.3494,
+        "d_en": 0.4355,
+        "d_eg_lb": 0.4523,
+        "delta_f": 44.3175,
+        "top_promoted": [
+          {
+            "token": "<unused1083>",
+            "bw": ""
+          },
+          {
+            "token": "<unused687>",
+            "bw": ""
+          },
+          {
+            "token": "<unused201>",
+            "bw": ""
+          },
+          {
+            "token": "<unused1170>",
+            "bw": ""
+          },
+          {
+            "token": "<unused192>",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p29:masri",
+            "token": "ز",
+            "bw": "z",
+            "act": 437.73
+          },
+          {
+            "ref": "p10:masri",
+            "token": "ز",
+            "bw": "z",
+            "act": 436.93
+          },
+          {
+            "ref": "p09:masri",
+            "token": "ز",
+            "bw": "z",
+            "act": 436.93
+          },
+          {
+            "ref": "p05:masri",
+            "token": "روح",
+            "bw": "rwH",
+            "act": 422.57
+          },
+          {
+            "ref": "p19:masri",
+            "token": "جع",
+            "bw": "jE",
+            "act": 331.25
+          },
+          {
+            "ref": "p13:masri",
+            "token": "يح",
+            "bw": "yH",
+            "act": 327.6
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w1",
+            "token": " تكون",
+            "bw": "tkwn",
+            "act": 443.91
+          },
+          {
+            "ref": "ar_w29",
+            "token": " تكون",
+            "bw": "tkwn",
+            "act": 435.3
+          },
+          {
+            "ref": "ar_w31",
+            "token": " لها",
+            "bw": "lhA",
+            "act": 431.33
+          },
+          {
+            "ref": "ar_w13",
+            "token": " تكون",
+            "bw": "tkwn",
+            "act": 422.79
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w21",
+            "token": " a",
+            "bw": "",
+            "act": 87.13
+          },
+          {
+            "ref": "en_w21",
+            "token": " have",
+            "bw": "",
+            "act": 46.24
+          },
+          {
+            "ref": "en_w21",
+            "token": " has",
+            "bw": "",
+            "act": 33.01
+          }
+        ]
+      },
+      {
+        "layer": 19,
+        "latent": 15072,
+        "d_ar": 1.2601,
+        "d_en": 0.0598,
+        "d_eg_lb": 0.3852,
+        "delta_f": 45.9218,
+        "top_promoted": [
+          {
+            "token": " Lebanese",
+            "bw": ""
+          },
+          {
+            "token": " Maltese",
+            "bw": ""
+          },
+          {
+            "token": " Nasser",
+            "bw": ""
+          },
+          {
+            "token": " Egyptian",
+            "bw": ""
+          },
+          {
+            "token": " Beirut",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p22:masri",
+            "token": " الب",
+            "bw": "Alb",
+            "act": 498.24
+          },
+          {
+            "ref": "p16:masri",
+            "token": "ارد",
+            "bw": "Ard",
+            "act": 483.98
+          },
+          {
+            "ref": "p16:masri",
+            "token": " النه",
+            "bw": "Alnh",
+            "act": 463.54
+          },
+          {
+            "ref": "p22:msa",
+            "token": " الب",
+            "bw": "Alb",
+            "act": 416.07
+          },
+          {
+            "ref": "p08:masri",
+            "token": " الض",
+            "bw": "AlD",
+            "act": 377.78
+          },
+          {
+            "ref": "p25:masri",
+            "token": "جل",
+            "bw": "jl",
+            "act": 376.55
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w21",
+            "token": " الدر",
+            "bw": "Aldr",
+            "act": 394.07
+          },
+          {
+            "ref": "ar_w7",
+            "token": " الأ",
+            "bw": "Al>",
+            "act": 388.51
+          },
+          {
+            "ref": "ar_w22",
+            "token": " الدر",
+            "bw": "Aldr",
+            "act": 383.57
+          },
+          {
+            "ref": "ar_w22",
+            "token": " الع",
+            "bw": "AlE",
+            "act": 382.06
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w17",
+            "token": " Al",
+            "bw": "",
+            "act": 191.0
+          }
+        ]
+      },
+      {
+        "layer": 19,
+        "latent": 2127,
+        "d_ar": 1.1351,
+        "d_en": 0.2991,
+        "d_eg_lb": 0.7177,
+        "delta_f": 8.7606,
+        "top_promoted": [
+          {
+            "token": " UK",
+            "bw": ""
+          },
+          {
+            "token": " Whilst",
+            "bw": ""
+          },
+          {
+            "token": " whilst",
+            "bw": ""
+          },
+          {
+            "token": "Whilst",
+            "bw": ""
+          },
+          {
+            "token": " Hertfordshire",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p26:masri",
+            "token": " جديدة",
+            "bw": "jdydp",
+            "act": 279.87
+          },
+          {
+            "ref": "p18:masri",
+            "token": "يه",
+            "bw": "yh",
+            "act": 163.32
+          },
+          {
+            "ref": "p22:masri",
+            "token": "اب",
+            "bw": "Ab",
+            "act": 162.9
+          },
+          {
+            "ref": "p07:masri",
+            "token": "كرة",
+            "bw": "krp",
+            "act": 155.57
+          },
+          {
+            "ref": "p29:masri",
+            "token": " واحدة",
+            "bw": "wAHdp",
+            "act": 128.48
+          },
+          {
+            "ref": "p13:masri",
+            "token": " فين",
+            "bw": "fyn",
+            "act": 125.83
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w12",
+            "token": "ات",
+            "bw": "At",
+            "act": 109.53
+          },
+          {
+            "ref": "ar_w14",
+            "token": "ولات",
+            "bw": "wlAt",
+            "act": 94.11
+          },
+          {
+            "ref": "ar_w29",
+            "token": "ات",
+            "bw": "At",
+            "act": 84.31
+          },
+          {
+            "ref": "ar_w22",
+            "token": " المواد",
+            "bw": "AlmwAd",
+            "act": 79.19
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w4",
+            "token": "isme",
+            "bw": "",
+            "act": 216.09
+          },
+          {
+            "ref": "en_w0",
+            "token": "ist",
+            "bw": "",
+            "act": 176.4
+          },
+          {
+            "ref": "en_w4",
+            "token": "9",
+            "bw": "",
+            "act": 158.64
+          },
+          {
+            "ref": "en_w4",
+            "token": " disorder",
+            "bw": "",
+            "act": 133.02
+          }
+        ]
+      },
+      {
+        "layer": 19,
+        "latent": 14834,
+        "d_ar": 0.9545,
+        "d_en": 0.1727,
+        "d_eg_lb": 0.523,
+        "delta_f": 15.5383,
+        "top_promoted": [
+          {
+            "token": "",
+            "bw": ""
+          },
+          {
+            "token": " MPEG",
+            "bw": ""
+          },
+          {
+            "token": " MTV",
+            "bw": ""
+          },
+          {
+            "token": "MTV",
+            "bw": ""
+          },
+          {
+            "token": " IAAF",
+            "bw": ""
+          }
+        ],
+        "top_own_tokens": [
+          {
+            "ref": "p25:masri",
+            "token": "بي",
+            "bw": "by",
+            "act": 249.97
+          },
+          {
+            "ref": "p25:msa",
+            "token": "قي",
+            "bw": "qy",
+            "act": 218.1
+          },
+          {
+            "ref": "p30:masri",
+            "token": " دلوقتي",
+            "bw": "dlwqty",
+            "act": 216.58
+          },
+          {
+            "ref": "p29:masri",
+            "token": "اية",
+            "bw": "Ayp",
+            "act": 199.76
+          },
+          {
+            "ref": "p01:masri",
+            "token": "ة",
+            "bw": "p",
+            "act": 197.21
+          },
+          {
+            "ref": "p30:masri",
+            "token": "كر",
+            "bw": "kr",
+            "act": 192.65
+          }
+        ],
+        "top_ar_wiki_tokens": [
+          {
+            "ref": "ar_w21",
+            "token": "ها",
+            "bw": "hA",
+            "act": 306.98
+          },
+          {
+            "ref": "ar_w7",
+            "token": "ّة",
+            "bw": "~p",
+            "act": 267.18
+          },
+          {
+            "ref": "ar_w7",
+            "token": " فيها",
+            "bw": "fyhA",
+            "act": 263.57
+          },
+          {
+            "ref": "ar_w30",
+            "token": "ه",
+            "bw": "h",
+            "act": 249.56
+          }
+        ],
+        "top_en_wiki_tokens": [
+          {
+            "ref": "en_w9",
+            "token": " as",
+            "bw": "",
+            "act": 323.78
+          },
+          {
+            "ref": "en_w20",
+            "token": " be",
+            "bw": "",
+            "act": 197.07
+          },
+          {
+            "ref": "en_w34",
+            "token": " online",
+            "bw": "",
+            "act": 191.27
+          },
+          {
+            "ref": "en_w15",
+            "token": " modern",
+            "bw": "",
+            "act": 188.49
+          }
+        ]
+      }
+    ]
+  },
+  "lstar_top_latents_profile": [
+    {
+      "latent": 5621,
+      "d_ar": 2.8576,
+      "d_en": 0.2999,
+      "d_eg_lb": 0.2942,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10759,
+      "d_ar": 2.4497,
+      "d_en": 0.2692,
+      "d_eg_lb": 0.3656,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 10384,
+      "d_ar": 2.1317,
+      "d_en": 0.5958,
+      "d_eg_lb": -0.1252,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 6107,
+      "d_ar": 1.9475,
+      "d_en": 0.2481,
+      "d_eg_lb": 0.4022,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 15155,
+      "d_ar": 1.9306,
+      "d_en": 0.3664,
+      "d_eg_lb": 0.3193,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 13709,
+      "d_ar": 1.7197,
+      "d_en": 0.6065,
+      "d_eg_lb": -0.0189,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 7387,
+      "d_ar": 1.5138,
+      "d_en": 1.1737,
+      "d_eg_lb": 0.713,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 13335,
+      "d_ar": 1.4586,
+      "d_en": -0.0412,
+      "d_eg_lb": 0.5638,
+      "bucket": "sae_eg_specific"
+    }
+  ],
+  "lstar_scatter": [
+    {
+      "latent": 69,
+      "d_ar": -0.5386,
+      "d_en": -0.0577,
+      "d_eg_lb": 0.045,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 99,
+      "d_ar": 0.6134,
+      "d_en": 1.1394,
+      "d_eg_lb": -0.1345,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 151,
+      "d_ar": -0.4886,
+      "d_en": 0.0,
+      "d_eg_lb": 0.0891,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 183,
+      "d_ar": -0.3514,
+      "d_en": -0.097,
+      "d_eg_lb": 0.1,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 237,
+      "d_ar": -0.454,
+      "d_en": -0.4823,
+      "d_eg_lb": 0.0077,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 268,
+      "d_ar": -0.4253,
+      "d_en": -0.3169,
+      "d_eg_lb": -0.0846,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 281,
+      "d_ar": -0.5073,
+      "d_en": 0.5786,
+      "d_eg_lb": -0.0768,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 349,
+      "d_ar": 0.6672,
+      "d_en": 0.9166,
+      "d_eg_lb": -0.0354,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 431,
+      "d_ar": 1.0591,
+      "d_en": 0.1178,
+      "d_eg_lb": -0.5026,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 449,
+      "d_ar": 0.5528,
+      "d_en": 0.0,
+      "d_eg_lb": 0.0234,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 473,
+      "d_ar": 0.3248,
+      "d_en": 0.283,
+      "d_eg_lb": -0.0012,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 527,
+      "d_ar": 0.3099,
+      "d_en": 0.0721,
+      "d_eg_lb": -0.6143,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 574,
+      "d_ar": -0.4259,
+      "d_en": 0.0795,
+      "d_eg_lb": -0.0165,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 641,
+      "d_ar": -0.3978,
+      "d_en": 0.1055,
+      "d_eg_lb": -0.0486,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 728,
+      "d_ar": -0.5259,
+      "d_en": -0.6762,
+      "d_eg_lb": 0.123,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 750,
+      "d_ar": -0.3029,
+      "d_en": 0.2701,
+      "d_eg_lb": -0.1004,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 796,
+      "d_ar": -0.3027,
+      "d_en": -0.0889,
+      "d_eg_lb": -0.0693,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 829,
+      "d_ar": -0.4129,
+      "d_en": -1.6028,
+      "d_eg_lb": -0.0675,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 880,
+      "d_ar": 0.3657,
+      "d_en": 0.0,
+      "d_eg_lb": 0.4794,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 922,
+      "d_ar": -0.4762,
+      "d_en": -1.5836,
+      "d_eg_lb": 0.0427,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 950,
+      "d_ar": -0.3401,
+      "d_en": 0.0559,
+      "d_eg_lb": 0.0304,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 1051,
+      "d_ar": -0.3621,
+      "d_en": -0.1,
+      "d_eg_lb": -0.0413,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 1118,
+      "d_ar": -0.6024,
+      "d_en": 0.0579,
+      "d_eg_lb": 0.498,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 1192,
+      "d_ar": -0.3466,
+      "d_en": 0.0123,
+      "d_eg_lb": 0.0845,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 1368,
+      "d_ar": -0.3325,
+      "d_en": -0.0391,
+      "d_eg_lb": -0.0922,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 1385,
+      "d_ar": -0.4474,
+      "d_en": -0.2684,
+      "d_eg_lb": 0.0973,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 1386,
+      "d_ar": -0.3701,
+      "d_en": -0.4726,
+      "d_eg_lb": 0.0578,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 1414,
+      "d_ar": 0.468,
+      "d_en": 1.3845,
+      "d_eg_lb": 0.0594,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 1493,
+      "d_ar": -0.7344,
+      "d_en": -0.3221,
+      "d_eg_lb": 0.1951,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 1514,
+      "d_ar": -0.5949,
+      "d_en": 0.0,
+      "d_eg_lb": 0.1905,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 1524,
+      "d_ar": -0.4272,
+      "d_en": 0.0239,
+      "d_eg_lb": -0.0864,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 1581,
+      "d_ar": -0.3499,
+      "d_en": -0.1032,
+      "d_eg_lb": 0.0034,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 1582,
+      "d_ar": -0.7636,
+      "d_en": -0.368,
+      "d_eg_lb": -0.1992,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 1637,
+      "d_ar": -0.3107,
+      "d_en": 0.392,
+      "d_eg_lb": 0.0,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 1705,
+      "d_ar": -0.4029,
+      "d_en": -0.8136,
+      "d_eg_lb": -0.1703,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 1711,
+      "d_ar": 0.635,
+      "d_en": 0.3542,
+      "d_eg_lb": -0.0255,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 1767,
+      "d_ar": -0.3245,
+      "d_en": -0.1013,
+      "d_eg_lb": 0.2553,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 1855,
+      "d_ar": 1.3963,
+      "d_en": 1.2295,
+      "d_eg_lb": 0.0772,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 1874,
+      "d_ar": -0.3729,
+      "d_en": 0.1502,
+      "d_eg_lb": 0.0354,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 1926,
+      "d_ar": -0.3878,
+      "d_en": -0.7672,
+      "d_eg_lb": 0.0604,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 1947,
+      "d_ar": -0.3949,
+      "d_en": -0.3774,
+      "d_eg_lb": 0.079,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2022,
+      "d_ar": -1.0584,
+      "d_en": -0.1,
+      "d_eg_lb": -0.0509,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2086,
+      "d_ar": -0.5111,
+      "d_en": -0.2416,
+      "d_eg_lb": -0.0223,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2088,
+      "d_ar": -0.436,
+      "d_en": -1.0077,
+      "d_eg_lb": -0.0712,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 2114,
+      "d_ar": -0.4459,
+      "d_en": 0.1411,
+      "d_eg_lb": -0.1156,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2125,
+      "d_ar": -0.5787,
+      "d_en": 0.0571,
+      "d_eg_lb": -0.1107,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2127,
+      "d_ar": 1.1351,
+      "d_en": 0.2991,
+      "d_eg_lb": 0.7177,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 2146,
+      "d_ar": -0.5001,
+      "d_en": -1.5834,
+      "d_eg_lb": -0.2349,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 2172,
+      "d_ar": -0.5114,
+      "d_en": -0.6251,
+      "d_eg_lb": -0.101,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 2216,
+      "d_ar": -0.4454,
+      "d_en": -0.4558,
+      "d_eg_lb": -0.0456,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2239,
+      "d_ar": -0.3531,
+      "d_en": -0.3725,
+      "d_eg_lb": 0.0073,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2257,
+      "d_ar": 0.3277,
+      "d_en": -0.1383,
+      "d_eg_lb": -0.0589,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2263,
+      "d_ar": -0.3682,
+      "d_en": -0.1148,
+      "d_eg_lb": -0.1346,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2289,
+      "d_ar": -0.3981,
+      "d_en": -0.4528,
+      "d_eg_lb": -0.0772,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2317,
+      "d_ar": -0.471,
+      "d_en": -0.049,
+      "d_eg_lb": -0.3136,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 2320,
+      "d_ar": -0.4697,
+      "d_en": -0.8557,
+      "d_eg_lb": 0.0048,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 2330,
+      "d_ar": 0.7734,
+      "d_en": 1.0162,
+      "d_eg_lb": 0.0364,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 2386,
+      "d_ar": -0.727,
+      "d_en": 0.2843,
+      "d_eg_lb": 0.1068,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2387,
+      "d_ar": -0.3157,
+      "d_en": 0.4037,
+      "d_eg_lb": -0.044,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2389,
+      "d_ar": 0.596,
+      "d_en": 0.8805,
+      "d_eg_lb": 0.0614,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 2396,
+      "d_ar": 0.416,
+      "d_en": 0.0398,
+      "d_eg_lb": 0.0715,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2408,
+      "d_ar": -0.492,
+      "d_en": 0.0298,
+      "d_eg_lb": 0.0803,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2427,
+      "d_ar": -0.6052,
+      "d_en": -0.3519,
+      "d_eg_lb": 0.0549,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2442,
+      "d_ar": -0.3366,
+      "d_en": -0.4665,
+      "d_eg_lb": -0.0194,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2455,
+      "d_ar": -0.3716,
+      "d_en": -1.4358,
+      "d_eg_lb": -0.0642,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 2506,
+      "d_ar": -0.5021,
+      "d_en": 0.5495,
+      "d_eg_lb": -0.0826,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2548,
+      "d_ar": 0.3594,
+      "d_en": 0.0692,
+      "d_eg_lb": 0.0324,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2568,
+      "d_ar": 0.6238,
+      "d_en": -0.0281,
+      "d_eg_lb": 0.422,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 2581,
+      "d_ar": -0.4663,
+      "d_en": -0.4948,
+      "d_eg_lb": -0.2993,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2600,
+      "d_ar": 0.4634,
+      "d_en": 0.2835,
+      "d_eg_lb": 0.0075,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2622,
+      "d_ar": -0.4865,
+      "d_en": -1.203,
+      "d_eg_lb": -0.0879,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 2669,
+      "d_ar": -0.497,
+      "d_en": -0.2534,
+      "d_eg_lb": 0.0513,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2675,
+      "d_ar": 1.0795,
+      "d_en": 0.7633,
+      "d_eg_lb": -0.1397,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 2688,
+      "d_ar": 0.5975,
+      "d_en": 0.3136,
+      "d_eg_lb": 0.3618,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 2691,
+      "d_ar": -0.3485,
+      "d_en": 0.5538,
+      "d_eg_lb": -0.1679,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2703,
+      "d_ar": 0.4628,
+      "d_en": 0.7186,
+      "d_eg_lb": 0.298,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 2706,
+      "d_ar": 0.3167,
+      "d_en": 0.0,
+      "d_eg_lb": 0.0751,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2740,
+      "d_ar": 0.3682,
+      "d_en": 0.5094,
+      "d_eg_lb": -0.1412,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 2832,
+      "d_ar": 0.6347,
+      "d_en": 0.2383,
+      "d_eg_lb": 0.1967,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2894,
+      "d_ar": -0.371,
+      "d_en": 0.3916,
+      "d_eg_lb": 0.0223,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2925,
+      "d_ar": -0.3768,
+      "d_en": -0.1551,
+      "d_eg_lb": -0.1246,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 2997,
+      "d_ar": -0.4436,
+      "d_en": -1.196,
+      "d_eg_lb": -0.1742,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 3045,
+      "d_ar": -0.3556,
+      "d_en": -0.0223,
+      "d_eg_lb": -0.2541,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3066,
+      "d_ar": -0.3078,
+      "d_en": 0.2446,
+      "d_eg_lb": -0.1666,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3068,
+      "d_ar": -0.4014,
+      "d_en": -0.2462,
+      "d_eg_lb": -0.1353,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3082,
+      "d_ar": -0.5152,
+      "d_en": -0.5032,
+      "d_eg_lb": 0.0914,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 3084,
+      "d_ar": 0.832,
+      "d_en": 0.444,
+      "d_eg_lb": 0.3533,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 3111,
+      "d_ar": -0.3742,
+      "d_en": 0.1281,
+      "d_eg_lb": 0.0277,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3138,
+      "d_ar": 0.3067,
+      "d_en": -0.1891,
+      "d_eg_lb": 0.286,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3147,
+      "d_ar": -0.3093,
+      "d_en": 0.1569,
+      "d_eg_lb": 0.0885,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3148,
+      "d_ar": 0.3188,
+      "d_en": 0.9393,
+      "d_eg_lb": 0.1569,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 3149,
+      "d_ar": 0.3356,
+      "d_en": 0.5081,
+      "d_eg_lb": -0.0518,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 3157,
+      "d_ar": 0.4374,
+      "d_en": 0.115,
+      "d_eg_lb": -0.2449,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3177,
+      "d_ar": 0.3091,
+      "d_en": 0.6071,
+      "d_eg_lb": 0.0809,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 3195,
+      "d_ar": 0.386,
+      "d_en": 0.3627,
+      "d_eg_lb": 0.0755,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3206,
+      "d_ar": -0.3406,
+      "d_en": 0.1867,
+      "d_eg_lb": 0.0321,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3209,
+      "d_ar": -0.5932,
+      "d_en": -0.1902,
+      "d_eg_lb": -0.0058,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3212,
+      "d_ar": -0.4436,
+      "d_en": -0.9166,
+      "d_eg_lb": -0.0486,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 3221,
+      "d_ar": -0.3004,
+      "d_en": -0.4842,
+      "d_eg_lb": -0.1195,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3267,
+      "d_ar": 0.6154,
+      "d_en": 0.753,
+      "d_eg_lb": -0.0905,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 3286,
+      "d_ar": 1.1619,
+      "d_en": 0.3828,
+      "d_eg_lb": -0.1564,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3325,
+      "d_ar": 0.9737,
+      "d_en": 0.6697,
+      "d_eg_lb": 0.574,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 3391,
+      "d_ar": -0.3244,
+      "d_en": 0.3293,
+      "d_eg_lb": 0.0406,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3434,
+      "d_ar": 0.3005,
+      "d_en": 0.0528,
+      "d_eg_lb": -0.0017,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3438,
+      "d_ar": -0.5126,
+      "d_en": -0.1423,
+      "d_eg_lb": 0.0984,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3446,
+      "d_ar": 0.4333,
+      "d_en": 0.6057,
+      "d_eg_lb": 0.0612,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 3501,
+      "d_ar": 0.3167,
+      "d_en": 0.3398,
+      "d_eg_lb": 0.2728,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3520,
+      "d_ar": -0.3558,
+      "d_en": -0.7675,
+      "d_eg_lb": 0.1506,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 3536,
+      "d_ar": 0.5403,
+      "d_en": -0.0242,
+      "d_eg_lb": 0.2963,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3568,
+      "d_ar": -0.9416,
+      "d_en": 0.0,
+      "d_eg_lb": -0.0363,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3585,
+      "d_ar": 0.6014,
+      "d_en": 0.5603,
+      "d_eg_lb": -0.0839,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 3594,
+      "d_ar": 0.393,
+      "d_en": -0.0149,
+      "d_eg_lb": 0.0215,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3612,
+      "d_ar": 0.4753,
+      "d_en": -0.0237,
+      "d_eg_lb": 0.1569,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3633,
+      "d_ar": 0.675,
+      "d_en": 0.5194,
+      "d_eg_lb": -0.2005,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 3638,
+      "d_ar": -0.5041,
+      "d_en": -0.5537,
+      "d_eg_lb": 0.0356,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 3684,
+      "d_ar": 1.304,
+      "d_en": 0.4536,
+      "d_eg_lb": 0.2183,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3728,
+      "d_ar": -0.319,
+      "d_en": -0.3516,
+      "d_eg_lb": 0.0866,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3734,
+      "d_ar": -0.3202,
+      "d_en": -0.1076,
+      "d_eg_lb": -0.0664,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3772,
+      "d_ar": 0.8795,
+      "d_en": 0.0,
+      "d_eg_lb": -0.0269,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3794,
+      "d_ar": -0.3501,
+      "d_en": -1.0677,
+      "d_eg_lb": -0.1801,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 3818,
+      "d_ar": -0.4439,
+      "d_en": -0.659,
+      "d_eg_lb": 0.0,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 3860,
+      "d_ar": -0.3444,
+      "d_en": 0.1281,
+      "d_eg_lb": 0.0456,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3869,
+      "d_ar": -0.52,
+      "d_en": -0.1802,
+      "d_eg_lb": 0.2538,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3912,
+      "d_ar": 0.4612,
+      "d_en": 0.1882,
+      "d_eg_lb": 0.3842,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 3913,
+      "d_ar": -0.4137,
+      "d_en": 0.2461,
+      "d_eg_lb": -0.0909,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3932,
+      "d_ar": -0.8039,
+      "d_en": -0.2954,
+      "d_eg_lb": -0.0749,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 3941,
+      "d_ar": 0.3962,
+      "d_en": 0.671,
+      "d_eg_lb": -0.1264,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 3964,
+      "d_ar": -0.3939,
+      "d_en": 0.5578,
+      "d_eg_lb": -0.0724,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4015,
+      "d_ar": 0.4423,
+      "d_en": -0.1794,
+      "d_eg_lb": 0.2137,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4029,
+      "d_ar": -0.3751,
+      "d_en": -0.2903,
+      "d_eg_lb": -0.0464,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4051,
+      "d_ar": 0.5183,
+      "d_en": 0.0503,
+      "d_eg_lb": -0.1184,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4179,
+      "d_ar": 0.3139,
+      "d_en": 0.4741,
+      "d_eg_lb": -0.0486,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4199,
+      "d_ar": -0.5697,
+      "d_en": -0.5285,
+      "d_eg_lb": 0.1507,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 4238,
+      "d_ar": -0.7573,
+      "d_en": 0.2067,
+      "d_eg_lb": 0.1758,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4271,
+      "d_ar": 0.7528,
+      "d_en": 0.0528,
+      "d_eg_lb": 0.2193,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4324,
+      "d_ar": -0.4447,
+      "d_en": 0.5371,
+      "d_eg_lb": -0.0367,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4334,
+      "d_ar": 0.4831,
+      "d_en": 0.1488,
+      "d_eg_lb": 0.134,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4372,
+      "d_ar": 0.4939,
+      "d_en": 0.3988,
+      "d_eg_lb": 0.0702,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4506,
+      "d_ar": -1.6282,
+      "d_en": -0.0387,
+      "d_eg_lb": -0.4797,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 4523,
+      "d_ar": 0.3597,
+      "d_en": -0.2634,
+      "d_eg_lb": 0.0103,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4526,
+      "d_ar": -0.5149,
+      "d_en": 0.2229,
+      "d_eg_lb": 0.0015,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4542,
+      "d_ar": -0.3216,
+      "d_en": 0.4165,
+      "d_eg_lb": -0.1468,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4577,
+      "d_ar": -0.4226,
+      "d_en": 0.8187,
+      "d_eg_lb": -0.1208,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4581,
+      "d_ar": 0.9899,
+      "d_en": 0.3312,
+      "d_eg_lb": -0.0786,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4599,
+      "d_ar": -0.6877,
+      "d_en": -0.7802,
+      "d_eg_lb": -0.1184,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 4623,
+      "d_ar": -0.371,
+      "d_en": 0.0191,
+      "d_eg_lb": -0.0153,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4625,
+      "d_ar": -0.3463,
+      "d_en": 0.1472,
+      "d_eg_lb": -0.2807,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4643,
+      "d_ar": 0.6484,
+      "d_en": -0.1313,
+      "d_eg_lb": -0.1342,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4687,
+      "d_ar": -0.3499,
+      "d_en": 0.2499,
+      "d_eg_lb": 0.0189,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4691,
+      "d_ar": 0.3249,
+      "d_en": 1.0464,
+      "d_eg_lb": -0.0822,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 4718,
+      "d_ar": -0.3137,
+      "d_en": 0.3959,
+      "d_eg_lb": -0.1196,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4740,
+      "d_ar": -0.4952,
+      "d_en": 0.291,
+      "d_eg_lb": -0.2747,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4759,
+      "d_ar": 0.4815,
+      "d_en": -0.1034,
+      "d_eg_lb": 0.0763,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4782,
+      "d_ar": 0.5338,
+      "d_en": -0.1138,
+      "d_eg_lb": 0.2297,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4888,
+      "d_ar": -0.4167,
+      "d_en": 0.0056,
+      "d_eg_lb": 0.0145,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4890,
+      "d_ar": -0.4695,
+      "d_en": -0.0016,
+      "d_eg_lb": -0.1677,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4910,
+      "d_ar": 0.5304,
+      "d_en": 0.3101,
+      "d_eg_lb": -0.0559,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 4998,
+      "d_ar": -0.6214,
+      "d_en": 0.0,
+      "d_eg_lb": 0.0967,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5064,
+      "d_ar": -0.545,
+      "d_en": -0.704,
+      "d_eg_lb": 0.0332,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 5083,
+      "d_ar": 0.9636,
+      "d_en": -0.0184,
+      "d_eg_lb": 0.0728,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5085,
+      "d_ar": -0.5166,
+      "d_en": -0.4842,
+      "d_eg_lb": 0.0397,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5117,
+      "d_ar": 0.3253,
+      "d_en": 0.0044,
+      "d_eg_lb": -0.0331,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5144,
+      "d_ar": 0.3804,
+      "d_en": 0.1393,
+      "d_eg_lb": -0.1118,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5148,
+      "d_ar": -0.4349,
+      "d_en": -0.096,
+      "d_eg_lb": 0.0983,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5163,
+      "d_ar": -0.3136,
+      "d_en": 0.5354,
+      "d_eg_lb": -0.0875,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5211,
+      "d_ar": -0.3358,
+      "d_en": -0.236,
+      "d_eg_lb": 0.1122,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5212,
+      "d_ar": -0.9503,
+      "d_en": -0.599,
+      "d_eg_lb": 0.0022,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 5228,
+      "d_ar": 0.3167,
+      "d_en": -0.1642,
+      "d_eg_lb": 0.1348,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5238,
+      "d_ar": -0.3586,
+      "d_en": 0.5308,
+      "d_eg_lb": -0.0983,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5325,
+      "d_ar": -0.3558,
+      "d_en": -0.1366,
+      "d_eg_lb": -0.0369,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5329,
+      "d_ar": 0.376,
+      "d_en": 0.5972,
+      "d_eg_lb": -0.2219,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 5331,
+      "d_ar": -0.6252,
+      "d_en": 0.2816,
+      "d_eg_lb": -0.0314,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5349,
+      "d_ar": 0.3471,
+      "d_en": 0.333,
+      "d_eg_lb": -0.1068,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5352,
+      "d_ar": 0.3642,
+      "d_en": 0.3167,
+      "d_eg_lb": 0.0657,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5417,
+      "d_ar": -1.1287,
+      "d_en": 0.4754,
+      "d_eg_lb": 0.1154,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5419,
+      "d_ar": -0.3314,
+      "d_en": 0.3868,
+      "d_eg_lb": 0.2924,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5447,
+      "d_ar": 0.482,
+      "d_en": 0.367,
+      "d_eg_lb": -0.3619,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5462,
+      "d_ar": -0.3516,
+      "d_en": 0.6293,
+      "d_eg_lb": -0.0604,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5488,
+      "d_ar": 0.3978,
+      "d_en": 0.3118,
+      "d_eg_lb": -0.0645,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5503,
+      "d_ar": -0.4403,
+      "d_en": 0.5641,
+      "d_eg_lb": 0.0201,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5525,
+      "d_ar": 0.3025,
+      "d_en": 0.4693,
+      "d_eg_lb": 0.1915,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5563,
+      "d_ar": -0.4256,
+      "d_en": 0.2689,
+      "d_eg_lb": -0.3846,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 5574,
+      "d_ar": -0.5678,
+      "d_en": -0.0347,
+      "d_eg_lb": 0.0187,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5581,
+      "d_ar": 0.4143,
+      "d_en": 0.2881,
+      "d_eg_lb": 0.2325,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5582,
+      "d_ar": 0.81,
+      "d_en": 0.8406,
+      "d_eg_lb": 0.5056,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 5583,
+      "d_ar": -0.5141,
+      "d_en": 0.0,
+      "d_eg_lb": 0.0606,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5608,
+      "d_ar": 0.3139,
+      "d_en": 0.6113,
+      "d_eg_lb": 0.0848,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 5621,
+      "d_ar": 2.8576,
+      "d_en": 0.2999,
+      "d_eg_lb": 0.2942,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5624,
+      "d_ar": 0.3191,
+      "d_en": 0.0238,
+      "d_eg_lb": 0.151,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5630,
+      "d_ar": -0.3382,
+      "d_en": -0.2077,
+      "d_eg_lb": 0.0352,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5635,
+      "d_ar": -0.8447,
+      "d_en": 0.482,
+      "d_eg_lb": 0.0291,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5688,
+      "d_ar": 0.4061,
+      "d_en": -0.0522,
+      "d_eg_lb": 0.0486,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5747,
+      "d_ar": -0.358,
+      "d_en": 0.1512,
+      "d_eg_lb": -0.0853,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5844,
+      "d_ar": 0.7801,
+      "d_en": 1.2632,
+      "d_eg_lb": -0.1136,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 5845,
+      "d_ar": 0.3152,
+      "d_en": 0.0722,
+      "d_eg_lb": 0.1473,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5879,
+      "d_ar": -0.3783,
+      "d_en": -0.1162,
+      "d_eg_lb": -0.0918,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5891,
+      "d_ar": -0.3002,
+      "d_en": -0.0302,
+      "d_eg_lb": 0.0748,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5893,
+      "d_ar": 0.41,
+      "d_en": 0.4643,
+      "d_eg_lb": 0.0256,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5913,
+      "d_ar": -0.5436,
+      "d_en": -0.0249,
+      "d_eg_lb": -0.2767,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5942,
+      "d_ar": 1.3494,
+      "d_en": 0.4355,
+      "d_eg_lb": 0.4523,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 5962,
+      "d_ar": -0.3091,
+      "d_en": 0.52,
+      "d_eg_lb": 0.0722,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 5971,
+      "d_ar": -0.3635,
+      "d_en": -0.2632,
+      "d_eg_lb": -0.0145,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6000,
+      "d_ar": 0.3716,
+      "d_en": 0.0447,
+      "d_eg_lb": -0.0126,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6076,
+      "d_ar": 1.1195,
+      "d_en": 0.1,
+      "d_eg_lb": 0.1515,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6107,
+      "d_ar": 1.9475,
+      "d_en": 0.2481,
+      "d_eg_lb": 0.4022,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 6119,
+      "d_ar": -0.4012,
+      "d_en": -0.9081,
+      "d_eg_lb": -0.0084,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 6131,
+      "d_ar": -0.6526,
+      "d_en": 0.0487,
+      "d_eg_lb": 0.054,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6137,
+      "d_ar": 0.4809,
+      "d_en": -0.3811,
+      "d_eg_lb": 0.1134,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6153,
+      "d_ar": 1.1051,
+      "d_en": 0.0655,
+      "d_eg_lb": -0.4206,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6175,
+      "d_ar": 0.3456,
+      "d_en": 0.5553,
+      "d_eg_lb": 0.0689,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 6180,
+      "d_ar": -0.3471,
+      "d_en": 0.2111,
+      "d_eg_lb": 0.0594,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6195,
+      "d_ar": -0.322,
+      "d_en": -0.1429,
+      "d_eg_lb": 0.0731,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6210,
+      "d_ar": -0.317,
+      "d_en": -0.885,
+      "d_eg_lb": -0.0823,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 6239,
+      "d_ar": -0.616,
+      "d_en": 0.2624,
+      "d_eg_lb": 0.1139,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6283,
+      "d_ar": -0.621,
+      "d_en": -0.7428,
+      "d_eg_lb": -0.0461,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 6333,
+      "d_ar": -0.3946,
+      "d_en": -0.1653,
+      "d_eg_lb": -0.072,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6359,
+      "d_ar": 0.394,
+      "d_en": 0.1039,
+      "d_eg_lb": 0.1901,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6364,
+      "d_ar": -0.3453,
+      "d_en": 0.1163,
+      "d_eg_lb": -0.1985,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6379,
+      "d_ar": -0.3228,
+      "d_en": 0.4965,
+      "d_eg_lb": 0.2422,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6381,
+      "d_ar": 0.3149,
+      "d_en": 0.2678,
+      "d_eg_lb": -0.2257,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6384,
+      "d_ar": -0.5417,
+      "d_en": 0.0983,
+      "d_eg_lb": -0.0469,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6388,
+      "d_ar": -0.5674,
+      "d_en": -0.5123,
+      "d_eg_lb": 0.0848,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 6440,
+      "d_ar": 0.3586,
+      "d_en": -0.0784,
+      "d_eg_lb": -0.032,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6456,
+      "d_ar": -0.3345,
+      "d_en": -0.1248,
+      "d_eg_lb": -0.0962,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6468,
+      "d_ar": -0.3163,
+      "d_en": 0.1301,
+      "d_eg_lb": 0.1617,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6494,
+      "d_ar": -0.3097,
+      "d_en": -0.8363,
+      "d_eg_lb": 0.0892,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 6497,
+      "d_ar": 0.3074,
+      "d_en": 0.405,
+      "d_eg_lb": 0.1064,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6538,
+      "d_ar": 0.3468,
+      "d_en": -0.0857,
+      "d_eg_lb": -0.0622,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6540,
+      "d_ar": -0.5798,
+      "d_en": -0.3169,
+      "d_eg_lb": 0.1372,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6545,
+      "d_ar": -0.4582,
+      "d_en": 0.0128,
+      "d_eg_lb": 0.1425,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6632,
+      "d_ar": -0.4265,
+      "d_en": -0.9472,
+      "d_eg_lb": -0.2928,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 6641,
+      "d_ar": 0.3658,
+      "d_en": 0.2572,
+      "d_eg_lb": 0.0518,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6660,
+      "d_ar": 0.3082,
+      "d_en": 0.4724,
+      "d_eg_lb": -0.1211,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6708,
+      "d_ar": -0.5688,
+      "d_en": -0.9719,
+      "d_eg_lb": -0.0355,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 6722,
+      "d_ar": -0.325,
+      "d_en": -0.5809,
+      "d_eg_lb": -0.2353,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 6744,
+      "d_ar": -0.5352,
+      "d_en": -0.3662,
+      "d_eg_lb": 0.041,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6754,
+      "d_ar": 0.5758,
+      "d_en": 0.9448,
+      "d_eg_lb": 0.1646,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 6765,
+      "d_ar": 0.4792,
+      "d_en": 0.9664,
+      "d_eg_lb": 0.3738,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 6817,
+      "d_ar": 0.387,
+      "d_en": 0.169,
+      "d_eg_lb": 0.1219,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6827,
+      "d_ar": -0.3281,
+      "d_en": -0.0376,
+      "d_eg_lb": 0.0579,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6828,
+      "d_ar": 1.1964,
+      "d_en": 0.0686,
+      "d_eg_lb": 0.0069,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6843,
+      "d_ar": 0.307,
+      "d_en": 0.123,
+      "d_eg_lb": 0.1,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6860,
+      "d_ar": 0.5329,
+      "d_en": 0.0653,
+      "d_eg_lb": 0.1985,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6885,
+      "d_ar": 0.4045,
+      "d_en": -0.3013,
+      "d_eg_lb": 0.0726,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6954,
+      "d_ar": -0.3206,
+      "d_en": -0.1844,
+      "d_eg_lb": 0.0714,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6978,
+      "d_ar": 0.4439,
+      "d_en": 0.3551,
+      "d_eg_lb": 0.2339,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6992,
+      "d_ar": -0.4143,
+      "d_en": 0.4357,
+      "d_eg_lb": -0.0503,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 6994,
+      "d_ar": 0.426,
+      "d_en": 0.1758,
+      "d_eg_lb": -0.2728,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7097,
+      "d_ar": 0.3389,
+      "d_en": 0.4839,
+      "d_eg_lb": 0.0031,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7105,
+      "d_ar": 0.3553,
+      "d_en": -0.2843,
+      "d_eg_lb": 0.099,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7191,
+      "d_ar": 0.3256,
+      "d_en": 0.421,
+      "d_eg_lb": 0.1572,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7201,
+      "d_ar": 0.5062,
+      "d_en": 0.3885,
+      "d_eg_lb": -0.0415,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7213,
+      "d_ar": 0.367,
+      "d_en": 0.1443,
+      "d_eg_lb": 0.0734,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7284,
+      "d_ar": 0.4871,
+      "d_en": -0.2532,
+      "d_eg_lb": -0.0843,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7310,
+      "d_ar": 0.5354,
+      "d_en": 0.1299,
+      "d_eg_lb": 0.0925,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7317,
+      "d_ar": 0.3667,
+      "d_en": -0.1257,
+      "d_eg_lb": -0.1623,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7321,
+      "d_ar": -0.3007,
+      "d_en": 0.0671,
+      "d_eg_lb": 0.0843,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7360,
+      "d_ar": -0.4417,
+      "d_en": -0.0918,
+      "d_eg_lb": 0.0437,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7378,
+      "d_ar": -0.3424,
+      "d_en": 0.156,
+      "d_eg_lb": 0.112,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7387,
+      "d_ar": 1.5138,
+      "d_en": 1.1737,
+      "d_eg_lb": 0.713,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 7438,
+      "d_ar": 0.4513,
+      "d_en": 0.1404,
+      "d_eg_lb": 0.1193,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7439,
+      "d_ar": -0.322,
+      "d_en": -0.0261,
+      "d_eg_lb": -0.0353,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7487,
+      "d_ar": 0.304,
+      "d_en": 0.0876,
+      "d_eg_lb": 0.043,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7522,
+      "d_ar": 0.3465,
+      "d_en": 0.3068,
+      "d_eg_lb": 0.1976,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7526,
+      "d_ar": 0.4729,
+      "d_en": 0.1035,
+      "d_eg_lb": -0.1214,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7620,
+      "d_ar": 0.3914,
+      "d_en": 0.1606,
+      "d_eg_lb": -0.0051,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7684,
+      "d_ar": -0.3047,
+      "d_en": 0.1158,
+      "d_eg_lb": -0.0787,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7704,
+      "d_ar": 0.3167,
+      "d_en": 0.5322,
+      "d_eg_lb": 0.2523,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 7719,
+      "d_ar": -0.4857,
+      "d_en": 0.3288,
+      "d_eg_lb": 0.2906,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7721,
+      "d_ar": -0.4162,
+      "d_en": 0.2687,
+      "d_eg_lb": -0.3236,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 7730,
+      "d_ar": 0.3601,
+      "d_en": 0.0468,
+      "d_eg_lb": 0.1264,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7763,
+      "d_ar": -0.3743,
+      "d_en": 0.1525,
+      "d_eg_lb": -0.2295,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7765,
+      "d_ar": -0.4002,
+      "d_en": 0.3426,
+      "d_eg_lb": -0.2004,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7806,
+      "d_ar": -0.4321,
+      "d_en": 0.3247,
+      "d_eg_lb": -0.0662,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7830,
+      "d_ar": 1.2596,
+      "d_en": 0.6568,
+      "d_eg_lb": 0.2119,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 7865,
+      "d_ar": -0.4205,
+      "d_en": -0.5853,
+      "d_eg_lb": 0.0531,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 7884,
+      "d_ar": 0.4596,
+      "d_en": 0.152,
+      "d_eg_lb": -0.1385,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7980,
+      "d_ar": 0.5227,
+      "d_en": 0.069,
+      "d_eg_lb": 0.0813,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 7994,
+      "d_ar": 0.3059,
+      "d_en": -0.7341,
+      "d_eg_lb": 0.4377,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8007,
+      "d_ar": 0.5215,
+      "d_en": 0.3686,
+      "d_eg_lb": 0.1856,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8008,
+      "d_ar": 0.443,
+      "d_en": -0.0268,
+      "d_eg_lb": -0.0736,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8018,
+      "d_ar": 0.3417,
+      "d_en": 0.4916,
+      "d_eg_lb": 0.0267,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8055,
+      "d_ar": -0.3934,
+      "d_en": 0.1873,
+      "d_eg_lb": 0.0,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8083,
+      "d_ar": 0.3275,
+      "d_en": 0.2243,
+      "d_eg_lb": 0.2155,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8100,
+      "d_ar": -0.6951,
+      "d_en": -0.2747,
+      "d_eg_lb": -0.301,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 8145,
+      "d_ar": -0.3427,
+      "d_en": 0.1123,
+      "d_eg_lb": 0.0835,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8166,
+      "d_ar": -0.3819,
+      "d_en": 0.4205,
+      "d_eg_lb": 0.2009,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8183,
+      "d_ar": -0.5851,
+      "d_en": -0.3397,
+      "d_eg_lb": 0.2849,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8198,
+      "d_ar": -0.6914,
+      "d_en": 0.3245,
+      "d_eg_lb": -0.0434,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8227,
+      "d_ar": -0.3895,
+      "d_en": -0.1908,
+      "d_eg_lb": -0.087,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8229,
+      "d_ar": -0.6794,
+      "d_en": -0.07,
+      "d_eg_lb": -0.2241,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8293,
+      "d_ar": -0.4405,
+      "d_en": 0.4412,
+      "d_eg_lb": -0.0191,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8323,
+      "d_ar": -0.4874,
+      "d_en": 0.3115,
+      "d_eg_lb": -0.3097,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 8372,
+      "d_ar": 0.3115,
+      "d_en": 0.2572,
+      "d_eg_lb": 0.0719,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8376,
+      "d_ar": -0.6258,
+      "d_en": 0.3867,
+      "d_eg_lb": 0.1606,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8397,
+      "d_ar": -0.3118,
+      "d_en": 0.2294,
+      "d_eg_lb": -0.289,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8406,
+      "d_ar": -0.5448,
+      "d_en": 0.0729,
+      "d_eg_lb": 0.0319,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8439,
+      "d_ar": -0.6696,
+      "d_en": -0.5249,
+      "d_eg_lb": 0.1503,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 8444,
+      "d_ar": 0.4155,
+      "d_en": 0.3687,
+      "d_eg_lb": 0.0024,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8449,
+      "d_ar": -0.3415,
+      "d_en": 0.6051,
+      "d_eg_lb": -0.0007,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8479,
+      "d_ar": -0.5323,
+      "d_en": 0.0,
+      "d_eg_lb": -0.1927,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8577,
+      "d_ar": -0.3219,
+      "d_en": -0.0478,
+      "d_eg_lb": -0.0801,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8595,
+      "d_ar": 1.0608,
+      "d_en": 0.7782,
+      "d_eg_lb": 0.6815,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 8599,
+      "d_ar": -0.4114,
+      "d_en": -0.0495,
+      "d_eg_lb": -0.0156,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8601,
+      "d_ar": 0.386,
+      "d_en": 0.6007,
+      "d_eg_lb": 0.0313,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 8603,
+      "d_ar": -0.3759,
+      "d_en": 0.1765,
+      "d_eg_lb": -0.0485,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8605,
+      "d_ar": -0.6175,
+      "d_en": -0.4876,
+      "d_eg_lb": -0.0296,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8612,
+      "d_ar": -0.3211,
+      "d_en": 0.7007,
+      "d_eg_lb": -0.0228,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8663,
+      "d_ar": -0.4783,
+      "d_en": -0.0579,
+      "d_eg_lb": 0.228,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8711,
+      "d_ar": 0.5915,
+      "d_en": 0.2069,
+      "d_eg_lb": 0.0803,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8728,
+      "d_ar": 0.5488,
+      "d_en": 1.1826,
+      "d_eg_lb": 0.3951,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 8791,
+      "d_ar": -0.3022,
+      "d_en": -0.7598,
+      "d_eg_lb": -0.0163,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 8821,
+      "d_ar": -0.3384,
+      "d_en": -0.0783,
+      "d_eg_lb": -0.0981,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8899,
+      "d_ar": 0.3104,
+      "d_en": 0.0153,
+      "d_eg_lb": -0.2839,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8925,
+      "d_ar": 0.378,
+      "d_en": 0.2566,
+      "d_eg_lb": 0.3072,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 8939,
+      "d_ar": 0.432,
+      "d_en": 0.0961,
+      "d_eg_lb": 0.0029,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8940,
+      "d_ar": -0.7487,
+      "d_en": -0.0311,
+      "d_eg_lb": 0.0571,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8967,
+      "d_ar": 0.3766,
+      "d_en": -0.0352,
+      "d_eg_lb": 0.0741,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8973,
+      "d_ar": -0.7356,
+      "d_en": -0.0803,
+      "d_eg_lb": -0.0199,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 8994,
+      "d_ar": -0.5359,
+      "d_en": 0.122,
+      "d_eg_lb": 0.1798,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9115,
+      "d_ar": 0.3683,
+      "d_en": 0.328,
+      "d_eg_lb": -0.0764,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9159,
+      "d_ar": -0.4299,
+      "d_en": -0.4086,
+      "d_eg_lb": 0.112,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9167,
+      "d_ar": 0.3642,
+      "d_en": 0.5608,
+      "d_eg_lb": 0.0743,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 9170,
+      "d_ar": -0.4325,
+      "d_en": -0.2105,
+      "d_eg_lb": -0.1452,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9176,
+      "d_ar": -0.6712,
+      "d_en": 0.2056,
+      "d_eg_lb": 0.0424,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9206,
+      "d_ar": 0.32,
+      "d_en": 0.145,
+      "d_eg_lb": 0.0978,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9224,
+      "d_ar": 0.4053,
+      "d_en": 0.6996,
+      "d_eg_lb": 0.0939,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 9294,
+      "d_ar": -0.6368,
+      "d_en": -0.334,
+      "d_eg_lb": -0.2963,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9298,
+      "d_ar": -0.3901,
+      "d_en": -0.0199,
+      "d_eg_lb": 0.1572,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9303,
+      "d_ar": -0.3974,
+      "d_en": 0.2494,
+      "d_eg_lb": 0.074,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9324,
+      "d_ar": 0.3811,
+      "d_en": 0.345,
+      "d_eg_lb": 0.0144,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9346,
+      "d_ar": -0.6119,
+      "d_en": -0.7419,
+      "d_eg_lb": 0.1114,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 9366,
+      "d_ar": 0.4478,
+      "d_en": -0.1989,
+      "d_eg_lb": -0.0444,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9475,
+      "d_ar": -0.4366,
+      "d_en": -0.2133,
+      "d_eg_lb": -0.0769,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9483,
+      "d_ar": -0.4254,
+      "d_en": -0.4865,
+      "d_eg_lb": 0.1289,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9508,
+      "d_ar": 0.4283,
+      "d_en": -0.1126,
+      "d_eg_lb": 0.3484,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 9513,
+      "d_ar": -0.4045,
+      "d_en": 0.0853,
+      "d_eg_lb": -0.1292,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9532,
+      "d_ar": -0.3669,
+      "d_en": -0.3094,
+      "d_eg_lb": -0.1,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9533,
+      "d_ar": 0.9055,
+      "d_en": -0.1504,
+      "d_eg_lb": 0.1347,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9549,
+      "d_ar": 0.472,
+      "d_en": 0.0309,
+      "d_eg_lb": 0.34,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 9562,
+      "d_ar": 0.4648,
+      "d_en": 0.5248,
+      "d_eg_lb": 0.1,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 9594,
+      "d_ar": -0.3775,
+      "d_en": -0.0431,
+      "d_eg_lb": -0.1637,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9623,
+      "d_ar": 0.5971,
+      "d_en": -0.0244,
+      "d_eg_lb": 0.248,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9648,
+      "d_ar": 0.7581,
+      "d_en": 0.4572,
+      "d_eg_lb": 0.1154,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9669,
+      "d_ar": 0.3233,
+      "d_en": 0.3428,
+      "d_eg_lb": 0.0424,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9708,
+      "d_ar": -0.4566,
+      "d_en": 0.0117,
+      "d_eg_lb": -0.0298,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9724,
+      "d_ar": -0.6255,
+      "d_en": 0.2119,
+      "d_eg_lb": 0.1402,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9732,
+      "d_ar": -0.3082,
+      "d_en": -0.1,
+      "d_eg_lb": -0.0885,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9736,
+      "d_ar": -0.4283,
+      "d_en": -0.3841,
+      "d_eg_lb": -0.0759,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9755,
+      "d_ar": 0.3854,
+      "d_en": -0.3621,
+      "d_eg_lb": -0.1994,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9763,
+      "d_ar": -0.3162,
+      "d_en": 0.0718,
+      "d_eg_lb": -0.0517,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9776,
+      "d_ar": -0.471,
+      "d_en": 0.5653,
+      "d_eg_lb": 0.073,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9794,
+      "d_ar": -0.3008,
+      "d_en": 0.0,
+      "d_eg_lb": 0.2688,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9800,
+      "d_ar": 0.4393,
+      "d_en": -0.0179,
+      "d_eg_lb": 0.3965,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 9810,
+      "d_ar": -0.3037,
+      "d_en": 0.1528,
+      "d_eg_lb": 0.0513,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9880,
+      "d_ar": 0.3519,
+      "d_en": -0.1119,
+      "d_eg_lb": 0.0641,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9895,
+      "d_ar": -0.4289,
+      "d_en": 0.6188,
+      "d_eg_lb": -0.0948,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9938,
+      "d_ar": -0.4115,
+      "d_en": 0.5067,
+      "d_eg_lb": -0.0993,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9940,
+      "d_ar": -0.3333,
+      "d_en": 0.1904,
+      "d_eg_lb": 0.1466,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 9960,
+      "d_ar": -0.3771,
+      "d_en": -1.4856,
+      "d_eg_lb": 0.1128,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 9963,
+      "d_ar": -0.5069,
+      "d_en": -1.0465,
+      "d_eg_lb": -0.0381,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 9992,
+      "d_ar": -0.3665,
+      "d_en": -0.547,
+      "d_eg_lb": 0.1334,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 10008,
+      "d_ar": -0.3831,
+      "d_en": -0.125,
+      "d_eg_lb": -0.1427,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10044,
+      "d_ar": -0.331,
+      "d_en": 0.3864,
+      "d_eg_lb": 0.0024,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10104,
+      "d_ar": 0.3546,
+      "d_en": 0.1661,
+      "d_eg_lb": -0.0598,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10105,
+      "d_ar": 0.4321,
+      "d_en": -0.5819,
+      "d_eg_lb": 0.0951,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10109,
+      "d_ar": 0.6049,
+      "d_en": 0.2096,
+      "d_eg_lb": -0.231,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10133,
+      "d_ar": -0.4438,
+      "d_en": -0.4114,
+      "d_eg_lb": 0.0484,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10140,
+      "d_ar": 0.306,
+      "d_en": -0.4015,
+      "d_eg_lb": -0.0263,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10146,
+      "d_ar": -0.482,
+      "d_en": -0.841,
+      "d_eg_lb": -0.073,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 10153,
+      "d_ar": 0.3906,
+      "d_en": 0.1932,
+      "d_eg_lb": 0.1425,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10159,
+      "d_ar": -0.3255,
+      "d_en": -0.5849,
+      "d_eg_lb": 0.0753,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 10170,
+      "d_ar": -0.4393,
+      "d_en": -0.2859,
+      "d_eg_lb": 0.1159,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10181,
+      "d_ar": -0.3002,
+      "d_en": 0.3301,
+      "d_eg_lb": 0.0587,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10196,
+      "d_ar": 0.7123,
+      "d_en": -0.0311,
+      "d_eg_lb": -0.097,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10203,
+      "d_ar": 0.3299,
+      "d_en": -0.3751,
+      "d_eg_lb": 0.2109,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10210,
+      "d_ar": -0.5878,
+      "d_en": -0.308,
+      "d_eg_lb": 0.0904,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10229,
+      "d_ar": -0.3835,
+      "d_en": 0.1494,
+      "d_eg_lb": 0.0488,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10232,
+      "d_ar": -0.5438,
+      "d_en": 0.3343,
+      "d_eg_lb": 0.0432,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10238,
+      "d_ar": 0.3686,
+      "d_en": 0.492,
+      "d_eg_lb": -0.2589,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10255,
+      "d_ar": 0.4126,
+      "d_en": 0.3422,
+      "d_eg_lb": 0.4892,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 10360,
+      "d_ar": -0.6005,
+      "d_en": -0.5788,
+      "d_eg_lb": -0.0092,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 10371,
+      "d_ar": -0.3542,
+      "d_en": -0.1068,
+      "d_eg_lb": 0.0148,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10384,
+      "d_ar": 2.1317,
+      "d_en": 0.5958,
+      "d_eg_lb": -0.1252,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 10400,
+      "d_ar": 0.4202,
+      "d_en": -0.7473,
+      "d_eg_lb": 0.2981,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10408,
+      "d_ar": -0.4702,
+      "d_en": -0.418,
+      "d_eg_lb": 0.0037,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10411,
+      "d_ar": -0.3176,
+      "d_en": -0.5487,
+      "d_eg_lb": -0.1877,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 10443,
+      "d_ar": 0.4479,
+      "d_en": 0.0586,
+      "d_eg_lb": 0.1011,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10453,
+      "d_ar": -0.3096,
+      "d_en": 0.0294,
+      "d_eg_lb": -0.0229,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10455,
+      "d_ar": 0.3704,
+      "d_en": 0.2273,
+      "d_eg_lb": 0.4285,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 10520,
+      "d_ar": 0.4255,
+      "d_en": 0.1102,
+      "d_eg_lb": -0.0464,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10525,
+      "d_ar": 0.3932,
+      "d_en": 0.1747,
+      "d_eg_lb": 0.0841,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10534,
+      "d_ar": -0.3075,
+      "d_en": 0.1269,
+      "d_eg_lb": 0.2104,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10624,
+      "d_ar": -0.4584,
+      "d_en": -0.2704,
+      "d_eg_lb": 0.1071,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10655,
+      "d_ar": -0.3547,
+      "d_en": 0.1439,
+      "d_eg_lb": -0.0109,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10696,
+      "d_ar": 0.3584,
+      "d_en": 0.1785,
+      "d_eg_lb": -0.0685,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10720,
+      "d_ar": -0.337,
+      "d_en": 0.0392,
+      "d_eg_lb": 0.0689,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10737,
+      "d_ar": -0.3199,
+      "d_en": 0.157,
+      "d_eg_lb": -0.0297,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10740,
+      "d_ar": -0.3923,
+      "d_en": 1.1557,
+      "d_eg_lb": -0.1767,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10743,
+      "d_ar": -0.5536,
+      "d_en": -0.4984,
+      "d_eg_lb": -0.2134,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10759,
+      "d_ar": 2.4497,
+      "d_en": 0.2692,
+      "d_eg_lb": 0.3656,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 10794,
+      "d_ar": 0.401,
+      "d_en": 0.1129,
+      "d_eg_lb": -0.0774,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10802,
+      "d_ar": -0.32,
+      "d_en": -0.2423,
+      "d_eg_lb": -0.0899,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10813,
+      "d_ar": 0.3944,
+      "d_en": 0.0641,
+      "d_eg_lb": 0.1655,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10859,
+      "d_ar": -0.3051,
+      "d_en": -0.2859,
+      "d_eg_lb": 0.0922,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10974,
+      "d_ar": -0.3042,
+      "d_en": -0.3947,
+      "d_eg_lb": -0.0693,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10976,
+      "d_ar": -0.3478,
+      "d_en": 0.0801,
+      "d_eg_lb": -0.0582,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10977,
+      "d_ar": -0.4802,
+      "d_en": -0.1793,
+      "d_eg_lb": -0.1917,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10983,
+      "d_ar": -0.3457,
+      "d_en": 0.1178,
+      "d_eg_lb": 0.0601,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10988,
+      "d_ar": 0.3185,
+      "d_en": -0.0882,
+      "d_eg_lb": 0.0351,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 10994,
+      "d_ar": -0.4471,
+      "d_en": -0.8492,
+      "d_eg_lb": -0.1563,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 11025,
+      "d_ar": 0.3383,
+      "d_en": 0.13,
+      "d_eg_lb": -0.0171,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11036,
+      "d_ar": 0.3642,
+      "d_en": 0.4269,
+      "d_eg_lb": 0.1837,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11050,
+      "d_ar": -0.3471,
+      "d_en": 0.1178,
+      "d_eg_lb": 0.2142,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11065,
+      "d_ar": 0.3535,
+      "d_en": 0.3271,
+      "d_eg_lb": -0.3293,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11099,
+      "d_ar": 0.5578,
+      "d_en": -0.0878,
+      "d_eg_lb": 0.116,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11113,
+      "d_ar": -0.4913,
+      "d_en": -0.028,
+      "d_eg_lb": -0.0871,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11140,
+      "d_ar": -0.69,
+      "d_en": 0.1773,
+      "d_eg_lb": -0.0635,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11143,
+      "d_ar": -0.3703,
+      "d_en": 0.5567,
+      "d_eg_lb": -0.2067,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11150,
+      "d_ar": 0.3264,
+      "d_en": 0.8657,
+      "d_eg_lb": 0.2313,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 11154,
+      "d_ar": -0.7353,
+      "d_en": 0.2504,
+      "d_eg_lb": 0.0151,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11167,
+      "d_ar": 0.588,
+      "d_en": 0.3377,
+      "d_eg_lb": -0.0233,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11178,
+      "d_ar": -0.3512,
+      "d_en": 0.283,
+      "d_eg_lb": -0.0654,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11190,
+      "d_ar": -0.3188,
+      "d_en": 0.1732,
+      "d_eg_lb": -0.1449,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11229,
+      "d_ar": 0.3079,
+      "d_en": 0.3644,
+      "d_eg_lb": -0.0402,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11309,
+      "d_ar": 0.4056,
+      "d_en": 0.0999,
+      "d_eg_lb": 0.0646,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11321,
+      "d_ar": -0.3003,
+      "d_en": 0.1288,
+      "d_eg_lb": 0.0323,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11334,
+      "d_ar": 0.4178,
+      "d_en": -0.0313,
+      "d_eg_lb": -0.1427,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11366,
+      "d_ar": 0.3006,
+      "d_en": 0.2823,
+      "d_eg_lb": 0.1374,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11380,
+      "d_ar": 0.4809,
+      "d_en": 0.4853,
+      "d_eg_lb": 0.3625,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 11400,
+      "d_ar": 0.4305,
+      "d_en": 0.3346,
+      "d_eg_lb": 0.1406,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11520,
+      "d_ar": -0.4877,
+      "d_en": 0.2302,
+      "d_eg_lb": -0.1078,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11526,
+      "d_ar": 0.3197,
+      "d_en": 0.0718,
+      "d_eg_lb": 0.254,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11527,
+      "d_ar": -0.5567,
+      "d_en": 0.2902,
+      "d_eg_lb": -0.0311,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11531,
+      "d_ar": -0.3147,
+      "d_en": -0.2862,
+      "d_eg_lb": -0.0515,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11542,
+      "d_ar": -0.4353,
+      "d_en": -0.7209,
+      "d_eg_lb": 0.2405,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 11555,
+      "d_ar": 0.4233,
+      "d_en": -0.4007,
+      "d_eg_lb": -0.073,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11597,
+      "d_ar": 0.4095,
+      "d_en": 0.0094,
+      "d_eg_lb": -0.0854,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11663,
+      "d_ar": 0.3091,
+      "d_en": 0.7519,
+      "d_eg_lb": -0.605,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 11692,
+      "d_ar": 0.6327,
+      "d_en": -0.4002,
+      "d_eg_lb": 0.1204,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11714,
+      "d_ar": 0.4468,
+      "d_en": 0.0489,
+      "d_eg_lb": 0.1537,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11758,
+      "d_ar": 0.6057,
+      "d_en": 0.3246,
+      "d_eg_lb": -0.0218,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11772,
+      "d_ar": -0.3041,
+      "d_en": 0.051,
+      "d_eg_lb": -0.0596,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11780,
+      "d_ar": -0.5555,
+      "d_en": -0.2962,
+      "d_eg_lb": 0.0645,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11816,
+      "d_ar": -0.3093,
+      "d_en": 0.0776,
+      "d_eg_lb": -0.2586,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11833,
+      "d_ar": -0.5014,
+      "d_en": 0.2862,
+      "d_eg_lb": 0.012,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11875,
+      "d_ar": 0.3281,
+      "d_en": 0.9986,
+      "d_eg_lb": -0.2602,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 11903,
+      "d_ar": -0.4845,
+      "d_en": -0.1325,
+      "d_eg_lb": -0.2381,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11917,
+      "d_ar": 0.48,
+      "d_en": 0.2491,
+      "d_eg_lb": -0.0757,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11921,
+      "d_ar": 0.3716,
+      "d_en": 0.0841,
+      "d_eg_lb": 0.2705,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11938,
+      "d_ar": 0.7317,
+      "d_en": 0.3534,
+      "d_eg_lb": -0.0171,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11973,
+      "d_ar": 0.565,
+      "d_en": 0.289,
+      "d_eg_lb": -0.0805,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11976,
+      "d_ar": 0.4147,
+      "d_en": 0.4403,
+      "d_eg_lb": -0.1411,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 11986,
+      "d_ar": 0.5538,
+      "d_en": 0.821,
+      "d_eg_lb": -0.0126,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 11987,
+      "d_ar": -0.5361,
+      "d_en": -0.8564,
+      "d_eg_lb": -0.0282,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 12013,
+      "d_ar": 0.456,
+      "d_en": 0.8337,
+      "d_eg_lb": 0.0577,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 12021,
+      "d_ar": 1.1041,
+      "d_en": 0.4215,
+      "d_eg_lb": 0.1738,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12025,
+      "d_ar": 0.464,
+      "d_en": 0.7777,
+      "d_eg_lb": -0.1616,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 12074,
+      "d_ar": -0.37,
+      "d_en": -0.6229,
+      "d_eg_lb": -0.0441,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 12094,
+      "d_ar": 0.4629,
+      "d_en": 0.0,
+      "d_eg_lb": 0.335,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 12103,
+      "d_ar": 0.3526,
+      "d_en": 0.2232,
+      "d_eg_lb": 0.2892,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12109,
+      "d_ar": 0.4117,
+      "d_en": 0.1171,
+      "d_eg_lb": -0.0344,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12138,
+      "d_ar": -0.7652,
+      "d_en": -0.2553,
+      "d_eg_lb": 0.1112,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12139,
+      "d_ar": -0.4613,
+      "d_en": -0.4602,
+      "d_eg_lb": 0.1515,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12160,
+      "d_ar": -0.39,
+      "d_en": 0.1159,
+      "d_eg_lb": -0.1031,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12186,
+      "d_ar": 0.3894,
+      "d_en": 0.2428,
+      "d_eg_lb": 0.1916,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12223,
+      "d_ar": 0.6057,
+      "d_en": 0.4487,
+      "d_eg_lb": -0.318,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12237,
+      "d_ar": 0.5085,
+      "d_en": 1.3721,
+      "d_eg_lb": -0.0615,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 12239,
+      "d_ar": 0.3975,
+      "d_en": 0.0457,
+      "d_eg_lb": 0.0907,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12260,
+      "d_ar": 0.3865,
+      "d_en": 0.3106,
+      "d_eg_lb": -0.1287,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12275,
+      "d_ar": -0.318,
+      "d_en": 0.6509,
+      "d_eg_lb": 0.1107,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12298,
+      "d_ar": -0.3623,
+      "d_en": 0.145,
+      "d_eg_lb": 0.0211,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12299,
+      "d_ar": -0.5231,
+      "d_en": 0.0,
+      "d_eg_lb": 0.1515,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12324,
+      "d_ar": 0.3665,
+      "d_en": -0.2231,
+      "d_eg_lb": -0.1563,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12447,
+      "d_ar": -0.3901,
+      "d_en": -0.7061,
+      "d_eg_lb": -0.2719,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 12450,
+      "d_ar": -0.3808,
+      "d_en": 0.4466,
+      "d_eg_lb": -0.2386,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12516,
+      "d_ar": -0.3028,
+      "d_en": 0.1619,
+      "d_eg_lb": -0.0256,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12517,
+      "d_ar": 0.7074,
+      "d_en": 0.0796,
+      "d_eg_lb": -0.1635,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12524,
+      "d_ar": 0.5151,
+      "d_en": -0.4736,
+      "d_eg_lb": 0.1244,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12525,
+      "d_ar": -0.5423,
+      "d_en": 0.3447,
+      "d_eg_lb": 0.0474,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12532,
+      "d_ar": 0.6403,
+      "d_en": -0.0277,
+      "d_eg_lb": 0.1824,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12548,
+      "d_ar": 0.3736,
+      "d_en": 0.0284,
+      "d_eg_lb": -0.0338,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12583,
+      "d_ar": -0.4515,
+      "d_en": -0.0929,
+      "d_eg_lb": 0.2335,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12590,
+      "d_ar": -0.4056,
+      "d_en": 0.3086,
+      "d_eg_lb": -0.0098,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12605,
+      "d_ar": 0.3202,
+      "d_en": 0.7627,
+      "d_eg_lb": -0.117,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 12607,
+      "d_ar": 0.4232,
+      "d_en": 0.1442,
+      "d_eg_lb": -0.1237,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12645,
+      "d_ar": -0.4008,
+      "d_en": -0.3839,
+      "d_eg_lb": 0.184,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12693,
+      "d_ar": 0.4406,
+      "d_en": 0.5714,
+      "d_eg_lb": -0.1424,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 12721,
+      "d_ar": -0.3626,
+      "d_en": 0.2787,
+      "d_eg_lb": -0.0567,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12749,
+      "d_ar": -0.383,
+      "d_en": -0.3007,
+      "d_eg_lb": -0.0443,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12755,
+      "d_ar": 0.4597,
+      "d_en": 0.4626,
+      "d_eg_lb": 0.0633,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12794,
+      "d_ar": 0.7188,
+      "d_en": 0.0,
+      "d_eg_lb": 0.2864,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12800,
+      "d_ar": 0.8456,
+      "d_en": -0.2069,
+      "d_eg_lb": 0.2349,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12829,
+      "d_ar": -0.4089,
+      "d_en": -0.6792,
+      "d_eg_lb": 0.0103,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 12881,
+      "d_ar": 0.4533,
+      "d_en": -0.403,
+      "d_eg_lb": 0.1515,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12894,
+      "d_ar": -0.3743,
+      "d_en": -0.263,
+      "d_eg_lb": -0.002,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12956,
+      "d_ar": 0.3411,
+      "d_en": 0.3556,
+      "d_eg_lb": 0.2461,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 12962,
+      "d_ar": 0.5546,
+      "d_en": 0.5812,
+      "d_eg_lb": 0.0642,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 12999,
+      "d_ar": -0.477,
+      "d_en": 0.496,
+      "d_eg_lb": -0.0475,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13005,
+      "d_ar": 0.3109,
+      "d_en": 0.511,
+      "d_eg_lb": 0.0462,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 13015,
+      "d_ar": 0.4745,
+      "d_en": -0.0935,
+      "d_eg_lb": 0.1289,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13055,
+      "d_ar": 0.3333,
+      "d_en": 0.3625,
+      "d_eg_lb": 0.1363,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13063,
+      "d_ar": 0.4048,
+      "d_en": 0.4367,
+      "d_eg_lb": -0.0243,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13073,
+      "d_ar": -0.4119,
+      "d_en": -0.1661,
+      "d_eg_lb": 0.1006,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13076,
+      "d_ar": 1.1991,
+      "d_en": 0.7071,
+      "d_eg_lb": 0.4698,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 13093,
+      "d_ar": 0.4365,
+      "d_en": -0.2305,
+      "d_eg_lb": 0.0587,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13127,
+      "d_ar": 0.3361,
+      "d_en": -0.1063,
+      "d_eg_lb": -0.0882,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13174,
+      "d_ar": -0.3333,
+      "d_en": 0.0402,
+      "d_eg_lb": 0.1898,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13182,
+      "d_ar": 0.3346,
+      "d_en": 0.1654,
+      "d_eg_lb": 0.3349,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 13215,
+      "d_ar": -0.5103,
+      "d_en": -0.4006,
+      "d_eg_lb": -0.1968,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13221,
+      "d_ar": 0.5092,
+      "d_en": 0.0675,
+      "d_eg_lb": 0.0081,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13259,
+      "d_ar": -0.3508,
+      "d_en": -0.1864,
+      "d_eg_lb": 0.072,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13290,
+      "d_ar": 0.4306,
+      "d_en": 0.0552,
+      "d_eg_lb": 0.5531,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 13291,
+      "d_ar": 0.3064,
+      "d_en": -0.2126,
+      "d_eg_lb": 0.1107,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13299,
+      "d_ar": -0.3122,
+      "d_en": 0.2005,
+      "d_eg_lb": 0.0748,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13321,
+      "d_ar": -0.3338,
+      "d_en": -0.9143,
+      "d_eg_lb": -0.0518,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 13335,
+      "d_ar": 1.4586,
+      "d_en": -0.0412,
+      "d_eg_lb": 0.5638,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 13342,
+      "d_ar": 0.9982,
+      "d_en": 0.2214,
+      "d_eg_lb": -0.1829,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13351,
+      "d_ar": -0.3357,
+      "d_en": 0.19,
+      "d_eg_lb": -0.0508,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13387,
+      "d_ar": 0.7046,
+      "d_en": -0.4618,
+      "d_eg_lb": -0.1014,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13514,
+      "d_ar": -0.5994,
+      "d_en": -0.172,
+      "d_eg_lb": 0.0696,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13523,
+      "d_ar": -0.5639,
+      "d_en": 0.191,
+      "d_eg_lb": -0.1435,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13589,
+      "d_ar": -0.7859,
+      "d_en": 0.0,
+      "d_eg_lb": 0.0378,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13632,
+      "d_ar": -1.0304,
+      "d_en": 0.0862,
+      "d_eg_lb": -0.1142,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13654,
+      "d_ar": 0.4573,
+      "d_en": -0.5912,
+      "d_eg_lb": 0.088,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13677,
+      "d_ar": 0.3938,
+      "d_en": 0.3432,
+      "d_eg_lb": 0.1922,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13687,
+      "d_ar": -0.3162,
+      "d_en": -0.1206,
+      "d_eg_lb": 0.0,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13696,
+      "d_ar": -0.3173,
+      "d_en": -0.1404,
+      "d_eg_lb": -0.1369,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13709,
+      "d_ar": 1.7197,
+      "d_en": 0.6065,
+      "d_eg_lb": -0.0189,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 13722,
+      "d_ar": 0.3981,
+      "d_en": 0.2803,
+      "d_eg_lb": 0.1672,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13734,
+      "d_ar": 0.3949,
+      "d_en": -0.085,
+      "d_eg_lb": 0.0466,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13768,
+      "d_ar": -0.3291,
+      "d_en": -0.1495,
+      "d_eg_lb": 0.0907,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13790,
+      "d_ar": -0.4793,
+      "d_en": 0.8497,
+      "d_eg_lb": -0.2,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13849,
+      "d_ar": -0.5854,
+      "d_en": -2.2118,
+      "d_eg_lb": 0.1059,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 13870,
+      "d_ar": 0.3298,
+      "d_en": 0.318,
+      "d_eg_lb": 0.1001,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13878,
+      "d_ar": 0.7162,
+      "d_en": 0.123,
+      "d_eg_lb": 0.1393,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 13903,
+      "d_ar": 0.309,
+      "d_en": 0.4436,
+      "d_eg_lb": -0.0524,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14041,
+      "d_ar": -0.6251,
+      "d_en": -0.432,
+      "d_eg_lb": 0.0373,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14078,
+      "d_ar": -0.3448,
+      "d_en": 0.1683,
+      "d_eg_lb": 0.1692,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14084,
+      "d_ar": -0.402,
+      "d_en": 0.3587,
+      "d_eg_lb": -0.1615,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14088,
+      "d_ar": 0.4544,
+      "d_en": 0.1922,
+      "d_eg_lb": 0.0991,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14124,
+      "d_ar": 0.497,
+      "d_en": 0.2601,
+      "d_eg_lb": 0.2511,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14204,
+      "d_ar": 0.8365,
+      "d_en": 0.5134,
+      "d_eg_lb": -0.0185,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 14212,
+      "d_ar": 0.5077,
+      "d_en": -0.4132,
+      "d_eg_lb": 0.1157,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14231,
+      "d_ar": 0.5737,
+      "d_en": 0.1016,
+      "d_eg_lb": 0.0067,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14264,
+      "d_ar": 0.4841,
+      "d_en": 0.3402,
+      "d_eg_lb": -0.1918,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14275,
+      "d_ar": 0.4197,
+      "d_en": 0.1,
+      "d_eg_lb": -0.0333,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14287,
+      "d_ar": 0.5396,
+      "d_en": -0.313,
+      "d_eg_lb": 0.0716,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14289,
+      "d_ar": 0.3745,
+      "d_en": -0.9156,
+      "d_eg_lb": -0.2247,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14298,
+      "d_ar": 0.337,
+      "d_en": 0.1134,
+      "d_eg_lb": 0.1605,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14302,
+      "d_ar": -0.3091,
+      "d_en": 0.6226,
+      "d_eg_lb": 0.1286,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14316,
+      "d_ar": 1.2648,
+      "d_en": 0.643,
+      "d_eg_lb": -0.008,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 14321,
+      "d_ar": -0.3376,
+      "d_en": -0.4107,
+      "d_eg_lb": 0.1061,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14325,
+      "d_ar": -0.4906,
+      "d_en": -0.4852,
+      "d_eg_lb": 0.0636,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14326,
+      "d_ar": 0.4477,
+      "d_en": 0.5928,
+      "d_eg_lb": -0.0487,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 14345,
+      "d_ar": -0.3731,
+      "d_en": 0.041,
+      "d_eg_lb": 0.2608,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14346,
+      "d_ar": 0.3919,
+      "d_en": 0.1887,
+      "d_eg_lb": 0.0576,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14357,
+      "d_ar": 0.4353,
+      "d_en": 0.1921,
+      "d_eg_lb": -0.0667,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14375,
+      "d_ar": -0.635,
+      "d_en": -0.4129,
+      "d_eg_lb": -0.2129,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14410,
+      "d_ar": 0.3368,
+      "d_en": 0.4909,
+      "d_eg_lb": 0.1677,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14415,
+      "d_ar": 0.318,
+      "d_en": 0.1343,
+      "d_eg_lb": 0.8555,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 14443,
+      "d_ar": -0.5579,
+      "d_en": -0.3315,
+      "d_eg_lb": -0.1176,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14466,
+      "d_ar": -0.4177,
+      "d_en": -0.3794,
+      "d_eg_lb": -0.1465,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14467,
+      "d_ar": -0.927,
+      "d_en": -0.2406,
+      "d_eg_lb": -0.3239,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 14473,
+      "d_ar": -0.3143,
+      "d_en": -0.3338,
+      "d_eg_lb": -0.085,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14517,
+      "d_ar": -0.3507,
+      "d_en": -0.2834,
+      "d_eg_lb": 0.0113,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14519,
+      "d_ar": 0.5278,
+      "d_en": 0.3317,
+      "d_eg_lb": 0.1014,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14541,
+      "d_ar": 1.2306,
+      "d_en": 0.0967,
+      "d_eg_lb": 0.2005,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14559,
+      "d_ar": -0.45,
+      "d_en": -0.1649,
+      "d_eg_lb": -0.1339,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14583,
+      "d_ar": 0.3618,
+      "d_en": 0.4848,
+      "d_eg_lb": -0.0179,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14585,
+      "d_ar": -0.3485,
+      "d_en": 0.3096,
+      "d_eg_lb": 0.0834,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14623,
+      "d_ar": -0.4118,
+      "d_en": 0.1271,
+      "d_eg_lb": -0.2777,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14637,
+      "d_ar": 0.5703,
+      "d_en": 0.7888,
+      "d_eg_lb": 0.0934,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 14655,
+      "d_ar": 0.4049,
+      "d_en": 0.6573,
+      "d_eg_lb": -0.0908,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 14679,
+      "d_ar": 0.8772,
+      "d_en": 0.1757,
+      "d_eg_lb": 0.1987,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14685,
+      "d_ar": -0.3228,
+      "d_en": 0.0042,
+      "d_eg_lb": 0.1413,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14693,
+      "d_ar": -0.4352,
+      "d_en": -0.3899,
+      "d_eg_lb": -0.1484,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14702,
+      "d_ar": -0.4677,
+      "d_en": 0.0974,
+      "d_eg_lb": -0.0917,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14709,
+      "d_ar": 0.3299,
+      "d_en": 0.1066,
+      "d_eg_lb": -0.0876,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14792,
+      "d_ar": -0.4821,
+      "d_en": 0.0019,
+      "d_eg_lb": -0.207,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14802,
+      "d_ar": 0.7755,
+      "d_en": 0.2873,
+      "d_eg_lb": 0.0579,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14804,
+      "d_ar": -0.308,
+      "d_en": -0.2601,
+      "d_eg_lb": -0.0439,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14834,
+      "d_ar": 0.9545,
+      "d_en": 0.1727,
+      "d_eg_lb": 0.523,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 14837,
+      "d_ar": 0.3982,
+      "d_en": 0.3041,
+      "d_eg_lb": 0.1228,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14848,
+      "d_ar": -0.8109,
+      "d_en": -0.1172,
+      "d_eg_lb": -0.2571,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14871,
+      "d_ar": -0.6063,
+      "d_en": 0.666,
+      "d_eg_lb": 0.1413,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14874,
+      "d_ar": 0.3304,
+      "d_en": -0.233,
+      "d_eg_lb": -0.02,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14915,
+      "d_ar": 0.4655,
+      "d_en": 0.1653,
+      "d_eg_lb": 0.1313,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14928,
+      "d_ar": 0.3522,
+      "d_en": 0.4191,
+      "d_eg_lb": 0.1751,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14941,
+      "d_ar": 0.4691,
+      "d_en": 0.2104,
+      "d_eg_lb": 0.1425,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 14982,
+      "d_ar": -0.3535,
+      "d_en": -0.9773,
+      "d_eg_lb": 0.1207,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 14985,
+      "d_ar": 0.6298,
+      "d_en": 0.4255,
+      "d_eg_lb": 0.1112,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 15010,
+      "d_ar": -0.3083,
+      "d_en": -0.1572,
+      "d_eg_lb": 0.105,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 15072,
+      "d_ar": 1.2601,
+      "d_en": 0.0598,
+      "d_eg_lb": 0.3852,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 15149,
+      "d_ar": -0.4519,
+      "d_en": -0.3287,
+      "d_eg_lb": -0.0806,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 15154,
+      "d_ar": -0.3548,
+      "d_en": -0.7197,
+      "d_eg_lb": 0.1652,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 15155,
+      "d_ar": 1.9306,
+      "d_en": 0.3664,
+      "d_eg_lb": 0.3193,
+      "bucket": "sae_eg_specific"
+    },
+    {
+      "latent": 15300,
+      "d_ar": -0.35,
+      "d_en": -0.3699,
+      "d_eg_lb": 0.0,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 15318,
+      "d_ar": -0.3029,
+      "d_en": 0.0424,
+      "d_eg_lb": 0.1493,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 15343,
+      "d_ar": 0.3465,
+      "d_en": -0.9087,
+      "d_eg_lb": 0.1644,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 15386,
+      "d_ar": -0.5261,
+      "d_en": -0.089,
+      "d_eg_lb": 0.1355,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 15486,
+      "d_ar": 0.3545,
+      "d_en": 0.1467,
+      "d_eg_lb": 0.0058,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 15594,
+      "d_ar": 0.4461,
+      "d_en": -0.3916,
+      "d_eg_lb": -0.0209,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 15616,
+      "d_ar": 0.6812,
+      "d_en": 0.7282,
+      "d_eg_lb": -0.3555,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 15691,
+      "d_ar": 0.3657,
+      "d_en": 0.5079,
+      "d_eg_lb": 0.1351,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 15706,
+      "d_ar": 0.8804,
+      "d_en": -0.0463,
+      "d_eg_lb": 0.0422,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 15721,
+      "d_ar": 0.5427,
+      "d_en": 0.1588,
+      "d_eg_lb": 0.1107,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 15729,
+      "d_ar": 0.3978,
+      "d_en": 0.6022,
+      "d_eg_lb": -0.6461,
+      "bucket": "sae_en_register"
+    },
+    {
+      "latent": 15734,
+      "d_ar": -0.5213,
+      "d_en": -0.3955,
+      "d_eg_lb": -0.0561,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 15750,
+      "d_ar": -0.3373,
+      "d_en": -0.3735,
+      "d_eg_lb": 0.1284,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 15790,
+      "d_ar": -0.3818,
+      "d_en": -0.1713,
+      "d_eg_lb": -0.1862,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 15835,
+      "d_ar": -0.3487,
+      "d_en": -0.4124,
+      "d_eg_lb": 0.0415,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 15837,
+      "d_ar": 0.3259,
+      "d_en": -0.0274,
+      "d_eg_lb": 0.2695,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 15906,
+      "d_ar": 0.316,
+      "d_en": 0.351,
+      "d_eg_lb": 0.0275,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 15954,
+      "d_ar": 0.3773,
+      "d_en": 0.4881,
+      "d_eg_lb": -0.063,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 15975,
+      "d_ar": -0.4929,
+      "d_en": -0.2593,
+      "d_eg_lb": -0.1413,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 15983,
+      "d_ar": -0.3296,
+      "d_en": 0.0351,
+      "d_eg_lb": -0.02,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 16005,
+      "d_ar": -0.5272,
+      "d_en": 0.3002,
+      "d_eg_lb": 0.0475,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 16007,
+      "d_ar": 0.3669,
+      "d_en": 0.1166,
+      "d_eg_lb": -0.0098,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 16053,
+      "d_ar": -0.5793,
+      "d_en": -0.3179,
+      "d_eg_lb": 0.0967,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 16055,
+      "d_ar": -0.4303,
+      "d_en": -0.0446,
+      "d_eg_lb": 0.1,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 16083,
+      "d_ar": -0.5722,
+      "d_en": -0.252,
+      "d_eg_lb": -0.2431,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 16088,
+      "d_ar": -0.3191,
+      "d_en": -0.0916,
+      "d_eg_lb": -0.1077,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 16116,
+      "d_ar": -0.8418,
+      "d_en": -0.1586,
+      "d_eg_lb": -0.136,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 16132,
+      "d_ar": -0.3224,
+      "d_en": -0.183,
+      "d_eg_lb": 0.1144,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 16214,
+      "d_ar": 0.3039,
+      "d_en": 0.3925,
+      "d_eg_lb": -0.0658,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 16238,
+      "d_ar": 0.3217,
+      "d_en": -0.5527,
+      "d_eg_lb": -0.1305,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 16313,
+      "d_ar": 0.7396,
+      "d_en": 0.377,
+      "d_eg_lb": 0.0749,
+      "bucket": "sae_pan_colloq"
+    },
+    {
+      "latent": 16337,
+      "d_ar": 0.4609,
+      "d_en": -0.2983,
+      "d_eg_lb": -0.0517,
+      "bucket": "sae_pan_colloq"
+    }
+  ]
+}

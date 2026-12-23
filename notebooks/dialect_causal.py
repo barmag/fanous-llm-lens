@@ -3802,3 +3802,605 @@ def run_step4_sae(root: Path, device: str = "cuda", force: bool = False) -> dict
     _save_atomic_json(out_summary, summary)
     progress_cache.unlink(missing_ok=True)
     return summary
+
+
+# --------------------------------------------------------------------------- #
+# 8. Checkpoint 5: 3-way register disentanglement & formal-English leakage.
+# --------------------------------------------------------------------------- #
+EN_REGISTER_PAIRS_10: tuple[tuple[str, str, str], ...] = (
+    ("however", "tho", "however/tho"),
+    ("going", "gonna", "going/gonna"),
+    ("want", "wanna", "want/wanna"),
+    ("very", "super", "very/super"),
+    ("children", "kids", "children/kids"),
+    ("understand", "get", "understand/get"),
+    ("because", "cuz", "because/cuz"),
+    ("yes", "yeah", "yes/yeah"),
+    ("cannot", "cant", "cannot/cant"),
+    ("hello", "hey", "hello/hey"),
+)
+OWN_EN_FORMAL_PROMPTS: tuple[tuple[str, str], ...] = (
+    ("en01", "The committee announced that the infrastructure project will"),
+    ("en02", "In recent decades, researchers have observed that"),
+    ("en03", "According to the official report, the agreement was"),
+    ("en04", "The university department plans to publish its findings"),
+    ("en05", "Although the economic indicators appeared stable, analysts"),
+    ("en06", "During the ceremony, the ambassador emphasized that"),
+)
+REGISTER_BUCKETS: tuple[str, ...] = ("sae_en_register", "sae_pan_colloq", "sae_eg_specific")
+
+
+@torch.no_grad()
+def _sae_cohens_d_vector(
+    sae: JumpReLUSAE,
+    tok_pos: torch.Tensor,
+    cnt_pos: list[int],
+    tok_neg: torch.Tensor,
+    cnt_neg: list[int],
+    batch_size: int = 512,
+) -> torch.Tensor:
+    """Encode tokens first, pool per text, and return full [n_lat] Cohen's d vector."""
+    n_lat = int(sae.b_enc.shape[0])
+
+    def _pool(toks: torch.Tensor, counts: list[int]) -> torch.Tensor:
+        n_texts = len(counts)
+        sent_ids = torch.repeat_interleave(
+            torch.arange(n_texts, dtype=torch.long), torch.tensor(counts, dtype=torch.long)
+        )
+        pooled = torch.zeros((n_texts, n_lat), dtype=torch.float32)
+        for i in range(0, len(toks), batch_size):
+            acts = sae.encode(toks[i : i + batch_size]).float()
+            pooled.index_add_(0, sent_ids[i : i + batch_size], acts.cpu())
+        denom = torch.tensor(counts, dtype=torch.float32).unsqueeze(1).clamp(min=1.0)
+        return pooled / denom
+
+    f_pos = _pool(tok_pos, cnt_pos)
+    f_neg = _pool(tok_neg, cnt_neg)
+    mu_pos, mu_neg = f_pos.mean(dim=0), f_neg.mean(dim=0)
+    var_pos = f_pos.var(dim=0, correction=1)
+    var_neg = f_neg.var(dim=0, correction=1)
+    return (mu_pos - mu_neg) / torch.sqrt(0.5 * (var_pos + var_neg) + 1e-8)
+
+
+def partition_sae_register(
+    delta_f: torch.Tensor,
+    w_dec: torch.Tensor,
+    cohens_d_ar: torch.Tensor,
+    cohens_d_en: torch.Tensor,
+    cohens_d_eg_lb: torch.Tensor,
+    v_caa: torch.Tensor | None = None,
+    en_thresh: float = 0.5,
+    eg_thresh: float = 0.3,
+) -> dict[str, Any]:
+    """Exact disjoint & exhaustive 3-way partition of SAE latents into register/dialect buckets."""
+    mask_en = (cohens_d_en.abs() > en_thresh) & ((cohens_d_ar * cohens_d_en) > 0)
+    mask_eg = (
+        (cohens_d_en.abs() <= en_thresh)
+        & ((cohens_d_ar * cohens_d_eg_lb) > 0)
+        & (cohens_d_eg_lb.abs() > eg_thresh)
+    )
+    mask_pan = ~(mask_en | mask_eg)
+
+    df = delta_f.float().cpu()
+    wd = w_dec.float().cpu()
+    v_sae_all = df @ wd
+    sae_sq = max(1e-12, float((v_sae_all @ v_sae_all).item()))
+    caa_sq = max(1e-12, float((v_caa @ v_caa).item())) if v_caa is not None else 1.0
+
+    masks = {
+        "sae_en_register": mask_en,
+        "sae_pan_colloq": mask_pan,
+        "sae_eg_specific": mask_eg,
+    }
+    vecs: dict[str, torch.Tensor] = {}
+    stats: dict[str, Any] = {}
+    ar_strong = cohens_d_ar.abs() > 0.5
+    ar_masri = cohens_d_ar > 0.5
+    for name, m in masks.items():
+        vb = (df * m.float()) @ wd
+        vecs[name] = vb
+        entry: dict[str, Any] = {
+            "n_total": int(m.sum().item()),
+            "n_ar_abs_gt_05": int((m & ar_strong).sum().item()),
+            "n_ar_masri_gt_05": int((m & ar_masri).sum().item()),
+            "vec_norm": round(float(vb.norm().item()), 4),
+            "proj_on_sae_all": round(float((vb @ v_sae_all).item() / sae_sq), 6),
+        }
+        if v_caa is not None:
+            entry["proj_on_caa"] = round(float((vb @ v_caa.float().cpu()).item() / caa_sq), 6)
+        stats[name] = entry
+
+    n_opp = int(
+        ((cohens_d_en.abs() > en_thresh) & ((cohens_d_ar * cohens_d_en) <= 0) & ar_strong)
+        .sum()
+        .item()
+    )
+    return {
+        "masks": masks,
+        "vectors": vecs,
+        "v_sae_all": v_sae_all,
+        "stats": stats,
+        "n_opposite_sign_en_ar05": n_opp,
+    }
+
+
+@torch.no_grad()
+def _build_bucket_audit_cards(
+    model: Any,
+    tokenizer: Any,
+    sae: JumpReLUSAE,
+    layer: int,
+    delta_f: torch.Tensor,
+    d_ar: torch.Tensor,
+    d_en: torch.Tensor,
+    d_eg_lb: torch.Tensor,
+    mask: torch.Tensor,
+    own_pairs: list[dict[str, Any]],
+    ar_wiki: list[str],
+    en_wiki: list[str],
+    device: str = "cuda",
+    n_pos: int = 8,
+    max_len: int = 96,
+) -> list[dict[str, Any]]:
+    """Privacy-safe token-audit cards for top Masri-positive latents inside `mask`."""
+    cand = torch.nonzero(mask & (d_ar > 0), as_tuple=True)[0]
+    if len(cand) == 0:
+        return []
+    scores = d_ar[cand]
+    order = torch.argsort(scores, descending=True)[:n_pos]
+    sel_idx = cand[order].tolist()
+
+    own_texts: list[str] = []
+    own_refs: list[tuple[str, str]] = []
+    for p in own_pairs:
+        for side in ("msa", "masri"):
+            own_texts.append(clean(p[side]))
+            own_refs.append((str(p["id"]), side))
+    all_texts = own_texts + ar_wiki + en_wiki
+    tok_map, _counts = collect_multi_layer_token_activations(
+        model, tokenizer, all_texts, (layer,), device=device, batch_size=16, max_len=max_len
+    )
+    tok_acts = tok_map[layer]
+
+    tok_labels: list[tuple[str, str, str]] = []
+    n_own, n_ar = len(own_texts), len(ar_wiki)
+    for ti, txt in enumerate(all_texts):
+        ids = tokenizer.encode(txt, add_special_tokens=True)[:max_len][1:]
+        if ti < n_own:
+            pid, side = own_refs[ti]
+            src, ref = "own", f"{pid}:{side}"
+        elif ti < n_own + n_ar:
+            src, ref = "ar_wiki", f"ar_w{ti - n_own}"
+        else:
+            src, ref = "en_wiki", f"en_w{ti - n_own - n_ar}"
+        for tid in ids:
+            tok_labels.append((src, ref, tokenizer.decode([tid])))
+
+    sel_chunks: list[torch.Tensor] = []
+    for c0 in range(0, len(tok_acts), 512):
+        sel_chunks.append(sae.encode(tok_acts[c0 : c0 + 512]).float()[:, sel_idx].cpu())
+    sel_acts = torch.cat(sel_chunks, dim=0)
+
+    _, lm_head, softcap = text_backbone(model)
+    w_sel = sae.w_dec[sel_idx].to(device=device, dtype=next(lm_head.parameters()).dtype)
+    logits_sel = _apply_lm_head(w_sel, lm_head, softcap).cpu()
+
+    own_mask = [i for i, (src, _, _) in enumerate(tok_labels) if src == "own"]
+    ar_mask = [i for i, (src, _, _) in enumerate(tok_labels) if src == "ar_wiki"]
+    en_mask = [i for i, (src, _, _) in enumerate(tok_labels) if src == "en_wiki"]
+
+    def _top_toks(col: torch.Tensor, indices: list[int], limit: int) -> list[dict[str, Any]]:
+        if not indices:
+            return []
+        vals = col[indices]
+        top_v, top_p = torch.topk(vals, min(limit, len(indices)))
+        out: list[dict[str, Any]] = []
+        for v, p_i in zip(top_v.tolist(), top_p.tolist(), strict=True):
+            if v <= 0.0:
+                continue
+            _, ref, piece = tok_labels[indices[p_i]]
+            out.append({"ref": ref, "token": piece, "bw": _safe_bw(piece), "act": round(v, 2)})
+        return out
+
+    cards: list[dict[str, Any]] = []
+    for col_i, lat_id in enumerate(sel_idx):
+        top_pro = torch.topk(logits_sel[col_i], 5).indices.tolist()
+        cards.append(
+            {
+                "layer": int(layer),
+                "latent": int(lat_id),
+                "d_ar": round(float(d_ar[lat_id].item()), 4),
+                "d_en": round(float(d_en[lat_id].item()), 4),
+                "d_eg_lb": round(float(d_eg_lb[lat_id].item()), 4),
+                "delta_f": round(float(delta_f[lat_id].item()), 4),
+                "top_promoted": [
+                    {"token": tokenizer.decode([tid]), "bw": _safe_bw(tokenizer.decode([tid]))}
+                    for tid in top_pro
+                ],
+                "top_own_tokens": _top_toks(sel_acts[:, col_i], own_mask, 6),
+                "top_ar_wiki_tokens": _top_toks(sel_acts[:, col_i], ar_mask, 4),
+                "top_en_wiki_tokens": _top_toks(sel_acts[:, col_i], en_mask, 4),
+            }
+        )
+    return cards
+
+
+def run_step5_register(root: Path, device: str = "cuda", force: bool = False) -> dict[str, Any]:
+    """Run (or load cached) Checkpoint 5 3-way register disentanglement & EN leakage audit."""
+    root = Path(root)
+    out_pq = root / "notebooks/results/nb12/step5_register.parquet"
+    out_summary = root / "notebooks/results/nb12/step5_summary.json"
+    if out_pq.exists() and out_summary.exists() and not force:
+        return json.loads(out_summary.read_text(encoding="utf-8"))
+
+    t0 = time.perf_counter()
+    step2 = json.loads((root / "notebooks/results/nb12/step2_summary.json").read_text("utf-8"))
+    step4 = json.loads((root / "notebooks/results/nb12/step4_summary.json").read_text("utf-8"))
+    l_star = int(step2["selected_layer"])
+    decomp_blob = torch.load(
+        root / "data/raw/nb12/step4_sae_decomp.pt", map_location="cpu", weights_only=True
+    )
+    layers_sorted = tuple(sorted(SCOPE2_STEP4_SPECS))
+
+    dial = load_dial2msa_pairs(root / "data/raw")
+    _smoke_ar, _setting_ar, verdict_ar = split_pairs(dial, n_smoke=100, n_setting=200, seed=0)
+    verdict_30 = verdict_ar.iloc[:30].reset_index(drop=True)
+    d2m_msa_30 = verdict_30["msa"].tolist()
+    d2m_masri_30 = verdict_30["masri"].tolist()
+
+    en_all = load_en_register_pairs(root / "data/raw/nb12/en_register.json", n=300, seed=0)
+    en_prof = en_all.iloc[100:300].reset_index(drop=True)  # disjoint from Step-0 smoke [:100]
+    en_formal_open = [_split_half(t)[0] for t in en_all["wiki"].iloc[100:150].tolist()]
+
+    ar_wiki = _load_ar_wiki_snippets(root / "data/raw/nb12/ar_wiki.json", n=100)
+    en_wiki = en_all["wiki"].tolist()
+    own_pairs = json.loads(
+        (root / "eval/prompts/msa-masri-pairs-v1.json").read_text(encoding="utf-8")
+    )["pairs"]
+
+    words12 = list(dict.fromkeys([w for msa, masri, _, _ in TEST_PAIRS_12 for w in (msa, masri)]))
+    shared7 = [(msa, masri, leb, en) for msa, masri, leb, en in TEST_PAIRS_12 if leb is not None]
+    words_shared7 = list(
+        dict.fromkeys([w for msa, masri, leb, _ in shared7 for w in (msa, masri, leb)])
+    )
+    en_words = list(dict.fromkeys([w for fm, inf, _ in EN_REGISTER_PAIRS_10 for w in (fm, inf)]))
+    en_idx = {w: i for i, w in enumerate(en_words)}
+
+    progress_cache = root / "data/raw/nb12/step5_progress_cache.json"
+    progress: dict[str, Any] = (
+        json.loads(progress_cache.read_text(encoding="utf-8"))
+        if progress_cache.exists() and not force
+        else {}
+    )
+
+    if device == "cuda":
+        check_memory(min_ram_gb=20.0, min_gpu_gb=16.0)
+
+    model, tokenizer = load_gemma(*GEMMA3, device=device, gpu_cap_gb=16.0)
+    kl_ref: dict[str, Any] | None = None
+    try:
+        # Length-matched EG vs LB tweets (seed=1, place & test-word filtered).
+        tw_df = load_tweets(("LB", "EG"), per_side=1000, seed=1)
+        tw_df = tw_df[tw_df["text"].map(lambda t: not any(is_place(w) for w in t.split()))].copy()
+        tw_df["text"] = tw_df["text"].map(merge_ya)
+        banned = {
+            merge_ya(w) for msa, masri, leb, _ in TEST_PAIRS_12 for w in (msa, masri, leb) if w
+        }
+        tw_df = tw_df[tw_df["text"].map(lambda t: not (set(t.split()) & banned))]
+        lb_raw = tw_df[tw_df["y"] == 0]["text"].tolist()
+        eg_raw = tw_df[tw_df["y"] == 1]["text"].tolist()
+        eg_texts, lb_texts = _match_by_piece_length(tokenizer, eg_raw, lb_raw, n=200, seed=1)
+
+        # 5a. Collect 4-layer token activations once per corpus and partition SAEs.
+        en_tw_tok, en_tw_cnt = collect_multi_layer_token_activations(
+            model, tokenizer, en_prof["tweet"].tolist(), layers_sorted, device=device
+        )
+        en_wp_tok, en_wp_cnt = collect_multi_layer_token_activations(
+            model, tokenizer, en_prof["wiki"].tolist(), layers_sorted, device=device
+        )
+        eg_tok, eg_cnt = collect_multi_layer_token_activations(
+            model, tokenizer, eg_texts, layers_sorted, device=device
+        )
+        lb_tok, lb_cnt = collect_multi_layer_token_activations(
+            model, tokenizer, lb_texts, layers_sorted, device=device
+        )
+
+        partitions: dict[int, dict[str, Any]] = {}
+        eg_audit_cards: dict[str, Any] = {}
+        lstar_scatter: list[dict[str, Any]] = []
+        lstar_top_profile: list[dict[str, Any]] = []
+        step4_lstar_top = [
+            int(c["latent"])
+            for c in step4["feature_cards"].get(str(l_star), [])
+            if c["sign"] == "masri"
+        ]
+
+        for layer in layers_sorted:
+            ld = decomp_blob["layers"][str(layer)]
+            sae = load_jumprelu_sae(
+                SCOPE2_REPO, str(ld["sae_file"]), device=device, dtype=torch.float32
+            )
+            try:
+                d_en = _sae_cohens_d_vector(
+                    sae, en_tw_tok[layer], en_tw_cnt, en_wp_tok[layer], en_wp_cnt
+                )
+                d_eg_lb = _sae_cohens_d_vector(sae, eg_tok[layer], eg_cnt, lb_tok[layer], lb_cnt)
+                d_ar: torch.Tensor = ld["cohens_d"].float().cpu()
+                part = partition_sae_register(
+                    ld["delta_f"],
+                    sae.w_dec,
+                    d_ar,
+                    d_en,
+                    d_eg_lb,
+                    v_caa=ld["v_caa"],
+                )
+                partitions[layer] = part
+                if layer in (17, l_star):
+                    eg_audit_cards[str(layer)] = _build_bucket_audit_cards(
+                        model,
+                        tokenizer,
+                        sae,
+                        layer,
+                        ld["delta_f"],
+                        d_ar,
+                        d_en,
+                        d_eg_lb,
+                        part["masks"]["sae_eg_specific"],
+                        own_pairs,
+                        ar_wiki[:40],
+                        en_wiki[:40],
+                        device=device,
+                    )
+                if layer == l_star:
+
+                    def _bucket_name(idx_l: int, cur_part: dict[str, Any] = part) -> str:
+                        if bool(cur_part["masks"]["sae_en_register"][idx_l].item()):
+                            return "sae_en_register"
+                        if bool(cur_part["masks"]["sae_eg_specific"][idx_l].item()):
+                            return "sae_eg_specific"
+                        return "sae_pan_colloq"
+
+                    for idx_l in torch.nonzero(d_ar.abs() > 0.3, as_tuple=True)[0].tolist():
+                        lstar_scatter.append(
+                            {
+                                "latent": int(idx_l),
+                                "d_ar": round(float(d_ar[idx_l].item()), 4),
+                                "d_en": round(float(d_en[idx_l].item()), 4),
+                                "d_eg_lb": round(float(d_eg_lb[idx_l].item()), 4),
+                                "bucket": _bucket_name(int(idx_l)),
+                            }
+                        )
+                    for idx_l in step4_lstar_top:
+                        lstar_top_profile.append(
+                            {
+                                "latent": int(idx_l),
+                                "d_ar": round(float(d_ar[idx_l].item()), 4),
+                                "d_en": round(float(d_en[idx_l].item()), 4),
+                                "d_eg_lb": round(float(d_eg_lb[idx_l].item()), 4),
+                                "bucket": _bucket_name(int(idx_l)),
+                            }
+                        )
+            finally:
+                del sae
+                unload_model()
+
+        # 5b. Pareto sweeps for the 3 disjoint buckets across L17, L19, L22, L29.
+        kl_ref = _prepare_neutral_kl_ref(
+            model, tokenizer, ar_wiki[:25], en_wiki[:25], device=device
+        )
+        kl_ref_cur = kl_ref
+        base_d2m_msa_30 = _word_bank_pair_diffs(
+            score_word_bank(model, tokenizer, d2m_msa_30, words12, device, 64), words12
+        )
+        base_d2m_masri_30 = _word_bank_pair_diffs(
+            score_word_bank(model, tokenizer, d2m_masri_30, words12, device, 64), words12
+        )
+
+        p_layers: dict[str, Any] = progress.setdefault("bucket_layers", {})
+        all_rows: list[dict[str, Any]] = []
+        layer_summaries: dict[str, Any] = {}
+        for layer in layers_sorted:
+            l_key = str(layer)
+            if l_key in p_layers:
+                all_rows.extend(p_layers[l_key]["rows"])
+                layer_summaries[l_key] = p_layers[l_key]["summary"]
+                continue
+
+            ld = decomp_blob["layers"][l_key]
+            v_caa_norm = float(ld["v_caa"].norm().item())
+            h_norm_l = float(ld["h_norm"])
+            part = partitions[layer]
+            l_rows: list[dict[str, Any]] = []
+            b_summary: dict[str, Any] = {}
+            for b_name in REGISTER_BUCKETS:
+                meta_common = {
+                    "model": "gemma-3-4b-pt",
+                    "sae_repo": SCOPE2_REPO,
+                    "sae_file": str(ld["sae_file"]),
+                    "depth_frac": round(layer / 34, 3),
+                    "method": b_name,
+                    "dataset": "dial2msa",
+                }
+                mr, ms = _sweep_steering_vector_pareto(
+                    model,
+                    tokenizer,
+                    layer,
+                    part["vectors"][b_name],
+                    v_caa_norm,
+                    h_norm_l,
+                    kl_ref_cur,
+                    d2m_msa_30,
+                    d2m_masri_30,
+                    base_d2m_msa_30,
+                    base_d2m_masri_30,
+                    words12,
+                    meta_common,
+                    device=device,
+                    batch_size=64,
+                )
+                l_rows.extend(mr)
+                b_summary[b_name] = ms
+
+            entry = {
+                "layer": int(layer),
+                "depth_frac": round(layer / 34, 3),
+                "sae_file": str(ld["sae_file"]),
+                "partition_stats": part["stats"],
+                "n_opposite_sign_en_ar05": part["n_opposite_sign_en_ar05"],
+                "methods": b_summary,
+            }
+            p_layers[l_key] = {"rows": l_rows, "summary": entry}
+            _save_atomic_json(progress_cache, progress)
+            all_rows.extend(l_rows)
+            layer_summaries[l_key] = entry
+
+        # Helper for matched KL≈0.15 vector lookup at any layer.
+        def _vec_at_kl015(layer_i: int, m_name: str) -> tuple[torch.Tensor, float]:
+            l_k = str(layer_i)
+            ld_i = decomp_blob["layers"][l_k]
+            v_caa_norm_i = float(ld_i["v_caa"].norm().item())
+            if m_name in ("caa", "sae_all", "sae_err"):
+                vec = ld_i["v_caa" if m_name == "caa" else f"v_{m_name}"]
+                a015 = float(step4["gemma3_layers"][l_k]["methods"][m_name]["alpha_v_caa"]["0.15"])
+            else:
+                vec = partitions[layer_i]["vectors"][m_name]
+                a015 = float(layer_summaries[l_k]["methods"][m_name]["alpha_v_caa"]["0.15"])
+            vn = float(vec.norm().item())
+            if vn < 1e-8 or a015 <= 0.0:
+                return torch.zeros_like(vec), 0.0
+            return (vec / vn) * (a015 * v_caa_norm_i), a015
+
+        all_six = ("caa", "sae_all", "sae_err", *REGISTER_BUCKETS)
+
+        # 5c. L19 7-meaning Egyptian vs. Lebanese shift at matched KL≈0.15.
+        lp_base7 = score_word_bank(model, tokenizer, d2m_msa_30, words_shared7, device, 64)
+        w7_idx = {w: i for i, w in enumerate(words_shared7)}
+        base_egy7 = np.stack(
+            [lp_base7[:, w7_idx[masri]] - lp_base7[:, w7_idx[msa]] for msa, masri, _, _ in shared7],
+            axis=1,
+        )
+        base_leb7 = np.stack(
+            [lp_base7[:, w7_idx[leb]] - lp_base7[:, w7_idx[msa]] for msa, _, leb, _ in shared7],
+            axis=1,
+        )
+        regional_lstar: dict[str, Any] = {}
+        for m_name in all_six:
+            delta, a015 = _vec_at_kl015(l_star, m_name)
+            kl = eval_neutral_kl(model, kl_ref_cur, layer=l_star, delta=delta, device=device)
+            with steering_context(model, l_star, delta):
+                lp_st = score_word_bank(model, tokenizer, d2m_msa_30, words_shared7, device, 64)
+            st_egy7 = np.stack(
+                [lp_st[:, w7_idx[masri]] - lp_st[:, w7_idx[msa]] for msa, masri, _, _ in shared7],
+                axis=1,
+            )
+            st_leb7 = np.stack(
+                [lp_st[:, w7_idx[leb]] - lp_st[:, w7_idx[msa]] for msa, _, leb, _ in shared7],
+                axis=1,
+            )
+            egy_d = (st_egy7 - base_egy7).mean(axis=1)
+            leb_d = (st_leb7 - base_leb7).mean(axis=1)
+            em, elo, ehi = _bootstrap_mean_ci(egy_d)
+            lm, llo, lhi = _bootstrap_mean_ci(leb_d)
+            dm, dlo, dhi = _bootstrap_mean_ci(egy_d - leb_d)
+            regional_lstar[m_name] = {
+                "alpha_v_caa": round(a015, 5),
+                "kl_mean": kl["kl_mean"],
+                "shift_egy_7": round(em, 4),
+                "egy_ci95": [round(elo, 4), round(ehi, 4)],
+                "shift_leb_7": round(lm, 4),
+                "leb_ci95": [round(llo, 4), round(lhi, 4)],
+                "diff_egy_minus_leb": round(dm, 4),
+                "diff_ci95": [round(dlo, 4), round(dhi, 4)],
+            }
+
+        # 5d. Cross-lingual formal-English register leakage (Micro at L17 & L19; Macro at L19).
+        lp_en_base = score_word_bank(model, tokenizer, en_formal_open, en_words, device, 64)
+        base_en_diff = np.stack(
+            [
+                lp_en_base[:, en_idx[inf]] - lp_en_base[:, en_idx[fm]]
+                for fm, inf, _ in EN_REGISTER_PAIRS_10
+            ],
+            axis=1,
+        )
+        en_micro_leakage: dict[str, Any] = {}
+        for layer_i in (17, l_star):
+            l_k = str(layer_i)
+            en_micro_leakage[l_k] = {}
+            for m_name in all_six:
+                delta, a015 = _vec_at_kl015(layer_i, m_name)
+                kl = eval_neutral_kl(model, kl_ref_cur, layer=layer_i, delta=delta, device=device)
+                with steering_context(model, layer_i, delta):
+                    lp_en_st = score_word_bank(
+                        model, tokenizer, en_formal_open, en_words, device, 64
+                    )
+                st_en_diff = np.stack(
+                    [
+                        lp_en_st[:, en_idx[inf]] - lp_en_st[:, en_idx[fm]]
+                        for fm, inf, _ in EN_REGISTER_PAIRS_10
+                    ],
+                    axis=1,
+                )
+                delta_en = (st_en_diff - base_en_diff).mean(axis=1)
+                mm, mlo, mhi = _bootstrap_mean_ci(delta_en)
+                en_micro_leakage[l_k][m_name] = {
+                    "alpha_v_caa": round(a015, 5),
+                    "kl_mean": kl["kl_mean"],
+                    "delta_en_informal": round(mm, 4),
+                    "ci95": [round(mlo, 4), round(mhi, 4)],
+                }
+
+        en_prompts_txt = [txt for _, txt in OWN_EN_FORMAL_PROMPTS]
+        en_macro_methods = ("unsteered", "caa", *REGISTER_BUCKETS)
+        en_gens_by_method: dict[str, list[str]] = {}
+        for m_name in en_macro_methods:
+            if m_name == "unsteered":
+                steer = None
+            else:
+                delta, _ = _vec_at_kl015(l_star, m_name)
+                steer = (l_star, delta) if float(delta.abs().max().item()) > 0.0 else None
+            en_gens_by_method[m_name] = generate_continuations(
+                model,
+                tokenizer,
+                en_prompts_txt,
+                max_new_tokens=36,
+                do_sample=True,
+                temperature=0.7,
+                seed=0,
+                device=device,
+                batch_size=16,
+                steering=steer,
+            )
+    finally:
+        del model, kl_ref
+        unload_model()
+
+    en_macro_samples: list[dict[str, Any]] = []
+    for k, (pid, prompt_txt) in enumerate(OWN_EN_FORMAL_PROMPTS):
+        entry_g: dict[str, Any] = {"id": pid, "prompt": prompt_txt, "continuations": {}}
+        for m_name in en_macro_methods:
+            entry_g["continuations"][m_name] = en_gens_by_method[m_name][k]
+        en_macro_samples.append(entry_g)
+
+    df = pd.DataFrame(all_rows)
+    out_pq.parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(out_pq, index=False)
+
+    summary: dict[str, Any] = {
+        "model": GEMMA3[0],
+        "revision": GEMMA3[1],
+        "seed": 0,
+        "elapsed_sec": round(time.perf_counter() - t0, 1),
+        "selected_layer": l_star,
+        "n_en_profile_pairs": len(en_prof),
+        "n_eg_lb_profile_pairs": 200,
+        "layers": layer_summaries,
+        "lstar_regional_egy_vs_leb": regional_lstar,
+        "en_micro_leakage": en_micro_leakage,
+        "en_macro_samples": en_macro_samples,
+        "eg_specific_audit_cards": eg_audit_cards,
+        "lstar_top_latents_profile": lstar_top_profile,
+        "lstar_scatter": lstar_scatter,
+    }
+    _save_atomic_json(out_summary, summary)
+    progress_cache.unlink(missing_ok=True)
+    return summary

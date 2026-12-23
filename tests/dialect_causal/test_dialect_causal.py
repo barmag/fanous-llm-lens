@@ -511,3 +511,38 @@ def test_sae_decompose_caa_exact_additivity() -> None:
     assert m["proj_all"] + m["proj_err"] == pytest.approx(1.0, abs=1e-5)
     assert m["fvu_masri"] + m["r2_masri"] == pytest.approx(1.0, abs=1e-5)
     assert m["fvu_msa"] + m["r2_msa"] == pytest.approx(1.0, abs=1e-5)
+
+
+def test_partition_sae_three_way_disjoint_and_exhaustive() -> None:
+    torch.manual_seed(9)
+    n_lat, d_model = 8, 6
+    delta_f = torch.randn(n_lat)
+    w_dec = torch.randn(n_lat, d_model)
+    v_caa = torch.randn(d_model)
+    # 0: EN+ (same sign), 1: EN- (same sign), 2: EN opposite sign -> pan,
+    # 3: EG+ (same sign, |EN|<=0.5), 4: EG- (same sign, |EN|<=0.5),
+    # 5: pan (small EN & EG), 6: pan (EG opposite sign), 7: zero d_ar -> pan
+    d_ar = torch.tensor([1.2, -1.0, 1.0, 1.1, -0.9, 0.8, 1.0, 0.0])
+    d_en = torch.tensor([0.9, -0.8, -0.7, 0.2, -0.1, 0.3, 0.1, 0.0])
+    d_eg = torch.tensor([0.5, -0.4, 0.1, 0.6, -0.5, 0.2, -0.6, 0.4])
+    part = dc.partition_sae_register(delta_f, w_dec, d_ar, d_en, d_eg, v_caa=v_caa)
+
+    m_en = part["masks"]["sae_en_register"]
+    m_pan = part["masks"]["sae_pan_colloq"]
+    m_eg = part["masks"]["sae_eg_specific"]
+    assert m_en.tolist() == [True, True, False, False, False, False, False, False]
+    assert m_eg.tolist() == [False, False, False, True, True, False, False, False]
+    assert m_pan.tolist() == [False, False, True, False, False, True, True, True]
+    assert torch.equal(
+        m_en.long() + m_pan.long() + m_eg.long(), torch.ones(n_lat, dtype=torch.long)
+    )
+    assert part["n_opposite_sign_en_ar05"] == 1
+
+    v_sum = (
+        part["vectors"]["sae_en_register"]
+        + part["vectors"]["sae_pan_colloq"]
+        + part["vectors"]["sae_eg_specific"]
+    )
+    torch.testing.assert_close(v_sum, part["v_sae_all"], atol=1e-5, rtol=1e-5)
+    proj_sum = sum(part["stats"][b]["proj_on_sae_all"] for b in dc.REGISTER_BUCKETS)
+    assert proj_sum == pytest.approx(1.0, abs=1e-5)
