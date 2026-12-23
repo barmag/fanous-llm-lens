@@ -1,193 +1,235 @@
-# nb12: does mGPT use the dialect when it picks the next word? Design
+# nb12: how does a language model steer Masri — sparse features, dense directions, or informal register? Design
 
-**Date:** 2026-12-22
-**Status:** draft, waiting for the project author's approval. Nothing is built
-**Artefact:** `notebooks/12-dialect-causal.ipynb` (new), with `notebooks/dialect_causal.py` and tests
-**Builds on:** [nb05](2026-12-22-nb05-dialect-probe-design.md) and [nb11](2026-12-22-nb11-dialect-pairs-design.md)
+**Date:** 2026-12-23 (updated from the 2026-12-22 mGPT comma-patching draft)
+**Status:** approved pivot to Gemma + SAE/residual design (2026-12-23); Step-0 smoke test first, nothing built yet
+**Artefacts:** `notebooks/12-dialect-causal.ipynb` (new), `notebooks/dialect_causal.py`, `tests/dialect_causal/test_dialect_causal.py`, `notebooks/results/nb12/`
+**Builds on:** [nb05](2026-12-22-nb05-dialect-probe-design.md), nb07 (`gemma-2-2b` setup), and [nb11](2026-12-22-nb11-dialect-pairs-design.md)
 
 Items marked **(my call)** were settled while writing this document and need a look.
 
-## Question
+## Why the mGPT comma-patching draft was replaced
 
-nb05 and nb11 showed that MSA vs Masri can be read from mGPT's state, but no better than from the words
-themselves. A probe can't show whether the model *uses* that information. So we ask three things:
+`nb05` and `nb11` showed that mGPT adds nothing over context words alone on MSA vs. Masri and sits below
+random weights at every layer on Egyptian vs. Lebanese. mGPT's tiny Arabic vocabulary (~2,295 single-piece
+words) also forced the earlier draft into comma-only patching on 6 prefix-colliding single-piece tokens
+and ~392 truncated pairs. Meanwhile, the 2025–2026 literature changed what is worth running:
+**Elozeiri et al. (Jul 2026)** already published basic distributed CAA steering vs. sparse MLP neurons
+on Arabic dialects, and **AxBench (2025)**, **SAEBench (2025)**, and **Al Ghussin et al. (2026)** showed
+that naive single-layer SAE clamping underperforms dense baselines and English-trained SAEs degrade
+cross-lingual steering. Rather than polishing a brittle mGPT test, `nb12` starts by **reproducing**
+distributed MSA ↔ Masri steering cleanly on Gemma (**Part I**), then runs **four interventions beyond the
+2026 literature** (**Part II**).
 
-1. Does a Masri opening push mGPT towards Masri words?
-2. Is that push towards *Masri*, or towards everyday Arabic in general?
-3. Is there one "dialect direction" inside mGPT that causes it, whatever the sentence?
+## Questions & Hypotheses
 
-**Hypothesis:** yes to 1 and 3. For 2, Egyptian words gain more than Lebanese ones.
+### Part I — Grounding & Reproduction
 
-**Failure, even if the code works:** calling an effect "dialect" when it is copying, sentence length,
-topic, or damage from the intervention.
+1. **CAA sufficiency (reproduction):** Does distributed residual-stream steering (`DiffMean` / CAA) shift
+   MSA ↔ Masri across natural multi-token continuations and free generations (scored by `Sentence-ALDi`),
+   beating matched-norm random and MSA-split controls at fixed neutral-text KL — and does it transfer OOD
+   from translated tweets (`Dial2MSA`) to natural newspaper comments (`AOC-ALDi` Youm7)?
 
-## Approaches
+### Part II — Beyond the 2026 Literature
 
-| Approach | For | Against |
-|---|---|---|
-| **1. Swap and shift internal states (chosen)** | Tests use directly, at each layer. Same model and data as nb05 | A swapped state carries more than dialect, so it needs strong controls |
-| 2. Switch off attention heads one at a time | Leads towards a circuit | 384 heads and no idea yet where to look. Better as the step after this one |
-| 3. The same probe on an Arabic-focused model | Separates "mGPT" from "the method" | Still only a probe. Worth doing later, with this test too |
+2. **Circuit routing vs. unembedding bias (DLA bypass):** Does mid-layer steering engage downstream
+   transformer blocks ($\Delta_{\text{indirect}}$), or merely add a constant unembedding bias
+   ($\Delta_{\text{direct}}$)?
+3. **SAE latents vs. "dark matter":** When decomposing $v_{\text{CAA}} = v_{\text{SAE-all}} + v_{\text{SAE-err}}$
+   with JumpReLU SAEs (Gemma Scope 1 English-heavy vs. Gemma Scope 2 multilingual), how much causal shift
+   lives in sparse interpretable features vs. the SAE reconstruction residual?
+4. **Masri dialect vs. cross-lingual informality/register:** Do top "Masri" SAE features also fire on
+   English tweets vs. English Wikipedia and on Lebanese tweets? Does purifying them
+   ($v_{\text{SAE-Masri-pure}}$ vs. $v_{\text{SAE-register}}$) isolate Egyptian dialect from universal
+   informality?
+5. **Causal necessity under Hydra self-repair:** Does erasing the dialect direction (`LEACE` / rank-1
+   orthogonalisation) on Masri openings suppress Masri continuations at a single layer, or only across a
+   multi-layer window?
 
-## Materials
+**Hypotheses:** Part I reproduces distributed MSA ↔ Masri steering cleanly above controls. In Part II,
+we expect a non-trivial indirect downstream component at mid-depth, substantial SAE error residual ("dark
+matter") in English-heavy Gemma Scope 1 compared with multilingual Gemma Scope 2, partial overlap with
+cross-lingual informal register, and stronger erasure from multi-layer windows than single layers.
 
-**Openings.** Egyptian tweets and their MSA translations (Dial2MSA-Verified), so the two sides mean the
-same. The dataset is deduplicated on cleaned text (`clean`), and the 60 pilot pairs are excluded by ID
-before splitting. An opening is dropped if either side contains any of the 30 test words (12 MSA, 12 Masri,
-6 Lebanese) after normalising hamza (`أ/إ/آ → ا`), `ى/ي`, and `ة/ه`, and after stripping single-letter
-Arabic proclitics (`و`, `ف`, `ب`, `ل`), so forms like `وهذا`, `واللي`, `وكمان`, `إيه`, and `إزاي` are
-caught too. Up to two leading words are trimmed per side so that both have the same number of pieces:
-nb05 found that position alone can give the dialect away. That leaves roughly **580 pairs** (exact count
-fixed before any model score is computed): **200** for choosing settings and the rest (**~380**) for the
-verdicts, split deterministically by tweet ID with a fixed seed **(my call)**. Because mGPT cuts Masri into
-more pieces than MSA, trimming hits Masri more often than MSA; trim counts are logged per side, and a
-sensitivity check repeats Step 1 on pairs with equal or zero trims.
+**Failure, even if the code works:** claiming "dialect steering" when the shift comes from KL/fluency
+collapse, direct unembedding bias, translationese, or generic cross-lingual informality.
 
-**The current word.** Every opening is followed by an Arabic comma attached with no space (`opening + "،"`,
-mGPT token `820`, followed by `" " + word` as in natural Arabic). At that point the model reads the same
-piece at the same position on both sides, so any difference comes from the opening. Code and tests assert
-that every encoded prompt ends in that exact single comma token ID (no BPE merge with the last word).
+## Models & Step-0 Smoke Test
 
-**Test words.** Twelve pairs with the same meaning:
+Both base models are already in the local Hugging Face cache; both SAE repositories are ungated. Zero new
+Python packages are required (`torch==2.5.1+rocm6.2`, `transformers==4.57.6`, `safetensors==0.7.0`,
+`huggingface_hub==0.36.2`).
 
-| MSA | Masri | Lebanese | English |
-|---|---|---|---|
-| أريد | عايز | بدي | want |
-| ماذا | ايه | شو | what |
-| الآن | دلوقتي | هلق | now |
-| هذا | ده | هيدا | this |
-| جدا | اوي | | very |
-| أين | فين | وين | where |
-| هكذا | كده | هيك | like this |
-| لماذا | ليه | | why |
-| كيف | ازاي | | how |
-| ليس | مش | | not |
-| أيضا | كمان | | also |
-| الذي | اللي | | which |
-
-The Lebanese column still needs a Lebanese speaker's check. `كتير` is left out because it is also common in
-Egyptian Arabic, and `ليش` is left out because mGPT gives it the same first piece as `ليه`; the other gaps
-are words that Lebanese shares with Egyptian or MSA, or that we were unsure of.
-
-**The score** is how much more likely mGPT finds the Masri word than the MSA word, in log-odds, averaged over
-the word pairs. The *shift* is that score after the Masri opening minus the score after the MSA one. All
-three steps use **whole-word log-odds**, so Verdict 3's percentage of the full shift compares matching
-metrics. First-piece scoring was dropped because in mGPT (`ce7f26d`) only 3 of the 12 pairs (`هذا`/`ده`,
-`ليس`/`مش`, `الذي`/`اللي`) are single-piece on both sides; the rest start with single letters (`أ`, `ا`,
-`ك`, `م`, `ع`, `ل`, `ه`) or the MSA preposition `في` (`فين`), which would conflate dialect choice with
-hamza-dropping (`أ` vs `ا`) and letter frequency. Whole-word scoring stays fast in Steps 2 and 3 by
-caching `past_key_values` up through the patched or steered comma and scoring the 1–3 continuation pieces
-of each test word from that cache. Two descriptive sensitivity checks run alongside Step 1: (a) scoring
-the three hamza-dropped Masri words with hamza as well (`إيه`, `أوي`, `إزاي`) and checking the pairs with
-no hamza mismatch, to separate hamza spelling from vocabulary; (b) checking with a trailing space, since
-`' مش'` is a prefix of `' مشكلة'` and `' ده'` of `' دهب'`.
-
-## Steps
-
-1. **The push.** Measure the shift across all 12 word pairs. Then compare it with the shift for the **6**
-   Lebanese words (`shift_egy − shift_leb`), reporting `shift_leb` itself too. Alongside this, run a
-   descriptive check on ~200 Lebanese tweets already cached on disk from nb11
-   (`amgadhasan/arabic_tweets_dialects`, no new downloads) to verify that mGPT actually boosts those 6
-   Lebanese words after Lebanese openings relative to MSA openings.
-2. **The map.** At each single layer, copy the state from the Masri run into the MSA run, and the other way
-   round, and see how much of the shift moves with it. Hook points match nb05: `layer 0` is the output of
-   embedding dropout (`wte + wpe`), and `layer k` (`1..24`) is the output of block `k`. Done separately for:
-   - the comma only: what the model has already gathered at the current word (must move 0% at layer 0 and
-     100% at layer 24);
-   - the opening only: what it still looks back for (must move 100% at layer 0 and 0% at layer 24);
-   - a **cross-sentence opposite-dialect** comma swap (`Masri B → MSA A` and `MSA B → Masri A`, matched
-     length), to separate transferable dialect signal from matched-meaning content.
-
-   Because the endpoints of the comma-only and opening-only curves are fixed, they are not findings. What we
-   learn is *where* the curves cross one half and how much the cross-sentence swap moves. This step is a
-   description, with no verdict.
-3. **One direction.** Choose the layer using **2-fold cross-validation inside the 200 setting pairs**:
-   average the difference between the Masri and MSA states at the comma on 100 pairs and evaluate on the
-   other 100 (both ways), picking the internal layer in `1..23` **(my call)** that maximises
-   `min(add_effect, sub_effect)`. Layer 24 is excluded from selection because right before `ln_f` and
-   `lm_head`, adding `mean(h_24(Masri) − h_24(MSA))` acts like a constant output-logit bias with no
-   downstream transformer layers left to use it. Plot the full per-layer steering curve across all layers
-   `1..24` (including layer 24 for reference) alongside Step 2's map.
-
-   At the chosen layer, refit the mean-difference direction `v_L` on all 200 setting pairs (unscaled — its
-   own average-difference norm, not tuned). Add `v_L` to MSA runs and subtract it from Masri runs on the
-   held-out **~380** verdict pairs. Report the two legs (`Δ log P(Masri)` and `Δ log P(MSA)`) separately
-   and log post-comma next-token KL divergence vs the unsteered run (compared with same-norm random
-   directions), so off-manifold fluency damage cannot pass as a dialect shift.
-
-**Controls**
-
-| Control | Rules out |
-|---|---|
-| Copy from a *different sentence in the same dialect*, both `MSA B → MSA A` and `Masri B → Masri A`, same length (plotted on Step 2's map) | Damage from swapping, or sentence content |
-| 20 random directions rescaled to `‖v_L‖₂` (report mean and 95th percentile; mean enters Verdict 3's control subtraction) | "Any push would do it" |
-| 20 random 50/50 splits of the 200 MSA setting sentences, each difference rescaled to `‖v_L‖₂` (mean enters Verdict 3's control subtraction) | The way the direction is made |
-| mGPT with random weights, step 1 only | An effect of the architecture or tokenizer |
-
-## Rules fixed before the run
-
-All intervals are 95%, from 2,000 redraws of whole opening pairs.
-
-| # | Verdict | "Yes" | "Yes, but too small to matter" | "No" |
+| Role | Base model (cached snapshot) | Size / Shape (`bf16`) | JumpReLU SAE repo (`width_16k`) | Soft GPU cap |
 |---|---|---|---|---|
-| 1 | A Masri opening pushes towards Masri words | Interval above 0, reaching 0.5 | Above 0, below 0.5 | Clearly negative (high < 0), or tightly near zero (`−0.5 < low ≤ 0` and `high < 0.5`) |
-| 2 | The push is stronger for Egyptian than Lebanese words | The same, on `shift_egy − shift_leb` | The same | The same |
-| 3 | One direction moves the choice | Interval above 0, reaching 20% of the full shift, after subtracting `max(0, ctrl_random_mean, ctrl_msa_split_mean)` | Above 0, below 20% | Clearly negative (high < 0), or tightly near zero (`−20% < low ≤ 0` and `high < 20%`) |
+| Primary candidate | `google/gemma-2-2b` (`c5ebcd40d208330abc697524c919956e692655cf`) | ~5.2 GB, 26 layers, `d=2304`, 256k vocab, `final_logit_softcapping=30.0` | `google/gemma-scope-2b-pt-res` (`layer_{L}/width_16k/canonical/params.npz`, ~75 MB/layer bf16, English-heavy) | 8 GiB |
+| Multilingual candidate / contrast | `google/gemma-3-4b-pt` (`cc012e0a6d0787b4adcc0fa2c4da74402494554d`) | ~7.8 GB text-only, 34 layers, `d=2560`, 262k vocab | `google/gemma-scope-2-4b-pt` (`resid_post/layer_{L}_width_16k_l0_medium/params.safetensors`, multilingual-trained) | 12 GiB **(my call)** |
 
-Anything else is "can't tell" (including wide, noisy intervals that span both below `−limit` and below
-`+limit`, or a failed check). Where a "no" has `high < 0`, the prose states plainly that the effect went
-the other way. The control floor at `0` prevents negative controls from inflating Verdict 3, and both
-numerator and denominator use whole-word log-odds on the verdict pairs. The limits of 0.5 log-odds (about
-1.6 times the odds) and 20% are **(my call)**.
+- **Pure PyTorch loading:** load JumpReLU SAEs in ~25 lines via `hf_hub_download` + `np.load` /
+  `safetensors.torch.load_file` (`relu(x @ W_enc + b_enc) * (pre > threshold)`). Use native PyTorch
+  `register_forward_hook` on `model.model.layers[l]` rather than `TransformerLens` or `sae-lens` to avoid
+  memory duplication and CUDA-only dependencies, and to share one code path across Gemma 2 and Gemma 3.
+- **Step-0 smoke test (before committing to the full run):** on 100 held-out `Dial2MSA` pairs + 100
+  English tweet/Wikipedia pairs, measure:
+  1. Arabic token fertility (tokens/word on MSA vs. Masri);
+  2. unsteered whole-word Masri-vs-MSA log-odds shift $\Delta_{\text{full}}$ across the 12 test pairs;
+  3. count of `16k` SAE latents with $|\text{Cohen's } d| > 0.5$ on Masri vs. MSA at mid-depth.
+- **Selection rule (my call):** if `gemma-2-2b` clears $\Delta_{\text{full}} \ge 1.0$ nats, run the full
+  suite on `gemma-2-2b` (for direct AxBench / SAEBench comparability) plus a 2-layer **Gemma Scope 1 vs.
+  Gemma Scope 2** contrast on `gemma-3-4b-pt` to test Al Ghussin et al. (2026). If `gemma-2-2b` sits near
+  the floor on Masri, log that negative honestly and run the full suite on `gemma-3-4b-pt` + Gemma Scope 2.
 
-- **If verdict 1 is not "yes", steps 2 and 3 are not run.**
-- Verdict 3 needs both ways, adding and subtracting, to agree. Otherwise it is "can't tell".
-- When verdict 1 or 2 is "yes", it must remain "yes" with any single word pair left out; otherwise it is
-  downgraded to "can't tell", because one word could be doing the work. The worst-case dropped pair is
-  reported either way.
+## Data & Splits
 
-**Checks that must pass:**
-- copying a run's own state changes nothing;
-- copying every position at a layer gives exactly the other run's answer;
-- the comma's state at layer 0 is identical on both sides;
-- random-weight mGPT's shift in Step 1 has its 95% interval inside `±0.2` log-odds **(my call)**;
-- in Step 3, steering moves the target dialect's average log-probability upward (`Δ log P(target) > 0`) in
-  both directions rather than solely collapsing the source dialect's probability; if negative in either
-  direction, Verdict 3 fails to "can't tell". Post-comma KL divergence vs the unsteered run is reported
-  alongside same-norm random directions so fluency damage is visible.
+| Role | Source | Status | Split / Filtering |
+|---|---|---|---|
+| In-distribution parallel | `Dial2MSA-Verified` (`data/raw/nb05/dial2msa/egy_train.csv`) | Cached | Deduplicated on cleaned text; split deterministically by tweet ID into **Setting** (200 pairs) and **Verdict** (~300+ pairs; exact count recorded before scoring). No comma truncation or 6-token restriction |
+| OOD natural Arabic | `AOC-ALDi` Youm7 comments (`data/raw/nb05/`) | Cached | Unanimous `msa` vs. `egyptian` comments, split by article ID; rules out translationese |
+| Regional dialect specificity | `amgadhasan/arabic_tweets_dialects` (`EG` vs. `LB`) | Cached from `nb11` | `nb11`'s place-name filter and `ى → ي` merge applied |
+| Cross-lingual register control | English tweets (`cardiffnlp/tweet_eval`, ungated) vs. English Wikipedia (`wikimedia/wikipedia`) | Wikipedia cached; ~300 English tweets new download | ~300 token-length-matched pairs |
+| Neutral KL / fluency reference | Held-out Arabic Wikipedia + English Wikipedia continuations (`wikimedia/wikipedia`) | Cached | Ensures genuine dialect lexical shift is not penalised as fluency collapse |
 
-## Limits on the claim
+- **New downloads approved:** ungated Gemma Scope `16k` SAE files (selected layers only),
+  `AMR-KELEG/Sentence-ALDi` (~650 MB), and ~300 rows of `cardiffnlp/tweet_eval`.
+- **Licence and privacy:** tweets and Youm7 comments never enter git or notebook outputs. Only aggregate
+  metrics, plots, Buckwalter-transliterated project-authored pairs (from `eval/prompts/msa-masri-pairs-v1.json`),
+  and model-generated synthetic continuations are shown.
+- **Test-word sets for micro scoring:** 12 MSA/Masri pairs (`أريد`/`عايز`, `ماذا`/`ايه`, `الآن`/`دلوقتي`,
+  `هذا`/`ده`, `جدا`/`اوي`, `أين`/`فين`, `هكذا`/`كده`, `لماذا`/`ليه`, `كيف`/`ازاي`, `ليس`/`مش`,
+  `أيضا`/`كمان`, `الذي`/`اللي`) and the 7 shared meanings with Lebanese (`بدي`, `شو`, `هلق`, `هيدا`,
+  `وين`, `هيك`, `ليش`; `كتير` excluded because it is also common in Egyptian Arabic; Lebanese column still
+  needs a Lebanese speaker's check).
 
-- The MSA side is translated. Translated and natural MSA can differ.
-- Dialect comes with informality and spelling habits. Verdict 2 separates Egyptian from Lebanese words, not
-  from everything informal. mGPT may also simply know the Lebanese words less well.
-- A "yes" to 3 means the direction is *enough* to move the choice, not that it is the only route.
-- One model, twelve word pairs, one place in the sentence.
+## Experimental Protocol
 
-## What was already seen
+### Part I — Grounding & Reproduction
 
-A pilot on 60 opening pairs, on 2026-12-22. All 60 are excluded from the ~580.
+- **Step 0 — Smoke test & model selection.** Run the smoke test above and save its JSON summary before
+  any steering or SAE sweep.
+- **Step 1 — Unsteered behavioral baseline.**
+  - *Micro:* full multi-token whole-word log-odds across the 12 MSA/Masri pairs and 7 Egyptian/Lebanese
+    meanings, plus held-out `Dial2MSA` parallel-clause log-likelihood shift
+    (`log P(Masri_clause) − log P(MSA_clause)`). Also report the regional diagnostic
+    `log P(leb) − log P(msa)` on `LB` minus `EG` tweets (`nb11` filters applied; diagnostic only, not a
+    gate — fixing the broken `LB − EG` contrast of the earlier draft).
+  - *Macro:* free continuations (32–48 tokens, fixed seed, greedy + `T=0.7`) on 100 held-out MSA openings
+    and 100 Masri openings. Unload Gemma (`del model; gc.collect(); torch.cuda.empty_cache()`), then score
+    continuations with **`AMR-KELEG/Sentence-ALDi`** (continuous `[0, 1]` dialectness) and neutral-text NLL.
+- **Step 2 — Reproducing dense MSA ↔ Masri CAA steering (Elozeiri et al. 2026 / AxBench baseline).**
+  - Compute $v_\ell = \mu_{\text{Masri},\ell} - \mu_{\text{MSA},\ell}$ at each layer on the 200 Setting
+    pairs, **explicitly excluding `<bos>` position 0** (high-norm outlier not reconstructed by Gemma Scope
+    SAEs).
+  - Select primary steering layer $\ell^*$ via **5-fold CV** inside the 200 Setting pairs (no test leakage).
+  - Apply $h \leftarrow h + \alpha \hat{v}_\ell$ across **all continuation tokens** (both $+\alpha$ on
+    MSA → Masri and $-\alpha$ on Masri → MSA), sweeping
+    $\alpha \in \{0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6\} \times \overline{\|h_\ell\|_2}$ **(my call)** to
+    trace the **Shift-vs-Neutral-KL Pareto frontier** (reporting shifts at fixed neutral-text KL budgets
+    `0.05`, `0.15`, and `0.30` nats with 2,000 paired-bootstrap 95% CIs).
+  - **Mandatory controls:** 10 antithetic random-direction pairs ($\pm u$, matched norm = 20 runs) and
+    10 antithetic 50/50 MSA-split pairs ($\pm u$, matched norm = 20 runs). Report their **95th
+    percentile**, not just their ~0 mean.
+  - Validate OOD transfer by applying the `Dial2MSA`-derived vector to natural Youm7 (`AOC-ALDi`) openings,
+    and evaluate macro generation shift with `Sentence-ALDi`.
 
-| Check | Shift towards Masri words (log-odds) |
-|---|---|
-| Nothing added, 60 pairs | 3.01 ± 0.49 |
-| Nothing added, 30 of them | 3.46 ± 0.63 |
-| Arabic comma, the same 30 | 3.31 ± 0.57 |
-| و, the same 30 | 3.12 ± 0.55 |
+### Part II — Interventions Beyond the 2026 Literature
 
-All twelve word pairs moved the right way in the last three rows. The pilot openings were not matched on length, and
-only the 24 MSA and Masri words were kept out of them. So verdict 1 is close to a repeat. Verdicts 2 and 3 and the
-map are new: nothing has been swapped, shifted, or tried with Lebanese words.
+- **Step 3 — DLA bypass decomposition (circuit routing vs. unembedding bias).** Across all layers $\ell$,
+  inject $\Delta h_\ell$ directly into the exact final norm + unembedding (`model.model.norm` + `lm_head`,
+  plus Gemma-2 `final_logit_softcapping=30.0` where applicable) to decompose:
+  $$\Delta_{\text{direct}}(\ell) = \text{score}(\text{FinalNorm}(h_L + \Delta h_\ell) W_U) - \text{score}(\text{FinalNorm}(h_L) W_U), \qquad \Delta_{\text{indirect}}(\ell) = \Delta_{\text{total}}(\ell) - \Delta_{\text{direct}}(\ell).$$
+  Plot both curves across depth so late-layer residual-skip bias (including layer $L-1$) cannot pass as
+  downstream circuit computation.
+- **Step 4 — SAE clamping vs. CAA & "dark matter" decomposition.** At $\ell^*$ (and selected probe depths)
+  on the exact same Shift-vs-Neutral-KL Pareto frontier, compare:
+  - raw Gemma Scope `16k` top-$k$ clamping ($k \in \{1, 4, 16, 64\}$, reconstruction error preserved:
+    $h \leftarrow h + \alpha \sum_{i \in S_k} \Delta f_i w_{\text{dec},i}$);
+  - $v_{\text{SAE-all}} = \sum_i \Delta f_i w_{\text{dec},i}$ (full sparse projection of the mean
+    difference);
+  - $v_{\text{SAE-err}} = v_{\text{CAA}} - v_{\text{SAE-all}}$ (**SAE reconstruction error residual / "dark matter"**).
+  If both models pass Step 0, include a 2-layer **Gemma Scope 1 (English-heavy) vs. Gemma Scope 2
+  (multilingual)** contrast of the $v_{\text{SAE-all}}$ / $v_{\text{SAE-err}}$ split.
+- **Step 5 — Cross-lingual register vs. Masri dialect disentanglement.** Profile the top Masri SAE latents
+  on English tweets vs. English Wikipedia and Lebanese vs. Egyptian tweets. Partition $v_{\text{SAE-all}}$
+  into:
+  - $v_{\text{SAE-Masri-pure}}$: excluding latents with strong activation on English informality or shared
+    with Lebanese;
+  - $v_{\text{SAE-register}}$: the excluded cross-lingual informality latents alone.
+  Sweep both on the Pareto frontier, and apply the Masri CAA and SAE vectors to formal English prompts to
+  measure cross-lingual register leakage directly.
+- **Step 6 — Causal necessity under Hydra self-repair.** On Masri openings, apply closed-form **LEACE**
+  (Belrose et al. 2023) and **rank-1 directional orthogonalisation**
+  ($h \leftarrow h - (\hat{v}_\ell^\top h)\hat{v}_\ell$, Arditi et al. 2024) at:
+  - (a) single layer $\ell^*$,
+  - (b) sliding window $\ell^* \pm 2$, and
+  - (c) multi-layer scrubbing ($\ell \in [4, L-2]$).
+  Measure the drop in Masri continuation log-odds, `Sentence-ALDi` on generated completions, and
+  neutral-text KL.
 
-## Code and limits
+## Pre-Registered Evaluation Rules & Honest-Negative Discipline
 
-- Test-first, on a tiny random model on the CPU. The three checks above are tests too, along with scoring against a
-  plain forward pass.
-- One model at a time, GPU capped at 8 GiB. The run time will be measured on a small batch before the full run.
-- Bilingual, right-to-left notebook with outputs saved. Tweets stay out of git and out of the notebook, because the
-  dataset is for research use only; examples are our own sentences, with Buckwalter.
-- No new dependencies and no new downloads.
+**No cascading kill-switches:** every step runs, caches its results under `notebooks/results/nb12/`, and
+reports point estimates with 95% paired-bootstrap CIs (2,000 redraws of tweets/articles) so negatives are
+always observable (`AGENTS.md`).
 
-## Not included
+For questions with a binary threshold, `"yes"` requires **`point >= limit and low > 0`** (preventing
+noisy wide CIs from passing on tiny point estimates), evaluated at a fixed neutral-text KL budget of
+`0.15` nats **(my call)**.
 
-Single attention heads, other models, generated text, and Egyptian vs Lebanese openings.
+| # | Question | Evaluation at `KL = 0.15` nats | Reading |
+|---|---|---|---|
+| 1 | **CAA sufficiency (reproduction)** | Shift on `Dial2MSA`, OOD Youm7 log-odds, and `Sentence-ALDi` vs. **95th percentile** of antithetic MSA-split controls (MSA → Masri and Masri → MSA reported separately, plus worst-case leave-one-word-pair-out) | Reproduces distributed dialect steering if it clears the 95th percentile on both ID and OOD |
+| 2 | **Downstream circuit use (DLA bypass)** | Indirect fraction $\Delta_{\text{indirect}} / \Delta_{\text{total}}$ at $\ell^*$ (limit: `>= 0.25` **(my call)**) | Separates downstream computation from direct unembedding projection |
+| 3 | **SAE latents vs. dark matter & register** | Side-by-side Pareto shifts for $v_{\text{CAA}}$, raw SAE top-$k$, $v_{\text{SAE-all}}$, $v_{\text{SAE-err}}$, $v_{\text{SAE-Masri-pure}}$, and $v_{\text{SAE-register}}$ | Every outcome is informative: sparse wins, dark matter dominates, or register dominates |
+| 4 | **Causal necessity (Hydra audit)** | Drop in Masri log-odds and `Sentence-ALDi` under single-layer vs. window vs. multi-layer LEACE / orthogonalisation (neutral-text `KL <= 0.15` nats) | Exposes whether the linear subspace is necessary or repaired downstream |
+
+### Unit-Tested Invariants (CPU, tiny random Gemma config, before any real score)
+
+- $\alpha = 0$ steering reproduces the unsteered forward pass identically;
+- $\Delta_{\text{direct}} + \Delta_{\text{indirect}} = \Delta_{\text{total}}$ including Gemma-2
+  `RMSNorm` and `final_logit_softcapping=30.0`;
+- pure-PyTorch JumpReLU encode/decode matches reference math (`relu(x @ W_enc + b_enc) * (pre > threshold)`);
+- `<bos>` position 0 is excluded from all mean, covariance, and SAE statistics;
+- LEACE reduces linear-probe correlation on the training covariance to 0 (closed-form check);
+- antithetic control pairs have exact zero first-order mean drift.
+
+## Limits on the Claim
+
+- The `Dial2MSA` MSA side is translated (mitigated by OOD transfer evaluation on natural Youm7 comments).
+- English-trained Gemma Scope 1 SAEs may under-represent Arabic features (explicitly quantified via
+  $v_{\text{SAE-err}}$ and the Gemma Scope 2 multilingual contrast).
+- `Sentence-ALDi` measures general dialectness rather than Egyptian-only dialectness; it is paired with
+  regional EG/LB word-pair and tweet diagnostics.
+- Linear/SAE subspace necessity does not rule out nonlinear multi-feature circuits (left for `nb13`).
+- One model family (Gemma 2 / 3), up to 4B parameters, parallel-tweet extraction.
+
+## Code & Substrate Constraints
+
+- Sequential model residency: unload Gemma before loading `Sentence-ALDi` (~650 MB).
+- `bfloat16` weights, pure PyTorch hooks, batched sweeps with cached per-layer `float16` activations and
+  Pareto tables under `notebooks/results/nb12/`.
+- Target runtime on Strix Halo: **<10 min cold / <30s cached** (smoke-test batch throughput first per
+  `AGENTS.md`).
+- Bilingual, right-to-left notebook with outputs saved; zero new Python packages.
+
+## Not Included
+
+- Transcoder / CLT attribution graphs (`nb13` follow-up once `nb12` localises the active layers/features).
+- Supervised `ReFT-r1` or `YaPO` training.
+- Models larger than 4B.
+
+## Sources
+
+- Wu et al. (2025, ICML), *AxBench* — [arXiv:2501.17148](https://arxiv.org/abs/2501.17148)
+- Kantamneni et al. (2025, ICML), *Are Sparse Autoencoders Useful?* — [arXiv:2502.16681](https://arxiv.org/abs/2502.16681)
+- Karvonen et al. (2025, ICML), *SAEBench* — [arXiv:2503.09532](https://arxiv.org/abs/2503.09532)
+- Chanin et al. (2024, NeurIPS), *A is for Absorption* — [arXiv:2409.14507](https://arxiv.org/abs/2409.14507)
+- Lieberum et al. (2024), *Gemma Scope* — [arXiv:2408.05147](https://arxiv.org/abs/2408.05147)
+- Gemma Team (2025), *Gemma 3* — [arXiv:2503.19786](https://arxiv.org/abs/2503.19786) (with Gemma Scope 2, `google/gemma-scope-2-4b-pt`)
+- Elozeiri et al. (2026, EMNLP Findings), *Can Dialects Be Steered Like Languages?* — [arXiv:2607.03936](https://arxiv.org/abs/2607.03936)
+- Al Ghussin et al. (2026, ACL TrustNLP), *English-Trained SAEs Degrade Cross-Lingual Steering* — [arXiv:2605.23036](https://arxiv.org/abs/2605.23036)
+- Belrose et al. (2023), *LEACE* — [arXiv:2306.03819](https://arxiv.org/abs/2306.03819)
+- Panickssery / Rimsky et al. (2024, ACL), *CAA* — [arXiv:2312.06681](https://arxiv.org/abs/2312.06681)
+- Arditi et al. (2024, NeurIPS), *Refusal in Language Models Is Mediated by a Single Direction* — [arXiv:2406.11717](https://arxiv.org/abs/2406.11717)
+- Rushing & Nanda (2024, ICML), *Self-Repair* — [arXiv:2402.15390](https://arxiv.org/abs/2402.15390)
+- Wendler et al. (2024, ACL), *Do Llamas Work in English?* — [arXiv:2402.10588](https://arxiv.org/abs/2402.10588)
+- Dumas et al. (2025, ACL), *Disentangling Language and Concept* — [arXiv:2411.08745](https://arxiv.org/abs/2411.08745)
+- Keleg, Goldwater & Magdy (2023, EMNLP), *ALDi* — [arXiv:2310.13747](https://arxiv.org/abs/2310.13747)
