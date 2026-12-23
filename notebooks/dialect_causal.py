@@ -2482,3 +2482,446 @@ def run_step2_caa(root: Path, device: str = "cuda", force: bool = False) -> dict
     _save_atomic_json(out_summary, summary)
     progress_cache.unlink(missing_ok=True)
     return summary
+
+
+# --------------------------------------------------------------------------- #
+# 6. Checkpoint 3: DLA bypass decomposition (circuit routing vs. unembedding).
+# --------------------------------------------------------------------------- #
+@torch.no_grad()
+def _cache_word_bank_pre_norm(
+    model: Any,
+    tokenizer: Any,
+    openings: list[str],
+    words: list[str],
+    device: str = "cuda",
+    batch_size: int = 64,
+) -> dict[str, Any]:
+    """Cache exact pre-FinalNorm residual state h_L at each prefix-deduplicated target step."""
+    backbone, _, _ = text_backbone(model)
+    pad_id = int(tokenizer.pad_token_id if tokenizer.pad_token_id is not None else 0)
+    open_toks = [tokenizer.encode(op, add_special_tokens=True) for op in openings]
+    word_toks = [tokenizer.encode(" " + w, add_special_tokens=False) for w in words]
+
+    prefix_targets: dict[tuple[int, ...], list[tuple[int, int]]] = {}
+    for wi, w_ids in enumerate(word_toks):
+        for k, tok_id in enumerate(w_ids):
+            prefix_targets.setdefault(tuple(w_ids[:k]), []).append((wi, tok_id))
+
+    seqs: list[list[int]] = []
+    meta: list[tuple[int, tuple[int, ...], int]] = []  # (op_idx, prefix, last_pos)
+    for oi, o_ids in enumerate(open_toks):
+        for prefix in prefix_targets:
+            seqs.append(o_ids + list(prefix))
+            meta.append((oi, prefix, len(o_ids) + len(prefix) - 1))
+
+    caught: dict[str, torch.Tensor] = {}
+
+    def _grab_pre_norm(_module: Any, _inputs: Any, output: Any) -> None:
+        caught["h"] = (output[0] if isinstance(output, tuple) else output).detach()
+
+    h_pre_slots: list[torch.Tensor | None] = [None] * len(seqs)
+    order = sorted(range(len(seqs)), key=lambda i: len(seqs[i]))
+    handle = backbone.layers[-1].register_forward_hook(_grab_pre_norm)  # type: ignore[index]
+    try:
+        for idx in range(0, len(order), batch_size):
+            chunk = order[idx : idx + batch_size]
+            max_len = max(len(seqs[i]) for i in chunk)
+            input_ids = torch.full((len(chunk), max_len), pad_id, dtype=torch.long)
+            attn = torch.zeros((len(chunk), max_len), dtype=torch.long)
+            for row, si in enumerate(chunk):
+                s = seqs[si]
+                input_ids[row, : len(s)] = torch.tensor(s, dtype=torch.long)
+                attn[row, : len(s)] = 1
+            backbone(
+                input_ids=input_ids.to(device), attention_mask=attn.to(device), use_cache=False
+            )
+            last_pos = torch.tensor([meta[si][2] for si in chunk], device=device, dtype=torch.long)
+            h_last = caught["h"][torch.arange(len(chunk), device=device), last_pos].cpu()
+            for row, si in enumerate(chunk):
+                h_pre_slots[si] = h_last[row]
+    finally:
+        handle.remove()
+
+    h_pre = torch.stack([t for t in h_pre_slots if t is not None], dim=0)
+    cache: dict[str, Any] = {
+        "h_pre": h_pre,
+        "meta": meta,
+        "prefix_targets": prefix_targets,
+        "n_openings": len(openings),
+        "n_words": len(words),
+    }
+    cache["base_logp"] = score_word_bank_dla_direct(model, cache, None, device=device)
+    return cache
+
+
+def _slice_pre_norm_cache(cache: dict[str, Any], n_openings: int) -> dict[str, Any]:
+    """Slice a pre-FinalNorm cache down to the first `n_openings` openings with zero compute."""
+    meta_all: list[tuple[int, tuple[int, ...], int]] = cache["meta"]
+    keep = [i for i, (oi, _, _) in enumerate(meta_all) if oi < n_openings]
+    idx = torch.tensor(keep, dtype=torch.long)
+    return {
+        "h_pre": cache["h_pre"][idx],
+        "meta": [meta_all[i] for i in keep],
+        "prefix_targets": cache["prefix_targets"],
+        "n_openings": n_openings,
+        "n_words": int(cache["n_words"]),
+        "base_logp": cache["base_logp"][:n_openings],
+    }
+
+
+@torch.no_grad()
+def score_word_bank_dla_direct(
+    model: Any,
+    pre_norm_cache: dict[str, Any],
+    delta: torch.Tensor | None,
+    device: str = "cuda",
+    chunk_size: int = 64,
+) -> np.ndarray:
+    """Direct-unembedding-bypass log P_direct(" " + w | opening) via exact FinalNorm + lm_head."""
+    backbone, lm_head, softcap = text_backbone(model)
+    h_pre: torch.Tensor = pre_norm_cache["h_pre"]
+    meta: list[tuple[int, tuple[int, ...], int]] = pre_norm_cache["meta"]
+    prefix_targets: dict[tuple[int, ...], list[tuple[int, int]]] = pre_norm_cache["prefix_targets"]
+    logp = np.zeros((int(pre_norm_cache["n_openings"]), int(pre_norm_cache["n_words"])), np.float64)
+
+    use_delta = delta is not None and float(delta.abs().max().item()) > 0.0
+    delta_dev: torch.Tensor | None = (
+        delta.to(device=device, dtype=h_pre.dtype) if (use_delta and delta is not None) else None
+    )
+    for c0 in range(0, len(h_pre), chunk_size):
+        c1 = min(c0 + chunk_size, len(h_pre))
+        h_chunk = h_pre[c0:c1].to(device)
+        if delta_dev is not None:
+            h_chunk = h_chunk + delta_dev
+        h_normed = backbone.norm(h_chunk)  # type: ignore[operator]
+        lp = F.log_softmax(_apply_lm_head(h_normed, lm_head, softcap), dim=-1)
+        for row in range(c1 - c0):
+            oi, prefix, _ = meta[c0 + row]
+            targets = prefix_targets[prefix]
+            tgt_ids = torch.tensor([t for _, t in targets], device=device, dtype=torch.long)
+            vals = lp[row, tgt_ids].cpu().numpy()
+            for (wi, _), v in zip(targets, vals, strict=True):
+                logp[oi, wi] += float(v)
+    return logp
+
+
+def _bootstrap_ratio_ci(
+    num: np.ndarray, den: np.ndarray, n_boot: int = 2_000, seed: int = 0
+) -> tuple[float, float, float]:
+    """Ratio-of-means point estimate and paired-bootstrap 95% CI."""
+    den_mean = float(den.mean())
+    if abs(den_mean) < 1e-8:
+        return float("nan"), float("nan"), float("nan")
+    point = float(num.mean()) / den_mean
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(num), size=(n_boot, len(num)))
+    nm = num[idx].mean(axis=1)
+    dm = den[idx].mean(axis=1)
+    valid = np.abs(dm) >= 1e-8
+    if int(valid.sum()) == 0:
+        return point, float("nan"), float("nan")
+    ratios = nm[valid] / dm[valid]
+    low, high = np.quantile(ratios, [0.025, 0.975])
+    return point, float(low), float(high)
+
+
+def _pack_dla_arrays(
+    tot_i: np.ndarray, dir_i: np.ndarray, n_boot: int = 2_000, seed: int = 0
+) -> dict[str, Any]:
+    ind_i = tot_i - dir_i
+    tm, tlo, thi = _bootstrap_mean_ci(tot_i, n_boot=n_boot, seed=seed)
+    dm, dlo, dhi = _bootstrap_mean_ci(dir_i, n_boot=n_boot, seed=seed)
+    im, ilo, ihi = _bootstrap_mean_ci(ind_i, n_boot=n_boot, seed=seed)
+    fm, flo, fhi = _bootstrap_ratio_ci(ind_i, tot_i, n_boot=n_boot, seed=seed)
+    return {
+        "n_obs": len(tot_i),
+        "delta_total": round(tm, 6),
+        "total_ci95_low": round(tlo, 6),
+        "total_ci95_high": round(thi, 6),
+        "delta_direct": round(dm, 6),
+        "direct_ci95_low": round(dlo, 6),
+        "direct_ci95_high": round(dhi, 6),
+        "delta_indirect": round(im, 6),
+        "indirect_ci95_low": round(ilo, 6),
+        "indirect_ci95_high": round(ihi, 6),
+        "indirect_frac": round(fm, 6) if np.isfinite(fm) else float("nan"),
+        "frac_ci95_low": round(flo, 6) if np.isfinite(flo) else float("nan"),
+        "frac_ci95_high": round(fhi, 6) if np.isfinite(fhi) else float("nan"),
+    }
+
+
+def _summarize_dla_pair(
+    total_st_diff: np.ndarray,
+    direct_st_diff: np.ndarray,
+    base_diff: np.ndarray,
+    sign: float,
+) -> dict[str, Any]:
+    tot_i = (sign * (total_st_diff - base_diff)).mean(axis=1)
+    dir_i = (sign * (direct_st_diff - base_diff)).mean(axis=1)
+    return _pack_dla_arrays(tot_i, dir_i)
+
+
+def _summarize_dla_bidir(
+    tot_m2e: np.ndarray,
+    dir_m2e: np.ndarray,
+    base_m2e: np.ndarray,
+    tot_e2m: np.ndarray,
+    dir_e2m: np.ndarray,
+    base_e2m: np.ndarray,
+    paired: bool = True,
+) -> dict[str, Any]:
+    t_m = (tot_m2e - base_m2e).mean(axis=1)
+    d_m = (dir_m2e - base_m2e).mean(axis=1)
+    t_e = -(tot_e2m - base_e2m).mean(axis=1)
+    d_e = -(dir_e2m - base_e2m).mean(axis=1)
+    if paired and len(t_m) == len(t_e):
+        return _pack_dla_arrays(0.5 * (t_m + t_e), 0.5 * (d_m + d_e))
+    return _pack_dla_arrays(np.concatenate([t_m, t_e]), np.concatenate([d_m, d_e]))
+
+
+def run_step3_dla(root: Path, device: str = "cuda", force: bool = False) -> dict[str, Any]:
+    """Run (or load cached) Checkpoint 3 DLA bypass decomposition on primary gemma-3-4b-pt."""
+    root = Path(root)
+    out_csv = root / "notebooks/results/nb12/step3_dla.csv"
+    out_summary = root / "notebooks/results/nb12/step3_summary.json"
+    if out_csv.exists() and out_summary.exists() and not force:
+        return json.loads(out_summary.read_text(encoding="utf-8"))
+
+    t0 = time.perf_counter()
+    step2 = json.loads((root / "notebooks/results/nb12/step2_summary.json").read_text("utf-8"))
+    l_star = int(step2["selected_layer"])
+    alpha_targets: dict[str, float] = step2["alpha_targets"]
+
+    states_blob = torch.load(
+        root / "data/raw/nb12/step2_setting_states.pt", map_location="cpu", weights_only=True
+    )
+    v_caa: torch.Tensor = states_blob["v_caa"]
+    h_norm: torch.Tensor = states_blob["h_norm"]
+    n_layers = int(v_caa.shape[0])
+
+    dial = load_dial2msa_pairs(root / "data/raw")
+    _smoke_ar, _setting_ar, verdict_ar = split_pairs(dial, n_smoke=100, n_setting=200, seed=0)
+    verdict_eval = verdict_ar.iloc[:120].reset_index(drop=True)
+    youm7 = sample_youm7_openings(root / "data/raw", n_per_side=80, seed=0)
+    words12 = list(dict.fromkeys([w for msa, masri, _, _ in TEST_PAIRS_12 for w in (msa, masri)]))
+
+    d2m_msa_open = verdict_eval["msa"].tolist()
+    d2m_masri_open = verdict_eval["masri"].tolist()
+    y7_msa_open = youm7["msa_openings"]
+    y7_masri_open = youm7["masri_openings"]
+
+    if device == "cuda":
+        check_memory(min_ram_gb=20.0, min_gpu_gb=16.0)
+
+    model, tokenizer = load_gemma(*GEMMA3, device=device, gpu_cap_gb=16.0)
+    rows: list[dict[str, Any]] = []
+    try:
+        # 3a. Cache pre-FinalNorm residual states once for all held-out openings.
+        cache_d2m_msa = _cache_word_bank_pre_norm(model, tokenizer, d2m_msa_open, words12, device)
+        cache_d2m_masri = _cache_word_bank_pre_norm(
+            model, tokenizer, d2m_masri_open, words12, device
+        )
+        cache_y7_msa = _cache_word_bank_pre_norm(model, tokenizer, y7_msa_open, words12, device)
+        cache_y7_masri = _cache_word_bank_pre_norm(model, tokenizer, y7_masri_open, words12, device)
+
+        cache_d2m_msa_50 = _slice_pre_norm_cache(cache_d2m_msa, 50)
+        cache_d2m_masri_50 = _slice_pre_norm_cache(cache_d2m_masri, 50)
+
+        base_d2m_msa = _word_bank_pair_diffs(cache_d2m_msa["base_logp"], words12)
+        base_d2m_masri = _word_bank_pair_diffs(cache_d2m_masri["base_logp"], words12)
+        base_d2m_msa_50 = base_d2m_msa[:50]
+        base_d2m_masri_50 = base_d2m_masri[:50]
+        base_y7_msa = _word_bank_pair_diffs(cache_y7_msa["base_logp"], words12)
+        base_y7_masri = _word_bank_pair_diffs(cache_y7_masri["base_logp"], words12)
+
+        def _eval_dla_config(
+            mdl: Any,
+            sweep_type: str,
+            layer_idx: int,
+            dataset: str,
+            kl_label: str,
+            alpha_v: float,
+            ops_msa: list[str],
+            ops_masri: list[str],
+            c_msa: dict[str, Any],
+            c_masri: dict[str, Any],
+            b_msa: np.ndarray,
+            b_masri: np.ndarray,
+            paired: bool,
+        ) -> list[dict[str, Any]]:
+            delta = v_caa[layer_idx] * alpha_v
+            vn = float(v_caa[layer_idx].norm().item())
+            hn = float(h_norm[layer_idx].item())
+            alpha_h = alpha_v * vn / max(1e-12, hn)
+
+            with steering_context(mdl, layer_idx, delta):
+                tot_m2e = _word_bank_pair_diffs(
+                    score_word_bank(mdl, tokenizer, ops_msa, words12, device, 64), words12
+                )
+            with steering_context(mdl, layer_idx, -delta):
+                tot_e2m = _word_bank_pair_diffs(
+                    score_word_bank(mdl, tokenizer, ops_masri, words12, device, 64), words12
+                )
+            dir_m2e = _word_bank_pair_diffs(
+                score_word_bank_dla_direct(mdl, c_msa, delta, device=device), words12
+            )
+            dir_e2m = _word_bank_pair_diffs(
+                score_word_bank_dla_direct(mdl, c_masri, -delta, device=device), words12
+            )
+
+            common = {
+                "sweep_type": sweep_type,
+                "layer": int(layer_idx),
+                "dataset": dataset,
+                "kl_target": kl_label,
+                "alpha_v": round(float(alpha_v), 5),
+                "alpha_h": round(float(alpha_h), 6),
+            }
+            return [
+                {
+                    **common,
+                    "direction": "msa_to_masri",
+                    **_summarize_dla_pair(tot_m2e, dir_m2e, b_msa, 1.0),
+                },
+                {
+                    **common,
+                    "direction": "masri_to_msa",
+                    **_summarize_dla_pair(tot_e2m, dir_e2m, b_masri, -1.0),
+                },
+                {
+                    **common,
+                    "direction": "bidirectional",
+                    **_summarize_dla_bidir(
+                        tot_m2e, dir_m2e, b_msa, tot_e2m, dir_e2m, b_masri, paired=paired
+                    ),
+                },
+            ]
+
+        # 3b. Full depth sweep (L0..L33) at natural alpha_v=1.0 on Dial2MSA (n=50 pairs).
+        for layer_idx in range(n_layers):
+            rows.extend(
+                _eval_dla_config(
+                    model,
+                    "depth_alpha1",
+                    layer_idx,
+                    "dial2msa",
+                    "alpha1",
+                    1.0,
+                    d2m_msa_open[:50],
+                    d2m_masri_open[:50],
+                    cache_d2m_msa_50,
+                    cache_d2m_masri_50,
+                    base_d2m_msa_50,
+                    base_d2m_masri_50,
+                    paired=True,
+                )
+            )
+
+        # 3c. Verdict Q2 at l* on full Dial2MSA (n=120) across KL budgets + Youm7 OOD (KL=0.15).
+        for kl_label in ("0.05", "0.15", "0.30"):
+            rows.extend(
+                _eval_dla_config(
+                    model,
+                    "lstar_kl",
+                    l_star,
+                    "dial2msa",
+                    kl_label,
+                    float(alpha_targets[kl_label]),
+                    d2m_msa_open,
+                    d2m_masri_open,
+                    cache_d2m_msa,
+                    cache_d2m_masri,
+                    base_d2m_msa,
+                    base_d2m_masri,
+                    paired=True,
+                )
+            )
+        rows.extend(
+            _eval_dla_config(
+                model,
+                "lstar_kl",
+                l_star,
+                "youm7",
+                "0.15",
+                float(alpha_targets["0.15"]),
+                y7_msa_open,
+                y7_masri_open,
+                cache_y7_msa,
+                cache_y7_masri,
+                base_y7_msa,
+                base_y7_masri,
+                paired=False,
+            )
+        )
+    finally:
+        del model
+        unload_model()
+
+    df = pd.DataFrame(rows)
+    out_csv.parent.mkdir(parents=True, exist_ok=True)
+    partial_csv = out_csv.with_suffix(".partial.csv")
+    df.to_csv(partial_csv, index=False)
+    partial_csv.replace(out_csv)
+
+    # Structured summary.
+    depth_bi = df[(df["sweep_type"] == "depth_alpha1") & (df["direction"] == "bidirectional")]
+    last_row = depth_bi[depth_bi["layer"] == n_layers - 1].iloc[0]
+    peak_ind_row = depth_bi.loc[depth_bi["delta_indirect"].idxmax()]
+    valid_frac = depth_bi[depth_bi["delta_total"].abs() >= 0.5]
+    peak_frac_row = valid_frac.loc[valid_frac["indirect_frac"].idxmax()]
+
+    def _row_dict(r: pd.Series) -> dict[str, Any]:
+        return {
+            "layer": int(r["layer"]),
+            "dataset": str(r["dataset"]),
+            "direction": str(r["direction"]),
+            "kl_target": str(r["kl_target"]),
+            "alpha_v": float(r["alpha_v"]),
+            "delta_total": float(r["delta_total"]),
+            "delta_direct": float(r["delta_direct"]),
+            "delta_indirect": float(r["delta_indirect"]),
+            "indirect_frac": float(r["indirect_frac"]),
+            "frac_ci95": [float(r["frac_ci95_low"]), float(r["frac_ci95_high"])],
+        }
+
+    lstar_kl_df = df[df["sweep_type"] == "lstar_kl"]
+    verdict_q2: dict[str, Any] = {}
+    for ds_name in ("dial2msa", "youm7"):
+        for direction in ("msa_to_masri", "masri_to_msa", "bidirectional"):
+            r = lstar_kl_df[
+                (lstar_kl_df["dataset"] == ds_name)
+                & (lstar_kl_df["kl_target"] == "0.15")
+                & (lstar_kl_df["direction"] == direction)
+            ].iloc[0]
+            info = _row_dict(r)
+            info["clears_025"] = bool(
+                np.isfinite(info["indirect_frac"])
+                and info["indirect_frac"] >= 0.25
+                and info["frac_ci95"][0] > 0.0
+            )
+            verdict_q2[f"{ds_name}_{direction}"] = info
+
+    lstar_by_kl: dict[str, Any] = {}
+    for kl_label in ("0.05", "0.15", "0.30"):
+        r = lstar_kl_df[
+            (lstar_kl_df["dataset"] == "dial2msa")
+            & (lstar_kl_df["kl_target"] == kl_label)
+            & (lstar_kl_df["direction"] == "bidirectional")
+        ].iloc[0]
+        lstar_by_kl[kl_label] = _row_dict(r)
+
+    summary: dict[str, Any] = {
+        "model": GEMMA3[0],
+        "revision": GEMMA3[1],
+        "seed": 0,
+        "elapsed_sec": round(time.perf_counter() - t0, 1),
+        "n_layers": n_layers,
+        "selected_layer": l_star,
+        "l_last_sanity": _row_dict(last_row),
+        "depth_peak_indirect": _row_dict(peak_ind_row),
+        "depth_peak_indirect_frac": _row_dict(peak_frac_row),
+        "verdict_q2_at_kl015": verdict_q2,
+        "lstar_by_kl_budget": lstar_by_kl,
+    }
+    _save_atomic_json(out_summary, summary)
+    return summary

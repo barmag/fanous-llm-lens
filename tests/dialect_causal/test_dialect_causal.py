@@ -441,3 +441,46 @@ def test_interpolate_at_kl_brackets_and_clamps() -> None:
     assert dc._interpolate_at_kl(kls, vals, 0.05) == pytest.approx(0.5)
     assert dc._interpolate_at_kl(kls, vals, 0.20) == pytest.approx(1.5)
     assert dc._interpolate_at_kl(kls, vals, 0.50) == pytest.approx(2.0)
+
+
+def test_dla_bypass_identity_and_last_layer_zero_indirect(tiny_gemma2: Any) -> None:
+    tok = CharTokenizer()
+    openings = ["ab", "cdef"]
+    words = ["xy", "zwv", "m", "no"]
+    pairs = (("xy", "zwv", None, "p1"), ("m", "no", None, "p2"))
+    cache = dc._cache_word_bank_pre_norm(
+        tiny_gemma2, tok, openings, words, device="cpu", batch_size=3
+    )
+    ref = dc.score_word_bank(tiny_gemma2, tok, openings, words, device="cpu", batch_size=3)
+    np.testing.assert_allclose(cache["base_logp"], ref, atol=1e-4)
+
+    zero_dir = dc.score_word_bank_dla_direct(
+        tiny_gemma2, cache, torch.zeros(16), device="cpu", chunk_size=3
+    )
+    np.testing.assert_allclose(zero_dir, cache["base_logp"], atol=1e-5)
+
+    delta = torch.linspace(-0.4, 0.4, 16)
+    base_d = dc._word_bank_pair_diffs(cache["base_logp"], words, pairs)
+    dir_lp = dc.score_word_bank_dla_direct(tiny_gemma2, cache, delta, device="cpu", chunk_size=3)
+    dir_d = dc._word_bank_pair_diffs(dir_lp, words, pairs)
+
+    # Last layer (L - 1 = 1): direct bypass equals full steered forward pass identically.
+    with dc.steering_context(tiny_gemma2, layer=1, delta=delta):
+        tot_l1_lp = dc.score_word_bank(
+            tiny_gemma2, tok, openings, words, device="cpu", batch_size=3
+        )
+    tot_l1_d = dc._word_bank_pair_diffs(tot_l1_lp, words, pairs)
+    np.testing.assert_allclose(dir_lp, tot_l1_lp, atol=1e-4)
+    s1 = dc._summarize_dla_pair(tot_l1_d, dir_d, base_d, 1.0)
+    assert abs(s1["delta_indirect"]) < 1e-4
+    assert s1["delta_direct"] + s1["delta_indirect"] == pytest.approx(s1["delta_total"], abs=1e-5)
+
+    # Earlier layer (l = 0): exact additivity holds AND downstream block produces nonzero indirect.
+    with dc.steering_context(tiny_gemma2, layer=0, delta=delta):
+        tot_l0_lp = dc.score_word_bank(
+            tiny_gemma2, tok, openings, words, device="cpu", batch_size=3
+        )
+    tot_l0_d = dc._word_bank_pair_diffs(tot_l0_lp, words, pairs)
+    s0 = dc._summarize_dla_pair(tot_l0_d, dir_d, base_d, 1.0)
+    assert s0["delta_direct"] + s0["delta_indirect"] == pytest.approx(s0["delta_total"], abs=1e-5)
+    assert abs(s0["delta_indirect"]) > 1e-3
