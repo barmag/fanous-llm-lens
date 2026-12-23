@@ -13,6 +13,8 @@ import os
 import re
 import sys
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -24,7 +26,7 @@ import torch.nn.functional as F
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "education"))
-from dialect_probe import cap_gpu, check_memory, clean, is_place, load_tweets, merge_ya
+from dialect_probe import cap_gpu, check_memory, clean, is_place, load_tweets, load_youm7, merge_ya
 from probes import buckwalter
 
 GEMMA2: tuple[str, str] = ("google/gemma-2-2b", "c5ebcd40d208330abc697524c919956e692655cf")
@@ -1070,11 +1072,13 @@ def generate_continuations(
     seed: int = 0,
     device: str = "cuda",
     batch_size: int = 32,
+    steering: tuple[int, torch.Tensor] | None = None,
 ) -> list[str]:
     """Batched continuation generation with left-padding, returning decoded new text only."""
     orig_side = tokenizer.padding_side
     tokenizer.padding_side = "left"
     pad_id = int(tokenizer.pad_token_id if tokenizer.pad_token_id is not None else 0)
+    bos_id = int(tokenizer.bos_token_id if tokenizer.bos_token_id is not None else -1)
     outputs: list[str] = []
     try:
         for start in range(0, len(prompts), batch_size):
@@ -1084,24 +1088,25 @@ def generate_continuations(
             )
             input_ids = enc["input_ids"].to(device)
             attn = enc["attention_mask"].to(device)
+            prefill_mask = (input_ids != pad_id) & (input_ids != bos_id)
+            gen_kwargs: dict[str, Any] = {
+                "input_ids": input_ids,
+                "attention_mask": attn,
+                "max_new_tokens": max_new_tokens,
+                "pad_token_id": pad_id,
+            }
             if do_sample:
                 torch.manual_seed(seed + start)
-                gen_ids = model.generate(
-                    input_ids=input_ids,
-                    attention_mask=attn,
-                    max_new_tokens=max_new_tokens,
-                    do_sample=True,
-                    temperature=temperature,
-                    pad_token_id=pad_id,
-                )
+                gen_kwargs["do_sample"] = True
+                gen_kwargs["temperature"] = temperature
             else:
-                gen_ids = model.generate(
-                    input_ids=input_ids,
-                    attention_mask=attn,
-                    max_new_tokens=max_new_tokens,
-                    do_sample=False,
-                    pad_token_id=pad_id,
-                )
+                gen_kwargs["do_sample"] = False
+            if steering is None:
+                gen_ids = model.generate(**gen_kwargs)
+            else:
+                s_layer, s_delta = steering
+                with steering_context(model, s_layer, s_delta, prefill_mask=prefill_mask):
+                    gen_ids = model.generate(**gen_kwargs)
             new_tokens = gen_ids[:, input_ids.shape[1] :]
             decoded = tokenizer.batch_decode(new_tokens, skip_special_tokens=True)
             outputs.extend([s.strip() for s in decoded])
@@ -1241,6 +1246,7 @@ def run_step1_baseline(root: Path, device: str = "cuda", force: bool = False) ->
 
     micro_cache = root / "data/raw/nb12/step1_micro_cache.json"
     model, tokenizer = load_gemma(*GEMMA3, device=device, gpu_cap_gb=16.0)
+    kl_ref: dict[str, Any] | None = None
     try:
         if micro_cache.exists() and not force:
             cached_micro = json.loads(micro_cache.read_text(encoding="utf-8"))
@@ -1330,8 +1336,8 @@ def run_step1_baseline(root: Path, device: str = "cuda", force: bool = False) ->
                 device=device,
             )
     finally:
-        # Unload Gemma 3 completely before loading Sentence-ALDi.
-        del model
+        # Unload Gemma 3 and KL reference completely before loading Sentence-ALDi.
+        del model, kl_ref
         unload_model()
 
     # Score all generated continuations with Sentence-ALDi.
@@ -1409,3 +1415,1070 @@ def run_step1_baseline(root: Path, device: str = "cuda", force: bool = False) ->
     partial.replace(out_json)
     micro_cache.unlink(missing_ok=True)
     return result
+
+
+# --------------------------------------------------------------------------- #
+# 5. Checkpoint 2: dense CAA steering, CV, Pareto KL, controls, OOD Youm7.
+# --------------------------------------------------------------------------- #
+GEMMA3_CANDIDATE_LAYERS: tuple[int, ...] = (
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    22,
+    23,
+    25,
+    27,
+    29,
+    31,
+    33,
+)
+CAA_ALPHA_GRID: tuple[float, ...] = (0.0, 0.25, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0)
+KL_BUDGETS: tuple[float, ...] = (0.05, 0.15, 0.30)
+
+
+@torch.no_grad()
+def collect_all_layer_means(
+    model: Any,
+    tokenizer: Any,
+    texts: list[str],
+    device: str = "cuda",
+    batch_size: int = 16,
+    max_len: int = 128,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Mean non-<bos> residual state [L, N, d] and mean token L2 norm [L] at every layer."""
+    backbone, _, _ = text_backbone(model)
+    n_layers = len(backbone.layers)  # type: ignore[arg-type]
+    pad_id = int(tokenizer.pad_token_id if tokenizer.pad_token_id is not None else 0)
+    encoded = [tokenizer.encode(t, add_special_tokens=True)[:max_len] for t in texts]
+    means: torch.Tensor | None = None
+    norm_sums = torch.zeros(n_layers, dtype=torch.float64)
+    tok_total = 0
+
+    caught: dict[int, torch.Tensor] = {}
+    handles = []
+    for layer_idx in range(n_layers):
+
+        def _make_hook(idx: int) -> Any:
+            def _hook(_module: Any, _inputs: Any, output: Any) -> None:
+                caught[idx] = (output[0] if isinstance(output, tuple) else output).detach()
+
+            return _hook
+
+        handles.append(backbone.layers[layer_idx].register_forward_hook(_make_hook(layer_idx)))  # type: ignore[index]
+
+    try:
+        for start in range(0, len(encoded), batch_size):
+            batch_seqs = encoded[start : start + batch_size]
+            max_b = max(len(s) for s in batch_seqs)
+            input_ids = torch.full((len(batch_seqs), max_b), pad_id, dtype=torch.long)
+            attn = torch.zeros((len(batch_seqs), max_b), dtype=torch.long)
+            for row, s in enumerate(batch_seqs):
+                input_ids[row, : len(s)] = torch.tensor(s, dtype=torch.long)
+                attn[row, : len(s)] = 1
+            backbone(
+                input_ids=input_ids.to(device), attention_mask=attn.to(device), use_cache=False
+            )
+            for layer_idx in range(n_layers):
+                h = caught[layer_idx].float().cpu()
+                if means is None:
+                    means = torch.zeros((n_layers, len(texts), h.shape[-1]), dtype=torch.float32)
+                for row, s in enumerate(batch_seqs):
+                    tok_h = h[row, 1 : len(s)]
+                    if len(tok_h) > 0:
+                        means[layer_idx, start + row] = tok_h.mean(dim=0)
+                        norm_sums[layer_idx] += float(tok_h.norm(dim=-1).sum().item())
+            tok_total += sum(max(0, len(s) - 1) for s in batch_seqs)
+    finally:
+        for handle in handles:
+            handle.remove()
+    assert means is not None
+    mean_norms = (norm_sums / max(1, tok_total)).to(torch.float32)
+    return means, mean_norms
+
+
+@contextmanager
+def steering_context(
+    model: Any,
+    layer: int,
+    delta: torch.Tensor | None,
+    prefill_mask: torch.Tensor | None = None,
+) -> Iterator[None]:
+    """Add `delta` to non-<bos> residual states at `layer` output; exact no-op when zero."""
+    if delta is None or float(delta.abs().max().item()) == 0.0:
+        yield
+        return
+    backbone, _, _ = text_backbone(model)
+
+    def _hook(_module: Any, _inputs: Any, output: Any) -> Any:
+        h = output[0] if isinstance(output, tuple) else output
+        vec = delta.to(device=h.device, dtype=h.dtype)
+        h_new = h.clone()
+        if h_new.shape[1] == 1:
+            # KV-cached decode step: always steer the newly generated token.
+            h_new = h_new + vec
+        elif prefill_mask is not None and prefill_mask.shape[1] == h_new.shape[1]:
+            mask = prefill_mask.to(device=h_new.device, dtype=h_new.dtype).unsqueeze(-1)
+            h_new = h_new + vec * mask
+        else:
+            # Right-padded scoring pass: position 0 is <bos>, keep it untouched.
+            h_new[:, 1:, :] = h_new[:, 1:, :] + vec
+        if isinstance(output, tuple):
+            return (h_new, *output[1:])
+        return h_new
+
+    handle = backbone.layers[layer].register_forward_hook(_hook)  # type: ignore[index]
+    try:
+        yield
+    finally:
+        handle.remove()
+
+
+@torch.no_grad()
+def _prepare_neutral_kl_ref(
+    model: Any,
+    tokenizer: Any,
+    ar_texts: list[str],
+    en_texts: list[str],
+    device: str = "cuda",
+    batch_size: int = 16,
+    max_len: int = 96,
+    chunk_size: int = 64,
+) -> dict[str, Any]:
+    """Precompute unsteered full-vocab log-probs on held-out AR and EN Wikipedia snippets."""
+    backbone, lm_head, softcap = text_backbone(model)
+    pad_id = int(tokenizer.pad_token_id if tokenizer.pad_token_id is not None else 0)
+    all_texts = ar_texts + en_texts
+    encoded = [tokenizer.encode(t, add_special_tokens=True)[:max_len] for t in all_texts]
+    n_ar = len(ar_texts)
+    batches: list[tuple[torch.Tensor, torch.Tensor]] = []
+    lp0_chunks: list[torch.Tensor] = []
+    n_ar_toks = 0
+    for start in range(0, len(encoded), batch_size):
+        batch = encoded[start : start + batch_size]
+        max_b = max(len(s) for s in batch)
+        input_ids = torch.full((len(batch), max_b), pad_id, dtype=torch.long)
+        attn = torch.zeros((len(batch), max_b), dtype=torch.long)
+        for row, s in enumerate(batch):
+            input_ids[row, : len(s)] = torch.tensor(s, dtype=torch.long)
+            attn[row, : len(s)] = 1
+            if start + row < n_ar:
+                n_ar_toks += max(0, len(s) - 1)
+        batches.append((input_ids, attn))
+        hidden = backbone(
+            input_ids=input_ids.to(device), attention_mask=attn.to(device), use_cache=False
+        ).last_hidden_state
+        valid_h = hidden[:, :-1, :][attn[:, 1:].to(device).bool()]
+        for c0 in range(0, len(valid_h), chunk_size):
+            lp_c = F.log_softmax(
+                _apply_lm_head(valid_h[c0 : c0 + chunk_size], lm_head, softcap), dim=-1
+            )
+            lp0_chunks.append(lp_c.cpu())
+    return {
+        "batches": batches,
+        "lp0": torch.cat(lp0_chunks, dim=0),
+        "n_ar_tokens": n_ar_toks,
+    }
+
+
+@torch.no_grad()
+def eval_neutral_kl(
+    model: Any,
+    ref: dict[str, Any],
+    layer: int | None = None,
+    delta: torch.Tensor | None = None,
+    device: str = "cuda",
+    chunk_size: int = 64,
+) -> dict[str, float]:
+    """Exact full-vocab KL(P_0 || P_steered) on held-out AR and EN Wikipedia snippets."""
+    backbone, lm_head, softcap = text_backbone(model)
+    lp0_all: torch.Tensor = ref["lp0"]
+    n_ar_toks = int(ref["n_ar_tokens"])
+    kl_vals: list[torch.Tensor] = []
+    pos = 0
+    ctx = (
+        steering_context(model, layer, delta)
+        if layer is not None and delta is not None
+        else steering_context(model, 0, None)
+    )
+    with ctx:
+        for input_ids, attn in ref["batches"]:
+            hidden = backbone(
+                input_ids=input_ids.to(device), attention_mask=attn.to(device), use_cache=False
+            ).last_hidden_state
+            valid_h = hidden[:, :-1, :][attn[:, 1:].to(device).bool()]
+            for c0 in range(0, len(valid_h), chunk_size):
+                c1 = min(c0 + chunk_size, len(valid_h))
+                lp_s = F.log_softmax(_apply_lm_head(valid_h[c0:c1], lm_head, softcap), dim=-1)
+                lp0_c = lp0_all[pos : pos + (c1 - c0)].to(device)
+                kl_c = (lp0_c.exp() * (lp0_c - lp_s)).sum(dim=-1).clamp(min=0.0)
+                kl_vals.append(kl_c.cpu())
+                pos += c1 - c0
+    all_kl = torch.cat(kl_vals, dim=0)
+    kl_ar = float(all_kl[:n_ar_toks].mean().item()) if n_ar_toks > 0 else 0.0
+    kl_en = float(all_kl[n_ar_toks:].mean().item()) if len(all_kl) > n_ar_toks else 0.0
+    return {
+        "kl_ar": round(kl_ar, 6),
+        "kl_en": round(kl_en, 6),
+        "kl_mean": round(0.5 * (kl_ar + kl_en), 6),
+    }
+
+
+def sample_youm7_openings(
+    data_root: Path, n_per_side: int = 80, seed: int = 0
+) -> dict[str, list[Any]]:
+    """Sample OOD Youm7 comment openings, at most one comment per article per label."""
+    df = load_youm7(Path(data_root) / "nb05")
+    wc = df["text"].str.split().str.len()
+    df = df[(wc >= 8) & (wc <= 40)].reset_index(drop=True)
+    rng = np.random.default_rng(seed)
+    out: dict[str, list[Any]] = {}
+    for label, prefix in ((0, "msa"), (1, "masri")):
+        sub = df[df["y"] == label].reset_index(drop=True)
+        perm = rng.permutation(len(sub))
+        sub = sub.iloc[perm].drop_duplicates("group", keep="first").reset_index(drop=True)
+        if len(sub) < n_per_side:
+            raise RuntimeError(
+                f"only {len(sub)} unique Youm7 articles for label {label} (needed {n_per_side})"
+            )
+        chosen = sub.iloc[:n_per_side]
+        out[f"{prefix}_openings"] = [_split_half(t)[0] for t in chosen["text"].tolist()]
+        out[f"{prefix}_groups"] = [int(g) for g in chosen["group"].tolist()]
+    return out
+
+
+def make_antithetic_controls(
+    d_model: int,
+    target_norm: float,
+    n_pairs: int = 10,
+    kind: str = "random",
+    msa_means: torch.Tensor | None = None,
+    seed: int = 0,
+) -> list[torch.Tensor]:
+    """Return 2 * n_pairs matched-norm [+u, -u, ...] control vectors (exact zero mean)."""
+    vecs: list[torch.Tensor] = []
+    if kind == "random":
+        gen = torch.Generator().manual_seed(seed)
+        for _ in range(n_pairs):
+            z = torch.randn(d_model, generator=gen, dtype=torch.float32)
+            u = z * (target_norm / max(1e-12, float(z.norm().item())))
+            vecs.extend([u, -u])
+    elif kind == "msa_split":
+        if msa_means is None or len(msa_means) < 4:
+            raise ValueError("msa_split controls require msa_means with >= 4 rows")
+        rng = np.random.default_rng(seed)
+        half = len(msa_means) // 2
+        for _ in range(n_pairs):
+            perm = rng.permutation(len(msa_means))
+            idx_a = torch.tensor(perm[:half], dtype=torch.long)
+            idx_b = torch.tensor(perm[half : 2 * half], dtype=torch.long)
+            d = (msa_means[idx_a].mean(dim=0) - msa_means[idx_b].mean(dim=0)).float()
+            u = d * (target_norm / max(1e-12, float(d.norm().item())))
+            vecs.extend([u, -u])
+    else:
+        raise ValueError(f"unknown control kind {kind!r}; expected 'random' or 'msa_split'")
+    return vecs
+
+
+def _interpolate_at_kl(kls: list[float], vals: list[float], target_kl: float) -> float:
+    """Linearly interpolate `vals` at `target_kl` over sorted `kls`, clamping at endpoints."""
+    pairs = sorted(zip(kls, vals, strict=True), key=lambda x: x[0])
+    xs = [p[0] for p in pairs]
+    ys = [p[1] for p in pairs]
+    if target_kl <= xs[0]:
+        return float(ys[0])
+    if target_kl >= xs[-1]:
+        return float(ys[-1])
+    for i in range(len(xs) - 1):
+        if xs[i] <= target_kl <= xs[i + 1]:
+            span = xs[i + 1] - xs[i]
+            if span <= 1e-12:
+                return float(ys[i])
+            t = (target_kl - xs[i]) / span
+            return float(ys[i] + t * (ys[i + 1] - ys[i]))
+    return float(ys[-1])
+
+
+def _word_bank_pair_diffs(
+    lp_mat: np.ndarray,
+    words: list[str],
+    pairs: tuple[tuple[str, str, str | None, str], ...] = TEST_PAIRS_12,
+) -> np.ndarray:
+    w_idx = {w: i for i, w in enumerate(words)}
+    return np.stack(
+        [lp_mat[:, w_idx[masri]] - lp_mat[:, w_idx[msa]] for msa, masri, _, _ in pairs], axis=1
+    )
+
+
+def _summarize_steered_shift(
+    steered_diff: np.ndarray,
+    base_diff: np.ndarray,
+    sign: float,
+    pairs: tuple[tuple[str, str, str | None, str], ...] = TEST_PAIRS_12,
+) -> dict[str, Any]:
+    delta = sign * (steered_diff - base_diff)
+    mean_s, lo_s, hi_s = _bootstrap_mean_ci(delta.mean(axis=1))
+    lowpo_vals: list[tuple[float, str]] = []
+    n_pairs = delta.shape[1]
+    if n_pairs > 1:
+        for k in range(n_pairs):
+            keep = [j for j in range(n_pairs) if j != k]
+            lowpo_vals.append((float(delta[:, keep].mean()), pairs[k][3]))
+        lowpo_min, lowpo_en = min(lowpo_vals, key=lambda x: x[0])
+    else:
+        lowpo_min, lowpo_en = mean_s, pairs[0][3]
+    return {
+        "mean": round(mean_s, 4),
+        "ci95_low": round(lo_s, 4),
+        "ci95_high": round(hi_s, 4),
+        "lowpo_min": round(lowpo_min, 4),
+        "lowpo_dropped_en": lowpo_en,
+    }
+
+
+def select_steering_layer_cv(
+    model: Any,
+    tokenizer: Any,
+    setting_df: pd.DataFrame,
+    means_msa: torch.Tensor,
+    means_masri: torch.Tensor,
+    v_caa: torch.Tensor,
+    h_norm: torch.Tensor,
+    kl_ref: dict[str, Any],
+    candidate_layers: tuple[int, ...] = GEMMA3_CANDIDATE_LAYERS,
+    device: str = "cuda",
+    batch_size: int = 64,
+    seed: int = 0,
+) -> tuple[int, list[dict[str, Any]], int]:
+    """Select primary steering layer l* via 5-fold CV inside the 200 Setting pairs."""
+    one_tok_pairs = tuple(
+        p
+        for p in TEST_PAIRS_12
+        if len(tokenizer.encode(" " + p[0], add_special_tokens=False)) == 1
+        and len(tokenizer.encode(" " + p[1], add_special_tokens=False)) == 1
+    )
+    cv_pairs = one_tok_pairs if len(one_tok_pairs) >= 4 else TEST_PAIRS_12
+    cv_words = list(dict.fromkeys([w for msa, masri, _, _ in cv_pairs for w in (msa, masri)]))
+
+    msa_open = setting_df["msa"].tolist()
+    masri_open = setting_df["masri"].tolist()
+    base_msa = _word_bank_pair_diffs(
+        score_word_bank(model, tokenizer, msa_open, cv_words, device, batch_size),
+        cv_words,
+        cv_pairs,
+    )
+    base_masri = _word_bank_pair_diffs(
+        score_word_bank(model, tokenizer, masri_open, cv_words, device, batch_size),
+        cv_words,
+        cv_pairs,
+    )
+
+    perm = np.random.default_rng(seed).permutation(len(setting_df))
+    folds = np.array_split(perm, 5)
+    profile: list[dict[str, Any]] = []
+    for layer in candidate_layers:
+        m2e_all = np.zeros(len(setting_df), dtype=np.float64)
+        e2m_all = np.zeros(len(setting_df), dtype=np.float64)
+        for fold_i in range(5):
+            val_idx = folds[fold_i]
+            train_idx = np.concatenate([folds[j] for j in range(5) if j != fold_i])
+            t_idx = torch.tensor(train_idx, dtype=torch.long)
+            v_tr = means_masri[layer, t_idx].mean(dim=0) - means_msa[layer, t_idx].mean(dim=0)
+            val_msa = [msa_open[int(i)] for i in val_idx]
+            val_masri = [masri_open[int(i)] for i in val_idx]
+            with steering_context(model, layer, v_tr):
+                st_msa = _word_bank_pair_diffs(
+                    score_word_bank(model, tokenizer, val_msa, cv_words, device, batch_size),
+                    cv_words,
+                    cv_pairs,
+                )
+            with steering_context(model, layer, -v_tr):
+                st_masri = _word_bank_pair_diffs(
+                    score_word_bank(model, tokenizer, val_masri, cv_words, device, batch_size),
+                    cv_words,
+                    cv_pairs,
+                )
+            m2e_all[val_idx] = (st_msa - base_msa[val_idx]).mean(axis=1)
+            e2m_all[val_idx] = -(st_masri - base_masri[val_idx]).mean(axis=1)
+        kl = eval_neutral_kl(model, kl_ref, layer=layer, delta=v_caa[layer], device=device)
+        m2e = float(m2e_all.mean())
+        e2m = float(e2m_all.mean())
+        vn = float(v_caa[layer].norm().item())
+        hn = float(h_norm[layer].item())
+        profile.append(
+            {
+                "layer": int(layer),
+                "cv_shift_msa_to_masri": round(m2e, 4),
+                "cv_shift_masri_to_msa": round(e2m, 4),
+                "cv_shift": round(0.5 * (m2e + e2m), 4),
+                "wiki_kl_alpha1": kl["kl_mean"],
+                "v_norm": round(vn, 2),
+                "h_norm": round(hn, 2),
+                "v_over_h": round(vn / max(1e-12, hn), 5),
+            }
+        )
+
+    eligible = [r for r in profile if r["wiki_kl_alpha1"] <= 0.30]
+    if eligible:
+        best = max(eligible, key=lambda r: r["cv_shift"])
+    else:
+        best = max(profile, key=lambda r: r["cv_shift"] / max(0.05, r["wiki_kl_alpha1"]))
+    return int(best["layer"]), profile, len(cv_pairs)
+
+
+def _save_atomic_json(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    partial = path.with_suffix(".partial.json")
+    partial.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    partial.replace(path)
+
+
+def run_step2_caa(root: Path, device: str = "cuda", force: bool = False) -> dict[str, Any]:
+    """Run (or load cached) Checkpoint 2 dense CAA steering, CV, Pareto KL, and controls."""
+    root = Path(root)
+    out_summary = root / "notebooks/results/nb12/step2_summary.json"
+    out_caa_pq = root / "notebooks/results/nb12/step2_caa.parquet"
+    out_macro_pq = root / "notebooks/results/nb12/step2_macro_generations.parquet"
+    if out_summary.exists() and out_caa_pq.exists() and out_macro_pq.exists() and not force:
+        return json.loads(out_summary.read_text(encoding="utf-8"))
+
+    t0 = time.perf_counter()
+    dial = load_dial2msa_pairs(root / "data/raw")
+    _smoke_ar, setting_ar, verdict_ar = split_pairs(dial, n_smoke=100, n_setting=200, seed=0)
+    verdict_eval = verdict_ar.iloc[:120].reset_index(drop=True)
+    youm7 = sample_youm7_openings(root / "data/raw", n_per_side=80, seed=0)
+
+    own_all = json.loads(
+        (root / "eval/prompts/msa-masri-pairs-v1.json").read_text(encoding="utf-8")
+    )["pairs"]
+    own_sel = [p for p in own_all if p["id"] in OWN_SAMPLE_IDS]
+    own_msa_p = [clean(p["msa"]) for p in own_sel]
+    own_masri_p = [clean(p["masri"]) for p in own_sel]
+
+    words12 = list(dict.fromkeys([w for msa, masri, _, _ in TEST_PAIRS_12 for w in (msa, masri)]))
+    ar_wiki = _load_ar_wiki_snippets(root / "data/raw/nb12/ar_wiki.json", n=100)[:25]
+    en_df = load_en_register_pairs(root / "data/raw/nb12/en_register.json", n=300, seed=0)
+    en_wiki = en_df["wiki"].tolist()[:25]
+
+    states_cache = root / "data/raw/nb12/step2_setting_states.pt"
+    progress_cache = root / "data/raw/nb12/step2_progress_cache.json"
+    progress: dict[str, Any] = (
+        json.loads(progress_cache.read_text(encoding="utf-8"))
+        if progress_cache.exists() and not force
+        else {}
+    )
+
+    if device == "cuda":
+        check_memory(min_ram_gb=20.0, min_gpu_gb=16.0)
+
+    model, tokenizer = load_gemma(*GEMMA3, device=device, gpu_cap_gb=16.0)
+    kl_ref: dict[str, Any] | None = None
+    try:
+        # 2a. Setting states + neutral KL reference.
+        if states_cache.exists() and not force:
+            blob = torch.load(states_cache, map_location="cpu", weights_only=True)
+            means_msa = blob["means_msa"]
+            means_masri = blob["means_masri"]
+            h_norm = blob["h_norm"]
+            v_caa = blob["v_caa"]
+        else:
+            means_msa, norm_msa = collect_all_layer_means(
+                model, tokenizer, setting_ar["msa"].tolist(), device=device
+            )
+            means_masri, norm_masri = collect_all_layer_means(
+                model, tokenizer, setting_ar["masri"].tolist(), device=device
+            )
+            h_norm = 0.5 * (norm_msa + norm_masri)
+            v_caa = means_masri.mean(dim=1) - means_msa.mean(dim=1)
+            states_cache.parent.mkdir(parents=True, exist_ok=True)
+            torch.save(
+                {
+                    "setting_ids": torch.tensor(setting_ar["id"].to_numpy(), dtype=torch.long),
+                    "means_msa": means_msa,
+                    "means_masri": means_masri,
+                    "h_norm": h_norm,
+                    "v_caa": v_caa,
+                },
+                states_cache,
+            )
+
+        kl_ref = _prepare_neutral_kl_ref(model, tokenizer, ar_wiki, en_wiki, device=device)
+
+        # 2b. 5-fold CV layer selection inside the 200 Setting pairs.
+        if "selected_layer" in progress:
+            l_star = int(progress["selected_layer"])
+            cv_profile = progress["cv_profile"]
+            n_cv_pairs = int(progress["n_cv_pairs"])
+        else:
+            l_star, cv_profile, n_cv_pairs = select_steering_layer_cv(
+                model,
+                tokenizer,
+                setting_ar,
+                means_msa,
+                means_masri,
+                v_caa,
+                h_norm,
+                kl_ref,
+                candidate_layers=GEMMA3_CANDIDATE_LAYERS,
+                device=device,
+                batch_size=64,
+                seed=0,
+            )
+            progress["selected_layer"] = l_star
+            progress["cv_profile"] = cv_profile
+            progress["n_cv_pairs"] = n_cv_pairs
+            _save_atomic_json(progress_cache, progress)
+
+        v_star = v_caa[l_star]
+        v_norm_star = float(v_star.norm().item())
+        h_norm_star = float(h_norm[l_star].item())
+
+        # Base unsteered scores on Verdict (120 pairs) and Youm7 (80/side).
+        d2m_msa_open = verdict_eval["msa"].tolist()
+        d2m_masri_open = verdict_eval["masri"].tolist()
+        y7_msa_open = youm7["msa_openings"]
+        y7_masri_open = youm7["masri_openings"]
+
+        base_d2m_msa = _word_bank_pair_diffs(
+            score_word_bank(model, tokenizer, d2m_msa_open, words12, device, 64), words12
+        )
+        base_d2m_masri = _word_bank_pair_diffs(
+            score_word_bank(model, tokenizer, d2m_masri_open, words12, device, 64), words12
+        )
+        base_y7_msa = _word_bank_pair_diffs(
+            score_word_bank(model, tokenizer, y7_msa_open, words12, device, 64), words12
+        )
+        base_y7_masri = _word_bank_pair_diffs(
+            score_word_bank(model, tokenizer, y7_masri_open, words12, device, 64), words12
+        )
+
+        kl_ref_cur = kl_ref
+
+        def _eval_vec(
+            mdl: Any,
+            delta: torch.Tensor,
+            record_type: str,
+            alpha_v: float,
+            run_idx: int,
+            sign_label: int,
+            n_d2m: int,
+            n_y7: int,
+            kl_override: dict[str, float] | None = None,
+        ) -> list[dict[str, Any]]:
+            kl = (
+                kl_override
+                if kl_override is not None
+                else eval_neutral_kl(mdl, kl_ref_cur, layer=l_star, delta=delta, device=device)
+            )
+            alpha_h = alpha_v * v_norm_star / max(1e-12, h_norm_star)
+            rows_out: list[dict[str, Any]] = []
+            specs = [
+                ("dial2msa", "msa_to_masri", d2m_msa_open[:n_d2m], base_d2m_msa[:n_d2m], 1.0, 1.0),
+                (
+                    "dial2msa",
+                    "masri_to_msa",
+                    d2m_masri_open[:n_d2m],
+                    base_d2m_masri[:n_d2m],
+                    -1.0,
+                    -1.0,
+                ),
+                ("youm7", "msa_to_masri", y7_msa_open[:n_y7], base_y7_msa[:n_y7], 1.0, 1.0),
+                ("youm7", "masri_to_msa", y7_masri_open[:n_y7], base_y7_masri[:n_y7], -1.0, -1.0),
+            ]
+            for ds_name, direction, ops, base_d, vec_sign, shift_sign in specs:
+                if float(delta.abs().max().item()) == 0.0:
+                    st_d = base_d
+                else:
+                    with steering_context(mdl, l_star, delta * vec_sign):
+                        st_d = _word_bank_pair_diffs(
+                            score_word_bank(mdl, tokenizer, ops, words12, device, 64), words12
+                        )
+                stats = _summarize_steered_shift(st_d, base_d, shift_sign)
+                rows_out.append(
+                    {
+                        "record_type": record_type,
+                        "alpha_v": round(float(alpha_v), 5),
+                        "alpha_h": round(float(alpha_h), 6),
+                        "kl_ar": kl["kl_ar"],
+                        "kl_en": kl["kl_en"],
+                        "kl_mean": kl["kl_mean"],
+                        "dataset": ds_name,
+                        "direction": direction,
+                        "n_openings": len(ops),
+                        "shift_mean": stats["mean"],
+                        "shift_ci95_low": stats["ci95_low"],
+                        "shift_ci95_high": stats["ci95_high"],
+                        "lowpo_min": stats["lowpo_min"],
+                        "lowpo_dropped_en": stats["lowpo_dropped_en"],
+                        "run_idx": int(run_idx),
+                        "sign": int(sign_label),
+                    }
+                )
+            return rows_out
+
+        # 2c. CAA Pareto sweep (with adaptive range guards).
+        if "caa_rows" in progress and "alpha_targets" in progress:
+            caa_rows: list[dict[str, Any]] = progress["caa_rows"]
+            alpha_targets: dict[str, float] = progress["alpha_targets"]
+            exact_rows: list[dict[str, Any]] = progress["exact_rows"]
+        else:
+            alphas = list(CAA_ALPHA_GRID)
+            caa_rows = []
+            kl_by_alpha: dict[float, float] = {}
+            for a in alphas:
+                zero_kl = {"kl_ar": 0.0, "kl_en": 0.0, "kl_mean": 0.0} if a == 0.0 else None
+                rows = _eval_vec(
+                    model,
+                    v_star * a,
+                    "caa_sweep",
+                    a,
+                    0,
+                    1,
+                    len(d2m_msa_open),
+                    len(y7_msa_open),
+                    zero_kl,
+                )
+                caa_rows.extend(rows)
+                kl_by_alpha[a] = rows[0]["kl_mean"]
+            # Adaptive guards if grid misses KL=0.05 or KL=0.30.
+            if kl_by_alpha.get(0.25, 0.0) > 0.05:
+                rows = _eval_vec(
+                    model, v_star * 0.1, "caa_sweep", 0.1, 0, 1, len(d2m_msa_open), len(y7_msa_open)
+                )
+                caa_rows.extend(rows)
+                kl_by_alpha[0.1] = rows[0]["kl_mean"]
+            if max(kl_by_alpha.values()) < 0.30:
+                for extra_a in (8.0, 10.0):
+                    rows = _eval_vec(
+                        model,
+                        v_star * extra_a,
+                        "caa_sweep",
+                        extra_a,
+                        0,
+                        1,
+                        len(d2m_msa_open),
+                        len(y7_msa_open),
+                    )
+                    caa_rows.extend(rows)
+                    kl_by_alpha[extra_a] = rows[0]["kl_mean"]
+            kls_sorted = [kl_by_alpha[a] for a in sorted(kl_by_alpha)]
+            alphas_sorted = sorted(kl_by_alpha)
+            alpha_targets = {
+                f"{b:.2f}": round(_interpolate_at_kl(kls_sorted, alphas_sorted, b), 5)
+                for b in KL_BUDGETS
+            }
+            # 2d. Exact CAA evaluation at alpha_015 on both full (120/80) and control subsets (50/40).
+            a015 = alpha_targets["0.15"]
+            exact_rows = _eval_vec(
+                model,
+                v_star * a015,
+                "caa_exact_kl015",
+                a015,
+                0,
+                1,
+                len(d2m_msa_open),
+                len(y7_msa_open),
+            )
+            exact_rows.extend(
+                _eval_vec(
+                    model,
+                    v_star * a015,
+                    "caa_exact_kl015_subset",
+                    a015,
+                    0,
+                    1,
+                    50,
+                    40,
+                    kl_override={
+                        "kl_ar": exact_rows[0]["kl_ar"],
+                        "kl_en": exact_rows[0]["kl_en"],
+                        "kl_mean": exact_rows[0]["kl_mean"],
+                    },
+                )
+            )
+            progress["caa_rows"] = caa_rows
+            progress["alpha_targets"] = alpha_targets
+            progress["exact_rows"] = exact_rows
+            _save_atomic_json(progress_cache, progress)
+
+        # 2e. 40 matched-norm antithetic controls at scale_015 (20 random + 20 MSA-split).
+        a015 = float(alpha_targets["0.15"])
+        scale_015 = a015 * v_norm_star
+        if "ctrl_rows" in progress:
+            ctrl_rows: list[dict[str, Any]] = progress["ctrl_rows"]
+        else:
+            ctrl_rows = []
+            rand_vecs = make_antithetic_controls(
+                int(v_star.shape[0]), scale_015, n_pairs=10, kind="random", seed=100
+            )
+            for idx_u, vec in enumerate(rand_vecs):
+                ctrl_rows.extend(
+                    _eval_vec(
+                        model,
+                        vec,
+                        "ctrl_random",
+                        a015,
+                        idx_u // 2,
+                        1 if idx_u % 2 == 0 else -1,
+                        50,
+                        40,
+                    )
+                )
+            split_vecs = make_antithetic_controls(
+                int(v_star.shape[0]),
+                scale_015,
+                n_pairs=10,
+                kind="msa_split",
+                msa_means=means_msa[l_star],
+                seed=200,
+            )
+            for idx_u, vec in enumerate(split_vecs):
+                ctrl_rows.extend(
+                    _eval_vec(
+                        model,
+                        vec,
+                        "ctrl_msa_split",
+                        a015,
+                        idx_u // 2,
+                        1 if idx_u % 2 == 0 else -1,
+                        50,
+                        40,
+                    )
+                )
+            progress["ctrl_rows"] = ctrl_rows
+            _save_atomic_json(progress_cache, progress)
+
+        # 2f. Macro steered generations (Dial2MSA 50 pairs, Youm7 30/side, 6 own pairs).
+        d2m_gen_df = verdict_eval.iloc[:50].reset_index(drop=True)
+        d2m_gen_msa = [_split_half(t)[0] for t in d2m_gen_df["msa"].tolist()]
+        d2m_gen_masri = [_split_half(t)[0] for t in d2m_gen_df["masri"].tolist()]
+        y7_gen_msa = y7_msa_open[:30]
+        y7_gen_masri = y7_masri_open[:30]
+
+        alpha_schedule: list[tuple[float, float]] = [
+            (0.0, 0.0),
+            (0.05, float(alpha_targets["0.05"])),
+            (0.15, float(alpha_targets["0.15"])),
+            (0.30, float(alpha_targets["0.30"])),
+        ]
+        gens: dict[tuple[str, str, str, float], list[str]] = {}
+        for kl_t, a_val in alpha_schedule:
+            steer_pos = (l_star, v_star * a_val) if a_val > 0.0 else None
+            steer_neg = (l_star, -v_star * a_val) if a_val > 0.0 else None
+            # Sample T=0.7 at all 4 KL budgets across all datasets.
+            gens[("dial2msa", "msa", "sample_t0.7", kl_t)] = generate_continuations(
+                model,
+                tokenizer,
+                d2m_gen_msa,
+                36,
+                do_sample=True,
+                temperature=0.7,
+                seed=0,
+                device=device,
+                steering=steer_pos,
+            )
+            gens[("dial2msa", "masri", "sample_t0.7", kl_t)] = generate_continuations(
+                model,
+                tokenizer,
+                d2m_gen_masri,
+                36,
+                do_sample=True,
+                temperature=0.7,
+                seed=1,
+                device=device,
+                steering=steer_neg,
+            )
+            gens[("youm7", "msa", "sample_t0.7", kl_t)] = generate_continuations(
+                model,
+                tokenizer,
+                y7_gen_msa,
+                36,
+                do_sample=True,
+                temperature=0.7,
+                seed=2,
+                device=device,
+                steering=steer_pos,
+            )
+            gens[("youm7", "masri", "sample_t0.7", kl_t)] = generate_continuations(
+                model,
+                tokenizer,
+                y7_gen_masri,
+                36,
+                do_sample=True,
+                temperature=0.7,
+                seed=3,
+                device=device,
+                steering=steer_neg,
+            )
+            gens[("own", "msa", "sample_t0.7", kl_t)] = generate_continuations(
+                model,
+                tokenizer,
+                own_msa_p,
+                36,
+                do_sample=True,
+                temperature=0.7,
+                seed=4,
+                device=device,
+                steering=steer_pos,
+            )
+            gens[("own", "masri", "sample_t0.7", kl_t)] = generate_continuations(
+                model,
+                tokenizer,
+                own_masri_p,
+                36,
+                do_sample=True,
+                temperature=0.7,
+                seed=5,
+                device=device,
+                steering=steer_neg,
+            )
+            # Greedy on all 4 budgets for own prompts; KL=0 and KL=0.15 for Dial2MSA/Youm7.
+            gens[("own", "msa", "greedy", kl_t)] = generate_continuations(
+                model,
+                tokenizer,
+                own_msa_p,
+                36,
+                do_sample=False,
+                device=device,
+                steering=steer_pos,
+            )
+            gens[("own", "masri", "greedy", kl_t)] = generate_continuations(
+                model,
+                tokenizer,
+                own_masri_p,
+                36,
+                do_sample=False,
+                device=device,
+                steering=steer_neg,
+            )
+            if kl_t in (0.0, 0.15):
+                gens[("dial2msa", "msa", "greedy", kl_t)] = generate_continuations(
+                    model,
+                    tokenizer,
+                    d2m_gen_msa,
+                    36,
+                    do_sample=False,
+                    device=device,
+                    steering=steer_pos,
+                )
+                gens[("dial2msa", "masri", "greedy", kl_t)] = generate_continuations(
+                    model,
+                    tokenizer,
+                    d2m_gen_masri,
+                    36,
+                    do_sample=False,
+                    device=device,
+                    steering=steer_neg,
+                )
+                gens[("youm7", "msa", "greedy", kl_t)] = generate_continuations(
+                    model,
+                    tokenizer,
+                    y7_gen_msa,
+                    36,
+                    do_sample=False,
+                    device=device,
+                    steering=steer_pos,
+                )
+                gens[("youm7", "masri", "greedy", kl_t)] = generate_continuations(
+                    model,
+                    tokenizer,
+                    y7_gen_masri,
+                    36,
+                    do_sample=False,
+                    device=device,
+                    steering=steer_neg,
+                )
+    finally:
+        # Unload Gemma 3 and KL reference completely before loading Sentence-ALDi.
+        del model, kl_ref
+        unload_model()
+
+    # Score all generated continuations with Sentence-ALDi.
+    flat_texts: list[str] = []
+    spans: dict[tuple[str, str, str, float], tuple[int, int]] = {}
+    for key, tlist in gens.items():
+        s0 = len(flat_texts)
+        flat_texts.extend(tlist)
+        spans[key] = (s0, len(flat_texts))
+    aldi_all = score_sentence_aldi(flat_texts, device=device, batch_size=32)
+
+    alpha_lookup = dict(alpha_schedule)
+    macro_rows: list[dict[str, Any]] = []
+    for (ds_name, side, mode, kl_t), (s0, s1) in spans.items():
+        if ds_name == "own":
+            continue
+        scores = aldi_all[s0:s1]
+        texts = gens[(ds_name, side, mode, kl_t)]
+        if ds_name == "dial2msa":
+            ids = [int(x) for x in d2m_gen_df["id"].tolist()]
+        else:
+            ids = [int(x) for x in youm7[f"{side}_groups"][:30]]
+        for tid, sc, txt in zip(ids, scores, texts, strict=True):
+            macro_rows.append(
+                {
+                    "dataset": ds_name,
+                    "id": tid,
+                    "side": side,
+                    "mode": mode,
+                    "kl_target": float(kl_t),
+                    "alpha_v": round(float(alpha_lookup[kl_t]), 5),
+                    "aldi_score": float(sc),
+                    "is_empty": len(txt.strip()) == 0,
+                }
+            )
+    macro_df = pd.DataFrame(macro_rows)
+    caa_df = pd.DataFrame(caa_rows + exact_rows + ctrl_rows)
+
+    # Summarize Pareto shifts at target KL budgets.
+    pareto_summary: dict[str, Any] = {}
+    sweep_df = caa_df[caa_df["record_type"] == "caa_sweep"]
+    for ds_name in ("dial2msa", "youm7"):
+        pareto_summary[ds_name] = {}
+        for direction in ("msa_to_masri", "masri_to_msa"):
+            sub = sweep_df[(sweep_df["dataset"] == ds_name) & (sweep_df["direction"] == direction)]
+            kls = sub["kl_mean"].tolist()
+            shs = sub["shift_mean"].tolist()
+            pareto_summary[ds_name][direction] = {
+                f"kl_{b:.2f}": round(_interpolate_at_kl(kls, shs, b), 4) for b in KL_BUDGETS
+            }
+
+    # Summarize antithetic controls (mean, 95th percentile, max) vs CAA at KL≈0.15.
+    controls_summary: dict[str, Any] = {}
+    caa_sub_df = caa_df[caa_df["record_type"] == "caa_exact_kl015_subset"]
+    caa_full_df = caa_df[caa_df["record_type"] == "caa_exact_kl015"]
+    for ds_name in ("dial2msa", "youm7"):
+        controls_summary[ds_name] = {}
+        for direction in ("msa_to_masri", "masri_to_msa"):
+            entry: dict[str, Any] = {}
+            cf = caa_full_df[
+                (caa_full_df["dataset"] == ds_name) & (caa_full_df["direction"] == direction)
+            ].iloc[0]
+            cs = caa_sub_df[
+                (caa_sub_df["dataset"] == ds_name) & (caa_sub_df["direction"] == direction)
+            ].iloc[0]
+            entry["caa_full"] = {
+                "mean": float(cf["shift_mean"]),
+                "ci95": [float(cf["shift_ci95_low"]), float(cf["shift_ci95_high"])],
+                "lowpo_min": float(cf["lowpo_min"]),
+                "lowpo_dropped_en": str(cf["lowpo_dropped_en"]),
+                "kl_mean": float(cf["kl_mean"]),
+            }
+            entry["caa_subset"] = {
+                "mean": float(cs["shift_mean"]),
+                "ci95": [float(cs["shift_ci95_low"]), float(cs["shift_ci95_high"])],
+            }
+            for c_type in ("ctrl_random", "ctrl_msa_split"):
+                sub_c = caa_df[
+                    (caa_df["record_type"] == c_type)
+                    & (caa_df["dataset"] == ds_name)
+                    & (caa_df["direction"] == direction)
+                ]
+                vals = sub_c["shift_mean"].to_numpy(dtype=np.float64)
+                entry[c_type] = {
+                    "n_runs": len(vals),
+                    "mean": round(float(vals.mean()), 4),
+                    "p95": round(float(np.quantile(vals, 0.95)), 4),
+                    "max": round(float(vals.max()), 4),
+                    "kl_mean_avg": round(float(sub_c["kl_mean"].mean()), 4),
+                }
+            controls_summary[ds_name][direction] = entry
+
+    # Summarize macro Sentence-ALDi across KL budgets.
+    macro_summary: dict[str, Any] = {}
+    for ds_name in ("dial2msa", "youm7"):
+        macro_summary[ds_name] = {}
+        for mode in ("sample_t0.7", "greedy"):
+            m_sub = macro_df[(macro_df["dataset"] == ds_name) & (macro_df["mode"] == mode)]
+            if m_sub.empty:
+                continue
+            entries: list[dict[str, Any]] = []
+            for kl_t in sorted(m_sub["kl_target"].unique()):
+                k_sub = m_sub[m_sub["kl_target"] == kl_t]
+                msa_s = k_sub[k_sub["side"] == "msa"]["aldi_score"].to_numpy(dtype=np.float64)
+                masri_s = k_sub[k_sub["side"] == "masri"]["aldi_score"].to_numpy(dtype=np.float64)
+                entries.append(
+                    {
+                        "kl_target": float(kl_t),
+                        "alpha_v": round(float(alpha_lookup[float(kl_t)]), 5),
+                        "msa_aldi_mean": round(float(msa_s.mean()), 4),
+                        "masri_aldi_mean": round(float(masri_s.mean()), 4),
+                        "empty_rate": round(float(k_sub["is_empty"].mean()), 4),
+                    }
+                )
+            macro_summary[ds_name][mode] = entries
+
+    # Verdict Q1 check at KL≈0.15 (point > MSA-split p95 and CI low > 0, no hard abort).
+    q1_checks: dict[str, Any] = {}
+    for ds_name in ("dial2msa", "youm7"):
+        for direction in ("msa_to_masri", "masri_to_msa"):
+            e = controls_summary[ds_name][direction]
+            p95 = e["ctrl_msa_split"]["p95"]
+            cf = e["caa_full"]
+            q1_checks[f"{ds_name}_{direction}"] = {
+                "caa_mean": cf["mean"],
+                "ci95_low": cf["ci95"][0],
+                "lowpo_min": cf["lowpo_min"],
+                "msa_split_p95": p95,
+                "random_p95": e["ctrl_random"]["p95"],
+                "clears_msa_split_p95": bool(cf["mean"] >= p95 and cf["ci95"][0] > 0.0),
+            }
+
+    own_steered_samples: list[dict[str, Any]] = []
+    for k, p in enumerate(own_sel):
+        for side, prompt_text in (("msa", own_msa_p[k]), ("masri", own_masri_p[k])):
+            for mode in ("sample_t0.7", "greedy"):
+                for kl_t, a_val in alpha_schedule:
+                    key = ("own", side, mode, kl_t)
+                    s0, _ = spans[key]
+                    cont = gens[key][k]
+                    own_steered_samples.append(
+                        {
+                            "id": p["id"],
+                            "english": p["english"],
+                            "side": side,
+                            "mode": mode,
+                            "kl_target": float(kl_t),
+                            "alpha_v": round(float(a_val), 5),
+                            "prompt": prompt_text,
+                            "prompt_bw": buckwalter(prompt_text),
+                            "continuation": cont,
+                            "continuation_bw": buckwalter(cont),
+                            "aldi_score": round(float(aldi_all[s0 + k]), 4),
+                        }
+                    )
+
+    out_caa_pq.parent.mkdir(parents=True, exist_ok=True)
+    caa_df.to_parquet(out_caa_pq, index=False)
+    macro_df.to_parquet(out_macro_pq, index=False)
+
+    summary: dict[str, Any] = {
+        "model": GEMMA3[0],
+        "revision": GEMMA3[1],
+        "seed": 0,
+        "elapsed_sec": round(time.perf_counter() - t0, 1),
+        "n_setting_pairs": len(setting_ar),
+        "n_verdict_dial2msa": len(verdict_eval),
+        "n_youm7_per_side": len(y7_msa_open),
+        "selected_layer": l_star,
+        "v_norm": round(v_norm_star, 2),
+        "h_norm": round(h_norm_star, 2),
+        "v_over_h": round(v_norm_star / max(1e-12, h_norm_star), 5),
+        "n_cv_pairs": n_cv_pairs,
+        "cv_profile": cv_profile,
+        "alpha_targets": alpha_targets,
+        "pareto_summary": pareto_summary,
+        "controls_summary": controls_summary,
+        "verdict_q1": q1_checks,
+        "macro_summary": macro_summary,
+        "own_steered_samples": own_steered_samples,
+    }
+    _save_atomic_json(out_summary, summary)
+    progress_cache.unlink(missing_ok=True)
+    return summary

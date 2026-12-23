@@ -61,7 +61,7 @@ Python packages are required (`torch==2.5.1+rocm6.2`, `transformers==4.57.6`, `s
 
 | Role | Base model (cached snapshot) | Size / Shape (`bf16`) | JumpReLU SAE repo (`width_16k`) | Soft GPU cap |
 |---|---|---|---|---|
-| **Primary** (promoted after Step 0) | `google/gemma-3-4b-pt` (`cc012e0a6d0787b4adcc0fa2c4da74402494554d`) | ~7.8 GB text-only, 34 layers, `d=2560`, 262k vocab | `google/gemma-scope-2-4b-pt` (`resid_post/layer_{L}_width_16k_l0_medium/params.safetensors` at anchors `L ∈ {9, 17, 22, 29}`; `resid_post_all` has `l0_small`/`l0_big` across all 34 layers) | 12 GiB |
+| **Primary** (promoted after Step 0) | `google/gemma-3-4b-pt` (`cc012e0a6d0787b4adcc0fa2c4da74402494554d`) | ~7.8 GB text-only, 34 layers, `d=2560`, 262k vocab | `google/gemma-scope-2-4b-pt` (`resid_post/layer_{L}_width_16k_l0_medium/params.safetensors` at anchors `L ∈ {9, 17, 22, 29}`; `resid_post_all` has `l0_small`/`l0_big` across all 34 layers) | 16 GiB |
 | Contrast (2-layer Scope 1 vs. 2) | `google/gemma-2-2b` (`c5ebcd40d208330abc697524c919956e692655cf`) | ~5.2 GB, 26 layers, `d=2304`, 256k vocab, `final_logit_softcapping=30.0` | `google/gemma-scope-2b-pt-res` (`layer_{L}/width_16k/average_l0_*/params.npz`, ~75 MB/layer bf16, English-heavy) | 8 GiB |
 
 - **Pure PyTorch loading:** load JumpReLU SAEs in ~25 lines via `hf_hub_download` + `np.load` /
@@ -125,7 +125,7 @@ Python packages are required (`torch==2.5.1+rocm6.2`, `transformers==4.57.6`, `s
   - Select primary steering layer $\ell^*$ via **5-fold CV** inside the 200 Setting pairs (no test leakage).
   - Apply $h \leftarrow h + \alpha \hat{v}_\ell$ across **all continuation tokens** (both $+\alpha$ on
     MSA → Masri and $-\alpha$ on Masri → MSA), sweeping
-    $\alpha \in \{0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6\} \times \overline{\|h_\ell\|_2}$ **(my call)** to
+    $\alpha \in \{0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6\} \times \|v_\ell\|_2$ **(empirically calibrated on Gemma 3 L17, where $\|v_{17}\|/\|h_{17}\| = 0.022$ brackets `KL = 0.05/0.15/0.30` nats cleanly while $0.25 \times \|h\|$ collapses to `KL = 8.27` nats; both `alpha_v` and `alpha_h` are logged)** to
     trace the **Shift-vs-Neutral-KL Pareto frontier** (reporting shifts at fixed neutral-text KL budgets
     `0.05`, `0.15`, and `0.30` nats with 2,000 paired-bootstrap 95% CIs).
   - **Mandatory controls:** 10 antithetic random-direction pairs ($\pm u$, matched norm = 20 runs) and

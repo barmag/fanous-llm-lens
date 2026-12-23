@@ -319,3 +319,125 @@ def test_corpus_mean_nll_matches_full_logits_with_softcap(tiny_gemma2: Any) -> N
         nll_sum += float(F.cross_entropy(logits[0, :-1], ids[0, 1:], reduction="sum").item())
         tok_count += len(ids_list) - 1
     assert got == pytest.approx(nll_sum / tok_count, abs=1e-4)
+
+
+def test_collect_all_layer_means_excludes_bos_and_matches_single_layer(tiny_gemma2: Any) -> None:
+    tok = CharTokenizer()
+    texts = ["abc", "abcdef"]
+    means, norms = dc.collect_all_layer_means(
+        tiny_gemma2, tok, texts, device="cpu", batch_size=2, max_len=16
+    )
+    assert means.shape == (2, 2, 16)
+    assert norms.shape == (2,)
+    for layer in (0, 1):
+        single = dc.collect_layer_activations(
+            tiny_gemma2, tok, texts, layer=layer, device="cpu", batch_size=2, max_len=16
+        )
+        torch.testing.assert_close(means[layer], single, atol=1e-5, rtol=1e-5)
+    assert torch.all(norms > 0)
+
+
+def test_steering_alpha_zero_equals_unsteered_and_skips_bos(tiny_gemma2: Any) -> None:
+    tok = CharTokenizer()
+    openings = ["abc", "defg"]
+    words = ["xy", "zw"]
+    base = dc.score_word_bank(tiny_gemma2, tok, openings, words, device="cpu", batch_size=4)
+    with dc.steering_context(tiny_gemma2, layer=0, delta=torch.zeros(16)):
+        zero_st = dc.score_word_bank(tiny_gemma2, tok, openings, words, device="cpu", batch_size=4)
+    np.testing.assert_array_equal(zero_st, base)
+
+    # Non-zero delta modifies positions 1+ while leaving <bos> position 0 exact.
+    ids = torch.tensor([[1, 5, 6, 7], [0, 1, 8, 9]], dtype=torch.long)
+    prefill_mask = (ids != 0) & (ids != 1)
+    delta = torch.ones(16) * 0.5
+    caught: dict[str, torch.Tensor] = {}
+
+    def probe_after(_m: Any, _inp: Any, out: Any) -> None:
+        caught["h"] = (out[0] if isinstance(out, tuple) else out).detach().clone()
+
+    with torch.no_grad():
+        h_ref = tiny_gemma2.model(input_ids=ids, use_cache=False).last_hidden_state
+        with dc.steering_context(tiny_gemma2, layer=1, delta=delta, prefill_mask=prefill_mask):
+            handle = tiny_gemma2.model.layers[1].register_forward_hook(probe_after)
+            try:
+                h_st = tiny_gemma2.model(input_ids=ids, use_cache=False).last_hidden_state
+            finally:
+                handle.remove()
+    assert not torch.allclose(h_st, h_ref)
+    # Direct comparison against unsteered layer 1 output confirms masked positions stay exact.
+    caught_ref: dict[str, torch.Tensor] = {}
+
+    def probe_ref(_m: Any, _inp: Any, out: Any) -> None:
+        caught_ref["h"] = (out[0] if isinstance(out, tuple) else out).detach().clone()
+
+    with torch.no_grad():
+        h1 = tiny_gemma2.model.layers[1].register_forward_hook(probe_ref)
+        tiny_gemma2.model(input_ids=ids, use_cache=False)
+        h1.remove()
+    torch.testing.assert_close(caught["h"][0, 0], caught_ref["h"][0, 0])
+    torch.testing.assert_close(caught["h"][1, :2], caught_ref["h"][1, :2])
+    torch.testing.assert_close(
+        caught["h"][0, 1:], caught_ref["h"][0, 1:] + 0.5, atol=1e-5, rtol=1e-5
+    )
+    torch.testing.assert_close(
+        caught["h"][1, 2:], caught_ref["h"][1, 2:] + 0.5, atol=1e-5, rtol=1e-5
+    )
+
+    # KV-cache decode step (seq_len == 1) steers the lone generated token.
+    one_tok = torch.tensor([[7]], dtype=torch.long)
+    caught_dec: dict[str, torch.Tensor] = {}
+
+    def probe_dec(_m: Any, _inp: Any, out: Any) -> None:
+        caught_dec["h"] = (out[0] if isinstance(out, tuple) else out).detach().clone()
+
+    with torch.no_grad():
+        hr = tiny_gemma2.model.layers[1].register_forward_hook(probe_ref)
+        tiny_gemma2.model(input_ids=one_tok, use_cache=False)
+        hr.remove()
+        with dc.steering_context(tiny_gemma2, layer=1, delta=delta, prefill_mask=prefill_mask):
+            hd = tiny_gemma2.model.layers[1].register_forward_hook(probe_dec)
+            try:
+                tiny_gemma2.model(input_ids=one_tok, use_cache=False)
+            finally:
+                hd.remove()
+    torch.testing.assert_close(caught_dec["h"], caught_ref["h"] + 0.5, atol=1e-5, rtol=1e-5)
+
+
+def test_antithetic_controls_zero_mean_and_matched_norm() -> None:
+    target = 3.7
+    r_vecs = dc.make_antithetic_controls(16, target, n_pairs=10, kind="random", seed=1)
+    assert len(r_vecs) == 20
+    assert float(torch.stack(r_vecs).mean(dim=0).abs().max()) == pytest.approx(0.0, abs=1e-6)
+    for v in r_vecs:
+        assert float(v.norm()) == pytest.approx(target, abs=1e-5)
+
+    msa_means = torch.randn(40, 16)
+    s_vecs = dc.make_antithetic_controls(
+        16, target, n_pairs=10, kind="msa_split", msa_means=msa_means, seed=2
+    )
+    assert len(s_vecs) == 20
+    assert float(torch.stack(s_vecs).mean(dim=0).abs().max()) == pytest.approx(0.0, abs=1e-6)
+    for v in s_vecs:
+        assert float(v.norm()) == pytest.approx(target, abs=1e-5)
+
+
+def test_neutral_kl_zero_unsteered_and_positive_steered(tiny_gemma2: Any) -> None:
+    tok = CharTokenizer()
+    ref = dc._prepare_neutral_kl_ref(
+        tiny_gemma2, tok, ["abcdef", "ghijk"], ["lmnopq", "rstuv"], device="cpu", batch_size=2
+    )
+    kl0 = dc.eval_neutral_kl(tiny_gemma2, ref, layer=0, delta=torch.zeros(16), device="cpu")
+    assert kl0["kl_ar"] == pytest.approx(0.0, abs=1e-6)
+    assert kl0["kl_en"] == pytest.approx(0.0, abs=1e-6)
+    kl1 = dc.eval_neutral_kl(tiny_gemma2, ref, layer=0, delta=torch.ones(16) * 2.0, device="cpu")
+    assert kl1["kl_ar"] > 0.0
+    assert kl1["kl_en"] > 0.0
+
+
+def test_interpolate_at_kl_brackets_and_clamps() -> None:
+    kls = [0.0, 0.1, 0.3]
+    vals = [0.0, 1.0, 2.0]
+    assert dc._interpolate_at_kl(kls, vals, -0.05) == pytest.approx(0.0)
+    assert dc._interpolate_at_kl(kls, vals, 0.05) == pytest.approx(0.5)
+    assert dc._interpolate_at_kl(kls, vals, 0.20) == pytest.approx(1.5)
+    assert dc._interpolate_at_kl(kls, vals, 0.50) == pytest.approx(2.0)

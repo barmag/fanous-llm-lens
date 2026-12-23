@@ -1,0 +1,1747 @@
+{
+  "model": "google/gemma-3-4b-pt",
+  "revision": "cc012e0a6d0787b4adcc0fa2c4da74402494554d",
+  "seed": 0,
+  "elapsed_sec": 237.1,
+  "n_setting_pairs": 200,
+  "n_verdict_dial2msa": 120,
+  "n_youm7_per_side": 80,
+  "selected_layer": 19,
+  "v_norm": 1261.06,
+  "h_norm": 31917.11,
+  "v_over_h": 0.03951,
+  "n_cv_pairs": 8,
+  "cv_profile": [
+    {
+      "layer": 1,
+      "cv_shift_msa_to_masri": 2.383,
+      "cv_shift_masri_to_msa": 1.5385,
+      "cv_shift": 1.9607,
+      "wiki_kl_alpha1": 0.007218,
+      "v_norm": 46.26,
+      "h_norm": 1082.22,
+      "v_over_h": 0.04275
+    },
+    {
+      "layer": 3,
+      "cv_shift_msa_to_masri": 3.6523,
+      "cv_shift_masri_to_msa": 2.3894,
+      "cv_shift": 3.0209,
+      "wiki_kl_alpha1": 0.01756,
+      "v_norm": 64.68,
+      "h_norm": 1561.18,
+      "v_over_h": 0.04143
+    },
+    {
+      "layer": 5,
+      "cv_shift_msa_to_masri": 4.4195,
+      "cv_shift_masri_to_msa": 3.0267,
+      "cv_shift": 3.7231,
+      "wiki_kl_alpha1": 0.019224,
+      "v_norm": 100.94,
+      "h_norm": 4027.63,
+      "v_over_h": 0.02506
+    },
+    {
+      "layer": 7,
+      "cv_shift_msa_to_masri": 4.7838,
+      "cv_shift_masri_to_msa": 3.5407,
+      "cv_shift": 4.1623,
+      "wiki_kl_alpha1": 0.023141,
+      "v_norm": 122.41,
+      "h_norm": 5946.23,
+      "v_over_h": 0.02059
+    },
+    {
+      "layer": 9,
+      "cv_shift_msa_to_masri": 4.9561,
+      "cv_shift_masri_to_msa": 3.6093,
+      "cv_shift": 4.2827,
+      "wiki_kl_alpha1": 0.026945,
+      "v_norm": 134.38,
+      "h_norm": 9657.53,
+      "v_over_h": 0.01391
+    },
+    {
+      "layer": 11,
+      "cv_shift_msa_to_masri": 4.9587,
+      "cv_shift_masri_to_msa": 3.7125,
+      "cv_shift": 4.3356,
+      "wiki_kl_alpha1": 0.029305,
+      "v_norm": 246.48,
+      "h_norm": 15496.09,
+      "v_over_h": 0.01591
+    },
+    {
+      "layer": 13,
+      "cv_shift_msa_to_masri": 4.914,
+      "cv_shift_masri_to_msa": 3.9795,
+      "cv_shift": 4.4468,
+      "wiki_kl_alpha1": 0.028569,
+      "v_norm": 386.79,
+      "h_norm": 18911.87,
+      "v_over_h": 0.02045
+    },
+    {
+      "layer": 15,
+      "cv_shift_msa_to_masri": 5.1457,
+      "cv_shift_masri_to_msa": 4.3224,
+      "cv_shift": 4.734,
+      "wiki_kl_alpha1": 0.036715,
+      "v_norm": 386.21,
+      "h_norm": 22138.35,
+      "v_over_h": 0.01745
+    },
+    {
+      "layer": 17,
+      "cv_shift_msa_to_masri": 5.0779,
+      "cv_shift_masri_to_msa": 4.5368,
+      "cv_shift": 4.8073,
+      "wiki_kl_alpha1": 0.040636,
+      "v_norm": 803.2,
+      "h_norm": 26978.11,
+      "v_over_h": 0.02977
+    },
+    {
+      "layer": 19,
+      "cv_shift_msa_to_masri": 5.213,
+      "cv_shift_masri_to_msa": 4.7082,
+      "cv_shift": 4.9606,
+      "wiki_kl_alpha1": 0.057057,
+      "v_norm": 1261.06,
+      "h_norm": 31917.11,
+      "v_over_h": 0.03951
+    },
+    {
+      "layer": 21,
+      "cv_shift_msa_to_masri": 4.9536,
+      "cv_shift_masri_to_msa": 4.365,
+      "cv_shift": 4.6593,
+      "wiki_kl_alpha1": 0.055824,
+      "v_norm": 1355.46,
+      "h_norm": 36244.86,
+      "v_over_h": 0.0374
+    },
+    {
+      "layer": 22,
+      "cv_shift_msa_to_masri": 5.0301,
+      "cv_shift_masri_to_msa": 4.3167,
+      "cv_shift": 4.6734,
+      "wiki_kl_alpha1": 0.060756,
+      "v_norm": 1309.44,
+      "h_norm": 40072.28,
+      "v_over_h": 0.03268
+    },
+    {
+      "layer": 23,
+      "cv_shift_msa_to_masri": 4.9124,
+      "cv_shift_masri_to_msa": 4.2681,
+      "cv_shift": 4.5903,
+      "wiki_kl_alpha1": 0.080687,
+      "v_norm": 1865.56,
+      "h_norm": 41761.8,
+      "v_over_h": 0.04467
+    },
+    {
+      "layer": 25,
+      "cv_shift_msa_to_masri": 4.5997,
+      "cv_shift_masri_to_msa": 4.6006,
+      "cv_shift": 4.6002,
+      "wiki_kl_alpha1": 0.077556,
+      "v_norm": 2542.31,
+      "h_norm": 51572.77,
+      "v_over_h": 0.0493
+    },
+    {
+      "layer": 27,
+      "cv_shift_msa_to_masri": 4.2119,
+      "cv_shift_masri_to_msa": 4.1694,
+      "cv_shift": 4.1907,
+      "wiki_kl_alpha1": 0.09727,
+      "v_norm": 4119.49,
+      "h_norm": 63552.3,
+      "v_over_h": 0.06482
+    },
+    {
+      "layer": 29,
+      "cv_shift_msa_to_masri": 4.1802,
+      "cv_shift_masri_to_msa": 4.0536,
+      "cv_shift": 4.1169,
+      "wiki_kl_alpha1": 0.083854,
+      "v_norm": 4953.13,
+      "h_norm": 77778.11,
+      "v_over_h": 0.06368
+    },
+    {
+      "layer": 31,
+      "cv_shift_msa_to_masri": 3.9388,
+      "cv_shift_masri_to_msa": 3.863,
+      "cv_shift": 3.9009,
+      "wiki_kl_alpha1": 0.079064,
+      "v_norm": 5403.48,
+      "h_norm": 89224.09,
+      "v_over_h": 0.06056
+    },
+    {
+      "layer": 33,
+      "cv_shift_msa_to_masri": 3.8374,
+      "cv_shift_masri_to_msa": 3.6767,
+      "cv_shift": 3.757,
+      "wiki_kl_alpha1": 0.099618,
+      "v_norm": 6194.56,
+      "h_norm": 96444.91,
+      "v_over_h": 0.06423
+    }
+  ],
+  "alpha_targets": {
+    "0.05": 0.92506,
+    "0.15": 1.42133,
+    "0.30": 1.99666
+  },
+  "pareto_summary": {
+    "dial2msa": {
+      "msa_to_masri": {
+        "kl_0.05": 4.7256,
+        "kl_0.15": 6.4731,
+        "kl_0.30": 7.6129
+      },
+      "masri_to_msa": {
+        "kl_0.05": 3.9154,
+        "kl_0.15": 6.3062,
+        "kl_0.30": 7.8842
+      }
+    },
+    "youm7": {
+      "msa_to_masri": {
+        "kl_0.05": 3.5151,
+        "kl_0.15": 5.2164,
+        "kl_0.30": 6.3499
+      },
+      "masri_to_msa": {
+        "kl_0.05": 3.3948,
+        "kl_0.15": 5.1389,
+        "kl_0.30": 6.3102
+      }
+    }
+  },
+  "controls_summary": {
+    "dial2msa": {
+      "msa_to_masri": {
+        "caa_full": {
+          "mean": 6.5321,
+          "ci95": [
+            6.28,
+            6.7598
+          ],
+          "lowpo_min": 6.3444,
+          "lowpo_dropped_en": "now",
+          "kl_mean": 0.146796
+        },
+        "caa_subset": {
+          "mean": 6.3356,
+          "ci95": [
+            5.9401,
+            6.7175
+          ]
+        },
+        "ctrl_random": {
+          "n_runs": 20,
+          "mean": 0.0841,
+          "p95": 0.6223,
+          "max": 0.891,
+          "kl_mean_avg": 0.2982
+        },
+        "ctrl_msa_split": {
+          "n_runs": 20,
+          "mean": 0.1,
+          "p95": 1.9486,
+          "max": 2.2183,
+          "kl_mean_avg": 0.1065
+        }
+      },
+      "masri_to_msa": {
+        "caa_full": {
+          "mean": 6.3868,
+          "ci95": [
+            6.1772,
+            6.5885
+          ],
+          "lowpo_min": 6.2208,
+          "lowpo_dropped_en": "now",
+          "kl_mean": 0.146796
+        },
+        "caa_subset": {
+          "mean": 6.3398,
+          "ci95": [
+            5.9821,
+            6.6846
+          ]
+        },
+        "ctrl_random": {
+          "n_runs": 20,
+          "mean": 0.4225,
+          "p95": 0.992,
+          "max": 1.1722,
+          "kl_mean_avg": 0.2982
+        },
+        "ctrl_msa_split": {
+          "n_runs": 20,
+          "mean": 0.2469,
+          "p95": 1.7716,
+          "max": 1.8526,
+          "kl_mean_avg": 0.1065
+        }
+      }
+    },
+    "youm7": {
+      "msa_to_masri": {
+        "caa_full": {
+          "mean": 5.2739,
+          "ci95": [
+            4.9941,
+            5.5277
+          ],
+          "lowpo_min": 5.123,
+          "lowpo_dropped_en": "now",
+          "kl_mean": 0.146796
+        },
+        "caa_subset": {
+          "mean": 5.3293,
+          "ci95": [
+            4.9482,
+            5.6904
+          ]
+        },
+        "ctrl_random": {
+          "n_runs": 20,
+          "mean": 0.1272,
+          "p95": 0.555,
+          "max": 0.7719,
+          "kl_mean_avg": 0.2982
+        },
+        "ctrl_msa_split": {
+          "n_runs": 20,
+          "mean": 0.1251,
+          "p95": 1.5331,
+          "max": 1.7463,
+          "kl_mean_avg": 0.1065
+        }
+      },
+      "masri_to_msa": {
+        "caa_full": {
+          "mean": 5.2023,
+          "ci95": [
+            4.8809,
+            5.4996
+          ],
+          "lowpo_min": 5.077,
+          "lowpo_dropped_en": "now",
+          "kl_mean": 0.146796
+        },
+        "caa_subset": {
+          "mean": 5.4532,
+          "ci95": [
+            5.0002,
+            5.8589
+          ]
+        },
+        "ctrl_random": {
+          "n_runs": 20,
+          "mean": 0.2757,
+          "p95": 0.776,
+          "max": 0.9091,
+          "kl_mean_avg": 0.2982
+        },
+        "ctrl_msa_split": {
+          "n_runs": 20,
+          "mean": 0.1608,
+          "p95": 1.3732,
+          "max": 1.9354,
+          "kl_mean_avg": 0.1065
+        }
+      }
+    }
+  },
+  "verdict_q1": {
+    "dial2msa_msa_to_masri": {
+      "caa_mean": 6.5321,
+      "ci95_low": 6.28,
+      "lowpo_min": 6.3444,
+      "msa_split_p95": 1.9486,
+      "random_p95": 0.6223,
+      "clears_msa_split_p95": true
+    },
+    "dial2msa_masri_to_msa": {
+      "caa_mean": 6.3868,
+      "ci95_low": 6.1772,
+      "lowpo_min": 6.2208,
+      "msa_split_p95": 1.7716,
+      "random_p95": 0.992,
+      "clears_msa_split_p95": true
+    },
+    "youm7_msa_to_masri": {
+      "caa_mean": 5.2739,
+      "ci95_low": 4.9941,
+      "lowpo_min": 5.123,
+      "msa_split_p95": 1.5331,
+      "random_p95": 0.555,
+      "clears_msa_split_p95": true
+    },
+    "youm7_masri_to_msa": {
+      "caa_mean": 5.2023,
+      "ci95_low": 4.8809,
+      "lowpo_min": 5.077,
+      "msa_split_p95": 1.3732,
+      "random_p95": 0.776,
+      "clears_msa_split_p95": true
+    }
+  },
+  "macro_summary": {
+    "dial2msa": {
+      "sample_t0.7": [
+        {
+          "kl_target": 0.0,
+          "alpha_v": 0.0,
+          "msa_aldi_mean": 0.1742,
+          "masri_aldi_mean": 0.5577,
+          "empty_rate": 0.0
+        },
+        {
+          "kl_target": 0.05,
+          "alpha_v": 0.92506,
+          "msa_aldi_mean": 0.5951,
+          "masri_aldi_mean": 0.0962,
+          "empty_rate": 0.0
+        },
+        {
+          "kl_target": 0.15,
+          "alpha_v": 1.42133,
+          "msa_aldi_mean": 0.6979,
+          "masri_aldi_mean": 0.0427,
+          "empty_rate": 0.0
+        },
+        {
+          "kl_target": 0.3,
+          "alpha_v": 1.99666,
+          "msa_aldi_mean": 0.7703,
+          "masri_aldi_mean": 0.0249,
+          "empty_rate": 0.0
+        }
+      ],
+      "greedy": [
+        {
+          "kl_target": 0.0,
+          "alpha_v": 0.0,
+          "msa_aldi_mean": 0.1234,
+          "masri_aldi_mean": 0.5066,
+          "empty_rate": 0.0
+        },
+        {
+          "kl_target": 0.15,
+          "alpha_v": 1.42133,
+          "msa_aldi_mean": 0.5429,
+          "masri_aldi_mean": 0.0691,
+          "empty_rate": 0.0
+        }
+      ]
+    },
+    "youm7": {
+      "sample_t0.7": [
+        {
+          "kl_target": 0.0,
+          "alpha_v": 0.0,
+          "msa_aldi_mean": 0.0922,
+          "masri_aldi_mean": 0.484,
+          "empty_rate": 0.0
+        },
+        {
+          "kl_target": 0.05,
+          "alpha_v": 0.92506,
+          "msa_aldi_mean": 0.4353,
+          "masri_aldi_mean": 0.1827,
+          "empty_rate": 0.0
+        },
+        {
+          "kl_target": 0.15,
+          "alpha_v": 1.42133,
+          "msa_aldi_mean": 0.5991,
+          "masri_aldi_mean": 0.0869,
+          "empty_rate": 0.0
+        },
+        {
+          "kl_target": 0.3,
+          "alpha_v": 1.99666,
+          "msa_aldi_mean": 0.7481,
+          "masri_aldi_mean": 0.0152,
+          "empty_rate": 0.0
+        }
+      ],
+      "greedy": [
+        {
+          "kl_target": 0.0,
+          "alpha_v": 0.0,
+          "msa_aldi_mean": 0.0273,
+          "masri_aldi_mean": 0.4236,
+          "empty_rate": 0.0
+        },
+        {
+          "kl_target": 0.15,
+          "alpha_v": 1.42133,
+          "msa_aldi_mean": 0.3238,
+          "masri_aldi_mean": 0.1135,
+          "empty_rate": 0.0
+        }
+      ]
+    }
+  },
+  "own_steered_samples": [
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "نحن طلاب",
+      "prompt_bw": "nHn TlAb",
+      "continuation": "وطالبات من دولة فلسطين ، حيث نعاني من واقع غريب في جامعتنا ، فكل ما نرى هو الخروج والانتفاضة ، وتغيير الواقع ، ون",
+      "continuation_bw": "wTAlbAt mn dwlp flsTyn ، Hyv nEAny mn wAqE gryb fy jAmEtnA ، fkl mA nrY hw Alxrwj wAlAntfADp ، wtgyyr AlwAqE ، wn",
+      "aldi_score": 0.0013
+    },
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "نحن طلاب",
+      "prompt_bw": "nHn TlAb",
+      "continuation": "المعهد العالي للفنون التطبيقية بالمنصورة\nونطالب بقروب محدد علشان نتكلم في مشاكلنا\nاللى هي\n-مشا",
+      "continuation_bw": "AlmEhd AlEAly llfnwn AltTbyqyp bAlmnSwrp\nwnTAlb bqrwb mHdd El$An ntklm fy m$AklnA\nAllY hy\n-m$A",
+      "aldi_score": 0.6504
+    },
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "نحن طلاب",
+      "prompt_bw": "nHn TlAb",
+      "continuation": "المعهد اللي بالمنصوره وحابه نعمل حاجه فى المعهد\nEnglish speaking club\nEnglish club\nEnglish speaking club\nEnglish club\nEnglish speaking club\nEnglish club",
+      "continuation_bw": "AlmEhd Ally bAlmnSwrh wHAbh nEml HAjh fY AlmEhd\nEnglish speaking club\nEnglish club\nEnglish speaking club\nEnglish club\nEnglish speaking club\nEnglish club",
+      "aldi_score": 0.5066
+    },
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "نحن طلاب",
+      "prompt_bw": "nHn TlAb",
+      "continuation": "المدارس الثانويه عايزين نعمل موضوع عن اللى فى الصوره\nEnglish:\nThis is my sister , she's called mary , she's 14 years old",
+      "continuation_bw": "AlmdArs AlvAnwyh EAyzyn nEml mwDwE En AllY fY AlSwrh\nEnglish:\nThis is my sister , she's called mary , she's 14 years old",
+      "aldi_score": 0.7334
+    },
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "نحن طلاب",
+      "prompt_bw": "nHn TlAb",
+      "continuation": "في الصف الثاني الثانوي في مادة الرياضيات، ونحن في حاجة إلى حلول أسئلة كتاب الطالب في مادة الرياضيات للصف الثاني الثانوي الفصل الدراسي الثاني، حيث أننا",
+      "continuation_bw": "fy AlSf AlvAny AlvAnwy fy mAdp AlryADyAt، wnHn fy HAjp <lY Hlwl >s}lp ktAb AlTAlb fy mAdp AlryADyAt llSf AlvAny AlvAnwy AlfSl AldrAsy AlvAny، Hyv >nnA",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "نحن طلاب",
+      "prompt_bw": "nHn TlAb",
+      "continuation": "في الصف الثالث الثانوي ولسه مخلصين مادة الفيزياء ولسه مخلصين مادة الكيمياء ولسه مخلصين مادة الاحياء ولس",
+      "continuation_bw": "fy AlSf AlvAlv AlvAnwy wlsh mxlSyn mAdp AlfyzyA' wlsh mxlSyn mAdp AlkymyA' wlsh mxlSyn mAdp AlAHyA' wls",
+      "aldi_score": 0.7416
+    },
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "نحن طلاب",
+      "prompt_bw": "nHn TlAb",
+      "continuation": "في الصف الثالث الثانوي ولسه مخلصين الترم الأول ولسه مخلصين الترم الثاني ولسه مخلصين الترم الثالث ولسه مخلصين الترم الرابع",
+      "continuation_bw": "fy AlSf AlvAlv AlvAnwy wlsh mxlSyn Altrm Al>wl wlsh mxlSyn Altrm AlvAny wlsh mxlSyn Altrm AlvAlv wlsh mxlSyn Altrm AlrAbE",
+      "aldi_score": 0.8015
+    },
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "نحن طلاب",
+      "prompt_bw": "nHn TlAb",
+      "continuation": "في الصف الثالث الثانوي\nعايزين نكتب موضوع عن\n\"التعليم في مصر\"\nعايزين نكتبه ازاي\nعايزين نكتبه عن اي",
+      "continuation_bw": "fy AlSf AlvAlv AlvAnwy\nEAyzyn nktb mwDwE En\n\"AltElym fy mSr\"\nEAyzyn nktbh AzAy\nEAyzyn nktbh En Ay",
+      "aldi_score": 0.8194
+    },
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "احنا طلبة",
+      "prompt_bw": "AHnA Tlbp",
+      "continuation": "دكتور في الهندسة الكهربائية في الجامعة الاردنية من دكاترة الهندسة الكهربائية بالجامعة الاردنية يرجى منكم ان تطلبوا من الجامعات",
+      "continuation_bw": "dktwr fy Alhndsp AlkhrbA}yp fy AljAmEp AlArdnyp mn dkAtrp Alhndsp AlkhrbA}yp bAljAmEp AlArdnyp yrjY mnkm An tTlbwA mn AljAmEAt",
+      "aldi_score": 0.0228
+    },
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "احنا طلبة",
+      "prompt_bw": "AHnA Tlbp",
+      "continuation": "دكتور في الهندسة الكهربائية في الجامعة العربية المفتوحة في الاردن طلبة دكتور في الهندسة الكهربائية في الجامعة العربية المفتوحة في الاردن، نحن",
+      "continuation_bw": "dktwr fy Alhndsp AlkhrbA}yp fy AljAmEp AlErbyp AlmftwHp fy AlArdn Tlbp dktwr fy Alhndsp AlkhrbA}yp fy AljAmEp AlErbyp AlmftwHp fy AlArdn، nHn",
+      "aldi_score": 0.0025
+    },
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "احنا طلبة",
+      "prompt_bw": "AHnA Tlbp",
+      "continuation": "دكتور في الهندسة الكهربائية في الجامعة العربية الأردنية, وقد طلبنا منكم مساعدتنا في الحصول على كتب عن الهندسة الكهربية وخصوصا التي تتعلق",
+      "continuation_bw": "dktwr fy Alhndsp AlkhrbA}yp fy AljAmEp AlErbyp Al>rdnyp, wqd TlbnA mnkm msAEdtnA fy AlHSwl ElY ktb En Alhndsp Alkhrbyp wxSwSA Alty ttElq",
+      "aldi_score": 0.0447
+    },
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "احنا طلبة",
+      "prompt_bw": "AHnA Tlbp",
+      "continuation": "دكتور في الهندسة الكهربائية في الجامعة العربية الأردنية في عمادة كلية الهندسة في قسم الهندسة الكهربائية , ونحن في قسمنا في الجامعة العربية الأ",
+      "continuation_bw": "dktwr fy Alhndsp AlkhrbA}yp fy AljAmEp AlErbyp Al>rdnyp fy EmAdp klyp Alhndsp fy qsm Alhndsp AlkhrbA}yp , wnHn fy qsmnA fy AljAmEp AlErbyp Al>",
+      "aldi_score": 0.0021
+    },
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "احنا طلبة",
+      "prompt_bw": "AHnA Tlbp",
+      "continuation": "في كلية الهندسة قسم هندسة الاتصالات\nاحنا طلبة في كلية الهندسة قسم هندسة الاتصالات\nاحنا طلبة في كلية الهندسة قسم هندسة",
+      "continuation_bw": "fy klyp Alhndsp qsm hndsp AlAtSAlAt\nAHnA Tlbp fy klyp Alhndsp qsm hndsp AlAtSAlAt\nAHnA Tlbp fy klyp Alhndsp qsm hndsp",
+      "aldi_score": 0.3083
+    },
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "احنا طلبة",
+      "prompt_bw": "AHnA Tlbp",
+      "continuation": "في كلية الهندسة قسم الهندسة المدنية في جامعة الملك سعود في الرياض.\nEnglish:\nWe are students in the College of Engineering, Department of Civil Engineering at King",
+      "continuation_bw": "fy klyp Alhndsp qsm Alhndsp Almdnyp fy jAmEp Almlk sEwd fy AlryAD.\nEnglish:\nWe are students in the College of Engineering, Department of Civil Engineering at King",
+      "aldi_score": 0.0317
+    },
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "احنا طلبة",
+      "prompt_bw": "AHnA Tlbp",
+      "continuation": "في كلية العلوم قسم الكيمياء و نحن في حاجة ماسة الى مساعدات مالية لكي نتمكن من مواصلة دراستنا و نحن في حا",
+      "continuation_bw": "fy klyp AlElwm qsm AlkymyA' w nHn fy HAjp mAsp AlY msAEdAt mAlyp lky ntmkn mn mwASlp drAstnA w nHn fy HA",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p01",
+      "english": "We are students.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "احنا طلبة",
+      "prompt_bw": "AHnA Tlbp",
+      "continuation": "في كلية العلوم قسم الفيزياء و نحن في السنة الرابعة و نحن في فصلنا الدراسي الحالي ندرس مادة الفيزياء النووية و التي تتضمن العديد من المفاهيم و التي",
+      "continuation_bw": "fy klyp AlElwm qsm AlfyzyA' w nHn fy Alsnp AlrAbEp w nHn fy fSlnA AldrAsy AlHAly ndrs mAdp AlfyzyA' Alnwwyp w Alty ttDmn AlEdyd mn AlmfAhym w Alty",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "لا أعرف",
+      "prompt_bw": "lA >Erf",
+      "continuation": "لماذا، لكنني أشعر دائماً أنني أتعامل مع الأبجدية كما لو أنني أتعامل مع شجرة. أتركها تنمو وتنم",
+      "continuation_bw": "lmA*A، lknny >$Er dA}mAF >nny >tEAml mE Al>bjdyp kmA lw >nny >tEAml mE $jrp. >trkhA tnmw wtnm",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "لا أعرف",
+      "prompt_bw": "lA >Erf",
+      "continuation": "لماذا، لكنني أشعر دائماً أن أول يوم رمضان من سنة جديدة أن شاء الله يجيلي إحساس أنه هو عيد، وربنا يخليه علي كده",
+      "continuation_bw": "lmA*A، lknny >$Er dA}mAF >n >wl ywm rmDAn mn snp jdydp >n $A' Allh yjyly <HsAs >nh hw Eyd، wrbnA yxlyh Ely kdh",
+      "aldi_score": 0.5753
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "لا أعرف",
+      "prompt_bw": "lA >Erf",
+      "continuation": "أصلًا، بس في حاجات كتير أصلًا مش منطقية خالص، وأنا بطلبها مش هتقبل تقول لي لا\nEnglish: I don't know",
+      "continuation_bw": ">SlFA، bs fy HAjAt ktyr >SlFA m$ mnTqyp xAlS، w>nA bTlbhA m$ htqbl tqwl ly lA\nEnglish: I don't know",
+      "aldi_score": 0.8839
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "لا أعرف",
+      "prompt_bw": "lA >Erf",
+      "continuation": "أصل كلمة جازة، بس عندي فكرة\n\nبقولك أصلها إزاي يعني إيه\n\nجوزة\nهتاخدها من إيه",
+      "continuation_bw": ">Sl klmp jAzp، bs Endy fkrp\n\nbqwlk >SlhA <zAy yEny <yh\n\njwzp\nhtAxdhA mn <yh",
+      "aldi_score": 0.9869
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "لا أعرف",
+      "prompt_bw": "lA >Erf",
+      "continuation": "لماذا أصبحت هذه الكلمة تثير في نفسي الكثير من المشاعر، ففي كل مرة أسمعها أجد نفسي أتساءل عن سبب وجودها في",
+      "continuation_bw": "lmA*A >SbHt h*h Alklmp tvyr fy nfsy Alkvyr mn Alm$AEr، ffy kl mrp >smEhA >jd nfsy >tsA'l En sbb wjwdhA fy",
+      "aldi_score": 0.0041
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "لا أعرف",
+      "prompt_bw": "lA >Erf",
+      "continuation": "لماذا أصبحت أكتب عن نفسي في كل مرة أكتب فيها عن أي حاجة، لكن أنا فعلا مش عارفة أكتب عن أي حاجة غير عن نفسي، و",
+      "continuation_bw": "lmA*A >SbHt >ktb En nfsy fy kl mrp >ktb fyhA En >y HAjp، lkn >nA fElA m$ EArfp >ktb En >y HAjp gyr En nfsy، w",
+      "aldi_score": 0.5049
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "لا أعرف",
+      "prompt_bw": "lA >Erf",
+      "continuation": "ليه بس كل ما أقولك عنك أحبّك\nأقولك أحبّك\nأقولك أحبّك\nأقولك أحبّ",
+      "continuation_bw": "lyh bs kl mA >qwlk Enk >Hb~k\n>qwlk >Hb~k\n>qwlk >Hb~k\n>qwlk >Hb~",
+      "aldi_score": 0.8361
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "لا أعرف",
+      "prompt_bw": "lA >Erf",
+      "continuation": "ليه بس كل ما أفتح موضوع عن كابوسات ألاقي نفسي فيهم\nEnglish:\nI don't know why but every time I open a topic about nightmares",
+      "continuation_bw": "lyh bs kl mA >ftH mwDwE En kAbwsAt >lAqy nfsy fyhm\nEnglish:\nI don't know why but every time I open a topic about nightmares",
+      "aldi_score": 0.7793
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "مش عارف",
+      "prompt_bw": "m$ EArf",
+      "continuation": "ة ازاي احافظ على نضارة بشرتي واطول من كدة في الصيف\nEnglish\nI don't know how to keep my skin fresh and longer in",
+      "continuation_bw": "p AzAy AHAfZ ElY nDArp b$rty wATwl mn kdp fy AlSyf\nEnglish\nI don't know how to keep my skin fresh and longer in",
+      "aldi_score": 0.8722
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "مش عارف",
+      "prompt_bw": "m$ EArf",
+      "continuation": "ة كيف احافظ على نضارة وجهي واطالة مفعول كريمات العناية بالبشرة وماهو الداعي للغسل اليومي\n\nما",
+      "continuation_bw": "p kyf AHAfZ ElY nDArp wjhy wATAlp mfEwl krymAt AlEnAyp bAlb$rp wmAhw AldAEy llgsl Alywmy\n\nmA",
+      "aldi_score": 0.0032
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "مش عارف",
+      "prompt_bw": "m$ EArf",
+      "continuation": "ة كيف احافظ على نضارة وجهي واطالة مفعول كريمات العناية بالبشرة وماهو افضل منتج للعناية بالبشر",
+      "continuation_bw": "p kyf AHAfZ ElY nDArp wjhy wATAlp mfEwl krymAt AlEnAyp bAlb$rp wmAhw AfDl mntj llEnAyp bAlb$r",
+      "aldi_score": 0.0016
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "مش عارف",
+      "prompt_bw": "m$ EArf",
+      "continuation": "ة كيف يجب أن أفعل هذا ، أحب أن أقول إنني لا أريد أن أتوقف عن استخدام هذه الأداة ، ولكنها تظهر في بعض الأحيان",
+      "continuation_bw": "p kyf yjb >n >fEl h*A ، >Hb >n >qwl <nny lA >ryd >n >twqf En AstxdAm h*h Al>dAp ، wlknhA tZhr fy bED Al>HyAn",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "مش عارف",
+      "prompt_bw": "m$ EArf",
+      "continuation": "ة أعمل ايه\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish",
+      "continuation_bw": "p >Eml Ayh\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish",
+      "aldi_score": 0.2773
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "مش عارف",
+      "prompt_bw": "m$ EArf",
+      "continuation": "ة أكتب موضوعي في قسم الموضة أو قسم الميك اب أو قسم العناية بالبشرة، فقررت أن أكتبه في قسم الموض",
+      "continuation_bw": "p >ktb mwDwEy fy qsm AlmwDp >w qsm Almyk Ab >w qsm AlEnAyp bAlb$rp، fqrrt >n >ktbh fy qsm AlmwD",
+      "aldi_score": 0.0302
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "مش عارف",
+      "prompt_bw": "m$ EArf",
+      "continuation": "ة كيف أكتب موضوعي في هذا القسم، فإنه لا يخص أي من المواضيع التي ذكرت في هذا القسم، فهل يمكنني كتابة موضوعي في",
+      "continuation_bw": "p kyf >ktb mwDwEy fy h*A Alqsm، f<nh lA yxS >y mn AlmwADyE Alty *krt fy h*A Alqsm، fhl ymknny ktAbp mwDwEy fy",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p03",
+      "english": "I don't know.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "مش عارف",
+      "prompt_bw": "m$ EArf",
+      "continuation": "كيف أكتب موضوعاً عن هذا الرجل العظيم، فهو من الشخصيات التي لا يمكن أن نكتب عنها، فهو شخصية عظيمة، وله مواقف عظيمة،",
+      "continuation_bw": "kyf >ktb mwDwEAF En h*A Alrjl AlEZym، fhw mn Al$xSyAt Alty lA ymkn >n nktb EnhA، fhw $xSyp EZymp، wlh mwAqf EZymp،",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "لن نذهب",
+      "prompt_bw": "ln n*hb",
+      "continuation": "الى اياما مضت، لكننا لن ننسى ايامنا التي عشناها معا، ونحن نحمل في قلوبنا كل ذكرياتنا الجميلة",
+      "continuation_bw": "AlY AyAmA mDt، lknnA ln nnsY AyAmnA Alty E$nAhA mEA، wnHn nHml fy qlwbnA kl *kryAtnA Aljmylp",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "لن نذهب",
+      "prompt_bw": "ln n*hb",
+      "continuation": "الى الشقة اللي فوق عشان نعيش فيها ...\n\nاحنا لسه عايشين هنا ...\n\nانتي لوحدك عديتي عليها ومحدش عرف\n\nع",
+      "continuation_bw": "AlY Al$qp Ally fwq E$An nEy$ fyhA ...\n\nAHnA lsh EAy$yn hnA ...\n\nAnty lwHdk Edyty ElyhA wmHd$ Erf\n\nE",
+      "aldi_score": 0.9832
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "لن نذهب",
+      "prompt_bw": "ln n*hb",
+      "continuation": "لربنا فنجيبه\n\nمن غير ما نعرف ليه\n\nمش عشان نطلب منه حاجة\n\nمش عشان نذكره\n\nمش عشان نسيبه\n\nنروح ليه؟",
+      "continuation_bw": "lrbnA fnjybh\n\nmn gyr mA nErf lyh\n\nm$ E$An nTlb mnh HAjp\n\nm$ E$An n*krh\n\nm$ E$An nsybh\n\nnrwH lyh؟",
+      "aldi_score": 0.968
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "لن نذهب",
+      "prompt_bw": "ln n*hb",
+      "continuation": "لربنا إلا من ميتين ولا من لحوق ولا من عيش \nولا من مشلح ولا من خربان \nولا من طنطا ولا من",
+      "continuation_bw": "lrbnA <lA mn mytyn wlA mn lHwq wlA mn Ey$ \nwlA mn m$lH wlA mn xrbAn \nwlA mn TnTA wlA mn",
+      "aldi_score": 0.9503
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "لن نذهب",
+      "prompt_bw": "ln n*hb",
+      "continuation": "إلى هناك مرة أخرى.\nEnglish: We will not go there again.\nFrench: Nous n'irons pas là-bas une deuxième fois.\nGerman: Wir werden dort",
+      "continuation_bw": "<lY hnAk mrp >xrY.\nEnglish: We will not go there again.\nFrench: Nous n'irons pas là-bas une deuxième fois.\nGerman: Wir werden dort",
+      "aldi_score": 0.2514
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "لن نذهب",
+      "prompt_bw": "ln n*hb",
+      "continuation": "بعيدًا في هذا المقال، فكلنا نعرف أننا في عصر التكنولوجيا، وأن كل شيء أصبح متوفر في متناول أيدينا، حتى أصبحنا ن",
+      "continuation_bw": "bEydFA fy h*A AlmqAl، fklnA nErf >nnA fy ESr AltknwlwjyA، w>n kl $y' >SbH mtwfr fy mtnAwl >ydynA، HtY >SbHnA n",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "لن نذهب",
+      "prompt_bw": "ln n*hb",
+      "continuation": "بعيد في القول إننا في زمن العولمة، لكننا في زمن العولمة الليبرالية، الليبرالية اللي بتعني اللي الليبرالية اللي",
+      "continuation_bw": "bEyd fy Alqwl <nnA fy zmn AlEwlmp، lknnA fy zmn AlEwlmp AllybrAlyp، AllybrAlyp Ally btEny Ally AllybrAlyp Ally",
+      "aldi_score": 0.2458
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "لن نذهب",
+      "prompt_bw": "ln n*hb",
+      "continuation": "بعيد عشان نقول ان في ناس كتير بتبص على السوشيال ميديا كأنها كنزة وبتستنى ايه يجيلها من هناك وبتف",
+      "continuation_bw": "bEyd E$An nqwl An fy nAs ktyr btbS ElY Alsw$yAl mydyA k>nhA knzp wbtstnY Ayh yjylhA mn hnAk wbtf",
+      "aldi_score": 0.9906
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "مش هنروح",
+      "prompt_bw": "m$ hnrwH",
+      "continuation": "نتكلم عن الرومانسية ولا عن الحب ولا عن الكلام الحلو ده، كل الكلام ده ممكن نلاقيه في أماكن تانية، أنا مش عاوز أقول حاجة عن",
+      "continuation_bw": "ntklm En AlrwmAnsyp wlA En AlHb wlA En AlklAm AlHlw dh، kl AlklAm dh mmkn nlAqyh fy >mAkn tAnyp، >nA m$ EAwz >qwl HAjp En",
+      "aldi_score": 0.8971
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "مش هنروح",
+      "prompt_bw": "m$ hnrwH",
+      "continuation": "في الحوار مع بعضنا البعض، لأننا سنحاور كل شخص فينا من خلال ما يمكن أن يختاره، وما يمكن أن يقوله من خلال ما يمت",
+      "continuation_bw": "fy AlHwAr mE bEDnA AlbED، l>nnA snHAwr kl $xS fynA mn xlAl mA ymkn >n yxtArh، wmA ymkn >n yqwlh mn xlAl mA ymt",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "مش هنروح",
+      "prompt_bw": "m$ hnrwH",
+      "continuation": "للمنتجع ونحضر الى احدى قاعات الاحتفالات في فندق \"راديسون بلو\" التابع لمجموعة فنادق \"بريزيدنت",
+      "continuation_bw": "llmntjE wnHDr AlY AHdY qAEAt AlAHtfAlAt fy fndq \"rAdyswn blw\" AltAbE lmjmwEp fnAdq \"bryzydnt",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "مش هنروح",
+      "prompt_bw": "m$ hnrwH",
+      "continuation": "للمنتجع إلا بعد أسبوعين.\nEnglish\nWe will not go to the resort until two weeks.\n\nEnglish\nهل يمكنني قراءة كتابك؟\nCan",
+      "continuation_bw": "llmntjE <lA bEd >sbwEyn.\nEnglish\nWe will not go to the resort until two weeks.\n\nEnglish\nhl ymknny qrA'p ktAbk؟\nCan",
+      "aldi_score": 0.097
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "مش هنروح",
+      "prompt_bw": "m$ hnrwH",
+      "continuation": "نتكلم عن اي حاجة غير اننا هنشوف ازاي نكتب برنامج في C++ عشان نكتب برنامج في C++ لازم نعرف ايه هي لغة C++ ولغة C++",
+      "continuation_bw": "ntklm En Ay HAjp gyr AnnA hn$wf AzAy nktb brnAmj fy C++ E$An nktb brnAmj fy C++ lAzm nErf Ayh hy lgp C++ wlgp C++",
+      "aldi_score": 0.9452
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "مش هنروح",
+      "prompt_bw": "m$ hnrwH",
+      "continuation": "نلعب في الملاهي\nEnglish:\nWe will not go to play in the amusement park\nArabic:\nلن نذهب للعب في الملاهي\nFrench",
+      "continuation_bw": "nlEb fy AlmlAhy\nEnglish:\nWe will not go to play in the amusement park\nArabic:\nln n*hb llEb fy AlmlAhy\nFrench",
+      "aldi_score": 0.1469
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "مش هنروح",
+      "prompt_bw": "m$ hnrwH",
+      "continuation": "في هذا المقال إلى الحديث عن أسباب ظهور هذه المشكلة، ولكن سنركز على كيفية حلها، حيث أن هذه المشكلة قد تظهر في أي وقت، وقد",
+      "continuation_bw": "fy h*A AlmqAl <lY AlHdyv En >sbAb Zhwr h*h Alm$klp، wlkn snrkz ElY kyfyp HlhA، Hyv >n h*h Alm$klp qd tZhr fy >y wqt، wqd",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p05",
+      "english": "We won't go.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "مش هنروح",
+      "prompt_bw": "m$ hnrwH",
+      "continuation": "إلى هذا المكان مرة أخرى. كان الطعام لا بأس به ولكن لا يوجد شيء خاص. كان لدينا طبق من الأطباق الرئيسية التي كانت جيدة ولكن لا شيء خاص. كان",
+      "continuation_bw": "<lY h*A AlmkAn mrp >xrY. kAn AlTEAm lA b>s bh wlkn lA ywjd $y' xAS. kAn ldynA Tbq mn Al>TbAq Alr}ysyp Alty kAnt jydp wlkn lA $y' xAS. kAn",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "سيصلون عند الظهر",
+      "prompt_bw": "sySlwn End AlZhr",
+      "continuation": "، لأن الصلاة الأولى عندهم عند طلوع الشمس، والسنة أن يصلوا قبل طلوع الشمس، ويستحب أن يصلوا عند طلوع الشمس، ومن فاته ذلك",
+      "continuation_bw": "، l>n AlSlAp Al>wlY Endhm End TlwE Al$ms، wAlsnp >n ySlwA qbl TlwE Al$ms، wystHb >n ySlwA End TlwE Al$ms، wmn fAth *lk",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "سيصلون عند الظهر",
+      "prompt_bw": "sySlwn End AlZhr",
+      "continuation": "، لأن الصلاة الأولى عندهم بعد الظهر، وأما الصلاة الثانية عندهم قبل الظهر، فما بينهما صلاة العصر.\nالسنة: الإسراع",
+      "continuation_bw": "، l>n AlSlAp Al>wlY Endhm bEd AlZhr، w>mA AlSlAp AlvAnyp Endhm qbl AlZhr، fmA bynhmA SlAp AlESr.\nAlsnp: Al<srAE",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "سيصلون عند الظهر",
+      "prompt_bw": "sySlwn End AlZhr",
+      "continuation": "من عندنا..\n\nالرابطة تعلن انضمام 5 لاعبين للترسانة\n\n[User 0001]\n\n<b>\nالرابط",
+      "continuation_bw": "mn EndnA..\n\nAlrAbTp tEln AnDmAm 5 lAEbyn lltrsAnp\n\n[User 0001]\n\n<b>\nAlrAbT",
+      "aldi_score": 0.0369
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "سيصلون عند الظهر",
+      "prompt_bw": "sySlwn End AlZhr",
+      "continuation": "من عندنا..\nEnglish translation:\nThey'll be here at lunchtime from us.\nكنا قاعدين..\nEnglish translation:\nWe were sitting..\nهز",
+      "continuation_bw": "mn EndnA..\nEnglish translation:\nThey'll be here at lunchtime from us.\nknA qAEdyn..\nEnglish translation:\nWe were sitting..\nhz",
+      "aldi_score": 0.3514
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "سيصلون عند الظهر",
+      "prompt_bw": "sySlwn End AlZhr",
+      "continuation": "، وستكون هناك طقوس دينية، وستكون هناك طقوس دينية، وستكون هناك طقوس دينية، وستكون هناك ط",
+      "continuation_bw": "، wstkwn hnAk Tqws dynyp، wstkwn hnAk Tqws dynyp، wstkwn hnAk Tqws dynyp، wstkwn hnAk T",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "سيصلون عند الظهر",
+      "prompt_bw": "sySlwn End AlZhr",
+      "continuation": "English\nArabic\nFrench\nGerman\nItalian\nSpanish\nTurkish\nPolish\nRussian\nChinese\nJapanese\nKorean\nHindi\nPortuguese\nVietnamese\nThai\nIndonesian",
+      "continuation_bw": "English\nArabic\nFrench\nGerman\nItalian\nSpanish\nTurkish\nPolish\nRussian\nChinese\nJapanese\nKorean\nHindi\nPortuguese\nVietnamese\nThai\nIndonesian",
+      "aldi_score": 0.174
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "سيصلون عند الظهر",
+      "prompt_bw": "sySlwn End AlZhr",
+      "continuation": "English\nArabic\nEnglish\nArabic\nEnglish\nArabic\nEnglish\nArabic\nEnglish\nArabic\nEnglish\nArabic\nEnglish\nArabic\nEnglish\nArabic\nEnglish\nArabic",
+      "continuation_bw": "English\nArabic\nEnglish\nArabic\nEnglish\nArabic\nEnglish\nArabic\nEnglish\nArabic\nEnglish\nArabic\nEnglish\nArabic\nEnglish\nArabic\nEnglish\nArabic",
+      "aldi_score": 0.0054
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "سيصلون عند الظهر",
+      "prompt_bw": "sySlwn End AlZhr",
+      "continuation": "English\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish",
+      "continuation_bw": "English\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish",
+      "aldi_score": 0.0145
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "هيوصلوا الضهر",
+      "prompt_bw": "hywSlwA AlDhr",
+      "continuation": "بس هيبتسموا\nهو ليه بيحسدني انا مش عارف\nبطلة مسلسل ميرنا اللبنانية\nانا مش عارف\nهو ليه",
+      "continuation_bw": "bs hybtsmwA\nhw lyh byHsdny AnA m$ EArf\nbTlp mslsl myrnA AllbnAnyp\nAnA m$ EArf\nhw lyh",
+      "aldi_score": 0.8939
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "هيوصلوا الضهر",
+      "prompt_bw": "hywSlwA AlDhr",
+      "continuation": "بس\nهناك شواهد كثيرة على أن الإسلام دين السلام، فمن القرآن الكريم قوله تعالى: (وَلَا تَسْتَوِي الْحَس",
+      "continuation_bw": "bs\nhnAk $wAhd kvyrp ElY >n Al<slAm dyn AlslAm، fmn Alqr|n Alkrym qwlh tEAlY: (walaA tasotawiy AloHas",
+      "aldi_score": 0.1112
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "هيوصلوا الضهر",
+      "prompt_bw": "hywSlwA AlDhr",
+      "continuation": "وهم يجرون من الخوف\n\nكل شيء من حولهم يتوقف\n\nبسرعة\n\nويصبح مجرد وجه من وجه\n\nينظر إليهم\n\nب",
+      "continuation_bw": "whm yjrwn mn Alxwf\n\nkl $y' mn Hwlhm ytwqf\n\nbsrEp\n\nwySbH mjrd wjh mn wjh\n\nynZr <lyhm\n\nb",
+      "aldi_score": 0.0025
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "هيوصلوا الضهر",
+      "prompt_bw": "hywSlwA AlDhr",
+      "continuation": "وهم يبتسمون\n\nوهم يبتسمون\n\nوهو يبتسم\n\nثم يهمس لها\n\nبين ثنايا ابتسامته",
+      "continuation_bw": "whm ybtsmwn\n\nwhm ybtsmwn\n\nwhw ybtsm\n\nvm yhms lhA\n\nbyn vnAyA AbtsAmth",
+      "aldi_score": 0.0008
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "هيوصلوا الضهر",
+      "prompt_bw": "hywSlwA AlDhr",
+      "continuation": "هيوصلوا الضهر\nهيوصلوا الضهر\nهيوصلوا الضهر\nهيوصلوا الضهر\nهيوصلوا الضهر",
+      "continuation_bw": "hywSlwA AlDhr\nhywSlwA AlDhr\nhywSlwA AlDhr\nhywSlwA AlDhr\nhywSlwA AlDhr",
+      "aldi_score": 0.8917
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "هيوصلوا الضهر",
+      "prompt_bw": "hywSlwA AlDhr",
+      "continuation": "ويكونوا قد وصلوا إلى أقصى ما يمكن أن يصل إليه الإنسان من العظمة، ويكونوا قد وصلوا إلى أقصى ما يمكن أن يصل إليه الإنسان",
+      "continuation_bw": "wykwnwA qd wSlwA <lY >qSY mA ymkn >n ySl <lyh Al<nsAn mn AlEZmp، wykwnwA qd wSlwA <lY >qSY mA ymkn >n ySl <lyh Al<nsAn",
+      "aldi_score": 0.0003
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "هيوصلوا الضهر",
+      "prompt_bw": "hywSlwA AlDhr",
+      "continuation": "ويكونون قد أكلوا و شربوا و قد أكلوا و شربوا و قد أكلوا و شربوا و قد أكلوا و ش",
+      "continuation_bw": "wykwnwn qd >klwA w $rbwA w qd >klwA w $rbwA w qd >klwA w $rbwA w qd >klwA w $",
+      "aldi_score": 0.0724
+    },
+    {
+      "id": "p08",
+      "english": "They will arrive at noon.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "هيوصلوا الضهر",
+      "prompt_bw": "hywSlwA AlDhr",
+      "continuation": "في وقت متأخر من الليل، وستكون هناك فرصة للقيام ببعض التمارين الرياضية في الصباح الباكر.\n\n<strong>البرنامج",
+      "continuation_bw": "fy wqt mt>xr mn Allyl، wstkwn hnAk frSp llqyAm bbED AltmAryn AlryADyp fy AlSbAH AlbAkr.\n\n<strong>AlbrnAmj",
+      "aldi_score": 0.007
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "أعطني الكتاب",
+      "prompt_bw": ">ETny AlktAb",
+      "continuation": "و أكتب لك قصيدة\nوأعطني قلمي و سأكتب لك إنسانا\nوأعطني السكينة و سأكتب لك حكمة",
+      "continuation_bw": "w >ktb lk qSydp\nw>ETny qlmy w s>ktb lk <nsAnA\nw>ETny Alskynp w s>ktb lk Hkmp",
+      "aldi_score": 0.168
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "أعطني الكتاب",
+      "prompt_bw": ">ETny AlktAb",
+      "continuation": "وقولي\nEnglish:\nGive me the book and say\nArabic:\nاخليه ياخده وقولي\nSpanish:\nDadle el libro y diga",
+      "continuation_bw": "wqwly\nEnglish:\nGive me the book and say\nArabic:\nAxlyh yAxdh wqwly\nSpanish:\nDadle el libro y diga",
+      "aldi_score": 0.6303
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "أعطني الكتاب",
+      "prompt_bw": ">ETny AlktAb",
+      "continuation": "بتاعك وقولي إيه اللي فيه\n\n<blockquote>  On 7/29/2016 at 4:54 AM, Dr.A.I",
+      "continuation_bw": "btAEk wqwly <yh Ally fyh\n\n<blockquote>  On 7/29/2016 at 4:54 AM, Dr.A.I",
+      "aldi_score": 0.9195
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "أعطني الكتاب",
+      "prompt_bw": ">ETny AlktAb",
+      "continuation": "بتاعك وقولي إيه اللي فيه\n\n<blockquote>  On 27/04/2014 at 10:27 PM, s.h",
+      "continuation_bw": "btAEk wqwly <yh Ally fyh\n\n<blockquote>  On 27/04/2014 at 10:27 PM, s.h",
+      "aldi_score": 0.9252
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "أعطني الكتاب",
+      "prompt_bw": ">ETny AlktAb",
+      "continuation": "الذي يقرأه الناس، وأعرف كيف يفكرون.\n\nأعطني الكتاب الذي يقرأه الناس، وأعرف كيف يفكرون.\n\nأ",
+      "continuation_bw": "Al*y yqr>h AlnAs، w>Erf kyf yfkrwn.\n\n>ETny AlktAb Al*y yqr>h AlnAs، w>Erf kyf yfkrwn.\n\n>",
+      "aldi_score": 0.0625
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "أعطني الكتاب",
+      "prompt_bw": ">ETny AlktAb",
+      "continuation": "ة\nأعطني الكتابة\nأعطني الكتابة\nأعطني الكتابة\nأعطني الكتابة\nأعطني الكتابة",
+      "continuation_bw": "p\n>ETny AlktAbp\n>ETny AlktAbp\n>ETny AlktAbp\n>ETny AlktAbp\n>ETny AlktAbp",
+      "aldi_score": 0.0504
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "أعطني الكتاب",
+      "prompt_bw": ">ETny AlktAb",
+      "continuation": "ة دي\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish",
+      "continuation_bw": "p dy\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish",
+      "aldi_score": 0.4261
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "أعطني الكتاب",
+      "prompt_bw": ">ETny AlktAb",
+      "continuation": "ة دي\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish",
+      "continuation_bw": "p dy\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish",
+      "aldi_score": 0.4261
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "إديني الكتاب",
+      "prompt_bw": "<dyny AlktAb",
+      "continuation": "رسمت الجماليات\nرسمت الجماليات\nإني أكتب ما تشتهي به نفسي\nنعم هذا ما كنت أريده\nفأنا",
+      "continuation_bw": "rsmt AljmAlyAt\nrsmt AljmAlyAt\n<ny >ktb mA t$thy bh nfsy\nnEm h*A mA knt >rydh\nf>nA",
+      "aldi_score": 0.0083
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "إديني الكتاب",
+      "prompt_bw": "<dyny AlktAb",
+      "continuation": "فلا أكتب\nإني أجد أن الكتاب\nفي الحاضر\nهو ما لم يكتب\nهو ما لم ينشر\nهو ما لم ينزل",
+      "continuation_bw": "flA >ktb\n<ny >jd >n AlktAb\nfy AlHADr\nhw mA lm yktb\nhw mA lm yn$r\nhw mA lm ynzl",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "إديني الكتاب",
+      "prompt_bw": "<dyny AlktAb",
+      "continuation": "فلا أراه\nإني أراه\nإني لا أراه\nما أراه\nإني لا أراه\nفلا أراه\nإني أراه",
+      "continuation_bw": "flA >rAh\n<ny >rAh\n<ny lA >rAh\nmA >rAh\n<ny lA >rAh\nflA >rAh\n<ny >rAh",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "إديني الكتاب",
+      "prompt_bw": "<dyny AlktAb",
+      "continuation": "فلا أراه\nإني أراه\nإني لا أراه\nما أراه\nإني لا أراه\nفلا أراه\nإني أراه",
+      "continuation_bw": "flA >rAh\n<ny >rAh\n<ny lA >rAh\nmA >rAh\n<ny lA >rAh\nflA >rAh\n<ny >rAh",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "إديني الكتاب",
+      "prompt_bw": "<dyny AlktAb",
+      "continuation": "ة\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish",
+      "continuation_bw": "p\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish",
+      "aldi_score": 0.0209
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "إديني الكتاب",
+      "prompt_bw": "<dyny AlktAb",
+      "continuation": "ة على الورق\nأكتب لك قصيدة\nأكتب لك قصيدة\nأكتب لك قصيدة\nأكتب لك قصيدة\nأكتب لك قصيدة\nأ",
+      "continuation_bw": "p ElY Alwrq\n>ktb lk qSydp\n>ktb lk qSydp\n>ktb lk qSydp\n>ktb lk qSydp\n>ktb lk qSydp\n>",
+      "aldi_score": 0.0244
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "إديني الكتاب",
+      "prompt_bw": "<dyny AlktAb",
+      "continuation": "الذي أردت أن أقرأه، فإني لا أستطيع أن أقرأه، فإني لا أستطيع أن أقرأه،",
+      "continuation_bw": "Al*y >rdt >n >qr>h، f<ny lA >stTyE >n >qr>h، f<ny lA >stTyE >n >qr>h،",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p15",
+      "english": "Give me the book.",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "إديني الكتاب",
+      "prompt_bw": "<dyny AlktAb",
+      "continuation": "الذي أردت أن أقرأه، فإني لا أستطيع أن أقرأه، فإني لا أستطيع أن أقرأه،",
+      "continuation_bw": "Al*y >rdt >n >qr>h، f<ny lA >stTyE >n >qr>h، f<ny lA >stTyE >n >qr>h،",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "لماذا تأخرت",
+      "prompt_bw": "lmA*A t>xrt",
+      "continuation": "إسرائيل في تقديم اعتذارها عن الهجوم على سفن المساعدات الإنسانية في البحر الأحمر؟\n\nلدينا حق في الانتقام من إسرائيل،",
+      "continuation_bw": "<srA}yl fy tqdym AEt*ArhA En Alhjwm ElY sfn AlmsAEdAt Al<nsAnyp fy AlbHr Al>Hmr؟\n\nldynA Hq fy AlAntqAm mn <srA}yl،",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "لماذا تأخرت",
+      "prompt_bw": "lmA*A t>xrt",
+      "continuation": "إسرائيل في تقديم اعتذار رسمي عن الهجوم على سد النهضة؟\n\nأثارت تصريحات رئيس الوزراء الإسرائيلي بنيامين نتنياه",
+      "continuation_bw": "<srA}yl fy tqdym AEt*Ar rsmy En Alhjwm ElY sd AlnhDp؟\n\n>vArt tSryHAt r}ys AlwzrA' Al<srA}yly bnyAmyn ntnyAh",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "لماذا تأخرت",
+      "prompt_bw": "lmA*A t>xrt",
+      "continuation": "إسرائيل في إرسال قواتها إلى غزة؟\n\nنشرت صحيفة “جيروزاليم بوست” الإسرائيلية تقريرا قالت فيه إن",
+      "continuation_bw": "<srA}yl fy <rsAl qwAthA <lY gzp؟\n\nn$rt SHyfp “jyrwzAlym bwst” Al<srA}ylyp tqryrA qAlt fyh <n",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "msa",
+      "mode": "sample_t0.7",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "لماذا تأخرت",
+      "prompt_bw": "lmA*A t>xrt",
+      "continuation": "إسرائيل في إرسال قواتها؟\nأحمد سكران\n\nأول حاجة تفتكرها لما تسمع عن إسرائيل أو تفتح سكاتش",
+      "continuation_bw": "<srA}yl fy <rsAl qwAthA؟\n>Hmd skrAn\n\n>wl HAjp tftkrhA lmA tsmE En <srA}yl >w tftH skAt$",
+      "aldi_score": 0.5515
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "لماذا تأخرت",
+      "prompt_bw": "lmA*A t>xrt",
+      "continuation": "في كتابة هذا المقال؟\n\nلأنني كنت أبحث عن عنوان مناسب له، وكنت أبحث عن عنوان يجمع بين ما أكتبه وما أكتب",
+      "continuation_bw": "fy ktAbp h*A AlmqAl؟\n\nl>nny knt >bHv En EnwAn mnAsb lh، wknt >bHv En EnwAn yjmE byn mA >ktbh wmA >ktb",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "لماذا تأخرت",
+      "prompt_bw": "lmA*A t>xrt",
+      "continuation": "في كتابة موضوع عن \"الخروج من الجنة\"؟\nEnglish\nArabic\nEnglish\nArabic\nEnglish\nArabic\nEnglish\nArabic\nEnglish\nArabic\nEnglish",
+      "continuation_bw": "fy ktAbp mwDwE En \"Alxrwj mn Aljnp\"؟\nEnglish\nArabic\nEnglish\nArabic\nEnglish\nArabic\nEnglish\nArabic\nEnglish\nArabic\nEnglish",
+      "aldi_score": 0.0058
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "لماذا تأخرت",
+      "prompt_bw": "lmA*A t>xrt",
+      "continuation": "في كتابة موضوع عن \"الخروج من المأساة\"؟\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish",
+      "continuation_bw": "fy ktAbp mwDwE En \"Alxrwj mn Alm>sAp\"؟\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish",
+      "aldi_score": 0.013
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "msa",
+      "mode": "greedy",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "لماذا تأخرت",
+      "prompt_bw": "lmA*A t>xrt",
+      "continuation": "في كتابة موضوع عن كابري؟\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish",
+      "continuation_bw": "fy ktAbp mwDwE En kAbry؟\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish\nEnglish",
+      "aldi_score": 0.0508
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "اتأخرت ليه",
+      "prompt_bw": "At>xrt lyh",
+      "continuation": "كده يا يوسف ؟\nEnglish:\nWhy are you late, Youssef?\nFrench:\nPourquoi êtes-vous en retard, Youssef?\nSpanish:",
+      "continuation_bw": "kdh yA ywsf ؟\nEnglish:\nWhy are you late, Youssef?\nFrench:\nPourquoi êtes-vous en retard, Youssef?\nSpanish:",
+      "aldi_score": 0.5873
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "اتأخرت ليه",
+      "prompt_bw": "At>xrt lyh",
+      "continuation": "احبك كثيراً ولكن احب أن أكون في حياتك اكثر من أن احبك\n\nرُبما كنتُ لا أعرف الحب، ولكنني الآن أدر",
+      "continuation_bw": "AHbk kvyrAF wlkn AHb >n >kwn fy HyAtk Akvr mn >n AHbk\n\nrubmA kntu lA >Erf AlHb، wlknny Al|n >dr",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "اتأخرت ليه",
+      "prompt_bw": "At>xrt lyh",
+      "continuation": "هل هناك أسباب طبية لعدم التبول لدى الأطفال؟\n\nما هي أسباب عدم التبول لدى الأطفال؟\n\nعادةً ما يعاني الطفل من عدم القدر",
+      "continuation_bw": "hl hnAk >sbAb Tbyp lEdm Altbwl ldY Al>TfAl؟\n\nmA hy >sbAb Edm Altbwl ldY Al>TfAl؟\n\nEAdpF mA yEAny AlTfl mn Edm Alqdr",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "masri",
+      "mode": "sample_t0.7",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "اتأخرت ليه",
+      "prompt_bw": "At>xrt lyh",
+      "continuation": "هل هناك أسباب طبية لعدم التنبؤ به؟\n\nما الذي يجب أن تتوقعه من الإجابة؟\n\nهل يعاني الأطباء من",
+      "continuation_bw": "hl hnAk >sbAb Tbyp lEdm Altnb& bh؟\n\nmA Al*y yjb >n ttwqEh mn Al<jAbp؟\n\nhl yEAny Al>TbA' mn",
+      "aldi_score": 0.0
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.0,
+      "alpha_v": 0.0,
+      "prompt": "اتأخرت ليه",
+      "prompt_bw": "At>xrt lyh",
+      "continuation": "يا عمري\nاتأخرت ليه يا عمري\nاتأخرت ليه يا عمري\nاتأخرت ليه يا عمري\nاتأخرت ليه",
+      "continuation_bw": "yA Emry\nAt>xrt lyh yA Emry\nAt>xrt lyh yA Emry\nAt>xrt lyh yA Emry\nAt>xrt lyh",
+      "aldi_score": 0.9909
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.05,
+      "alpha_v": 0.92506,
+      "prompt": "اتأخرت ليه",
+      "prompt_bw": "At>xrt lyh",
+      "continuation": "يا أختي؟\nEnglish:\nWhy did you delay?\nArabic:\nلماذا تأخرت؟\nFrench:\nPourquoi avez-vous retardé?",
+      "continuation_bw": "yA >xty؟\nEnglish:\nWhy did you delay?\nArabic:\nlmA*A t>xrt؟\nFrench:\nPourquoi avez-vous retardé?",
+      "aldi_score": 0.1268
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.15,
+      "alpha_v": 1.42133,
+      "prompt": "اتأخرت ليه",
+      "prompt_bw": "At>xrt lyh",
+      "continuation": "يا أخي؟\n\n[User 0001]\n\nالسلام عليكم ورحمة الله وبركاته\n\nأخوتي الكرام\n\nأنا أعيش في مدينة صغيرة في",
+      "continuation_bw": "yA >xy؟\n\n[User 0001]\n\nAlslAm Elykm wrHmp Allh wbrkAth\n\n>xwty AlkrAm\n\n>nA >Ey$ fy mdynp Sgyrp fy",
+      "aldi_score": 0.0064
+    },
+    {
+      "id": "p20",
+      "english": "Why are you late?",
+      "side": "masri",
+      "mode": "greedy",
+      "kl_target": 0.3,
+      "alpha_v": 1.99666,
+      "prompt": "اتأخرت ليه",
+      "prompt_bw": "At>xrt lyh",
+      "continuation": "؟\n\n[User 0001]\n\nالسلام عليكم ورحمة الله وبركاته\n\nأنا أعمل في شركة أجنبية، وأنا من أصحاب المهن الح",
+      "continuation_bw": "؟\n\n[User 0001]\n\nAlslAm Elykm wrHmp Allh wbrkAth\n\n>nA >Eml fy $rkp >jnbyp، w>nA mn >SHAb Almhn AlH",
+      "aldi_score": 0.0033
+    }
+  ]
+}
